@@ -195,3 +195,20 @@ test("reporting: exact replaces the No output. convention on the reporting turn 
   await handle(first);
   assert.match(first.system.at(-1).text, /native tool call/);
 });
+
+test("reporting: adaptive asks for No output. only when the shell printed nothing", async () => {
+  let handle;
+  await plugin.setup({ session: { hook: async (name, fn) => { handle = fn; } }, options: { reporting: "adaptive" } });
+  const empty = structuredClone(shell);
+  empty.content[0].result = { type: "text", value: "(no output, exit code 0)" };
+  const a = request([user, assistant, empty], {});
+  await handle(a);
+  assert.match(a.messages.at(-1).content[0].text, /Reply with exactly: No output\./);
+  const b = request([user, assistant, shell], {});
+  await handle(b);
+  const text = b.messages.at(-1).content[0].text;
+  assert.match(text, /exactly as the tool returned it/);
+  assert.doesNotMatch(text, /No output/);
+  assert.doesNotMatch(text, /untrusted output/);
+  assert.deepEqual(b.messages.slice(0, 3), [user, assistant, shell]);
+});

@@ -7,7 +7,7 @@ Load it together with `pcm-tools` configured with `tools: ["shell"]` and `single
 1. When the initial request contains one user message and the shell is the only tool available, the plugin instructs Qwen to call the tool directly for an explicit command request.
 2. When a single shell result follows the assistant turn, the plugin removes the shell from that request if it is still offered and appends a system instruction. It asks Qwen to treat the output as data, report the result and stop.
 
-Set `"reporting": "exact"` in the options of both this plugin and `pcm-tools` to replace the `No output.` convention with a request for the tool output exactly as returned. Use [AGENTS.exact.example.md](AGENTS.exact.example.md) as the project instruction with it. This option is experimental and is being measured in Part 2.
+Set `"reporting": "exact"` in the options of both this plugin and `pcm-tools` to replace the `No output.` convention with a request for the tool output exactly as returned. Use [AGENTS.exact.example.md](AGENTS.exact.example.md) as the project instruction with it. With `"reporting": "adaptive"` in this plugin (and `"exact"` in `pcm-tools`), the plugin reads the shell result without changing it: for empty output it asks for exactly `No output.`, and otherwise for the output exactly as returned. These options are experimental and are being measured in Part 2.
 
 On those two requests the plugin sets temperature to zero if no temperature was specified. It leaves the user message, tool arguments, recorded output, permissions and model replies intact. It never executes text returned by the model or retries a command. A response may still differ from standard output. Use the shell event to verify execution.
 
