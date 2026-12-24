@@ -31,7 +31,7 @@ The script copies the event checker and its tests into a temporary Git repositor
 node --test --test-reporter=dot scripts/check-opencode-run.test.mjs
 ```
 
-You can run that same command directly to compare the results. With Node.js 24.24.0, the test runner printed 24 dots on two lines. A zero exit status means the suite passed. The field `replyMatches` indicates whether Qwen reproduced the output, ignoring trailing newlines. A false value warrants inspection even if the shell command succeeded.
+You can run that same command directly to compare the results. With Node.js 24.24.0, the test runner printed 24 dots on two lines. A zero exit status means the suite passed. The field `replyMatches` indicates whether Qwen reproduced the output, ignoring trailing newlines. A false value warrants inspection even if the shell command succeeded. In the project comparison, Qwen replied `No output.` for this suite in all six sessions, so expect `replyMatches` to be false and read `output` instead.
 
 ### Calculate a file checksum
 
@@ -95,34 +95,34 @@ The first shell permission check that OpenCode allows or refers for approval con
 
 ### Commands tested
 
-The table reports ten trials per command on the original inputs with the **revised profile**. The README example above uses smaller files. **Verified** means that the command produced the reference output and exited with code 0. A **strict pass** also required one tool attempt, a normal stop, no tool-call markup and unchanged input files and Git index. **Verbatim** counts strict passes in which Qwen reproduced the output, ignoring trailing newlines, or replied `No output.` for empty output. The two Git commands appear last.
+The table reports ten trials per command on the original inputs with the **revised profile**. The README example above uses smaller files. **Verified** means that the command produced the reference output and exited with code 0. A **strict pass** also required one tool attempt, a normal stop, no tool-call markup and unchanged input files and Git index. **Complete** counts strict passes whose reply contains every non-blank output line and does not say `No output.` when there is output. **Verbatim** counts strict passes in which Qwen reproduced the output, ignoring trailing newlines, or replied `No output.` for empty output. The sessions used a `q8_0` attention cache. The two Git commands appear last.
 
-| Task | Exact command | Verified | Strict pass | Verbatim |
-| --- | --- | ---: | ---: | ---: |
-| Find a function name and line numbers | [`grep -n standard_deviation src/descriptive_stats.py`](https://openenglab.com/results/#cmd-grep) | 10/10 | 10/10 | 0/10 |
-| Count lines matching a test name pattern | [`rg -c test_ tests/test_descriptive_stats.py`](https://openenglab.com/results/#cmd-rg) | 10/10 | 10/10 | 10/10 |
-| Locate source files | [`find src -type f`](https://openenglab.com/results/#cmd-find) | 10/10 | 10/10 | 10/10 |
-| List scripts | [`ls -1 scripts`](https://openenglab.com/results/#cmd-list) | 10/10 | 10/10 | 10/10 |
-| Read file size on macOS | [`stat -f %z src/descriptive_stats.py`](https://openenglab.com/results/#cmd-size) | 10/10 | 10/10 | 10/10 |
-| Calculate a SHA-256 checksum | [`shasum -a 256 src/descriptive_stats.py`](https://openenglab.com/results/#cmd-checksum) | 10/10 | 10/10 | 10/10 |
-| Compare two copies of a file | [`cmp -s README.md reference/README.md`](https://openenglab.com/results/#cmd-compare) | 10/10 | 10/10 | 10/10 |
-| Parse and format JSON | [`python3 -B -m json.tool package.json`](https://openenglab.com/results/#cmd-json) | 10/10 | 10/10 | 10/10 |
-| Extract tool names from a version table | [`cut -f1 versions.tsv`](https://openenglab.com/results/#cmd-cut) | 10/10 | 10/10 | 0/10 |
-| Sort a version table | [`sort versions.tsv`](https://openenglab.com/results/#cmd-sort) | 10/10 | 10/10 | 0/10 |
-| Read the first three lines | [`head -n 3 README.md`](https://openenglab.com/results/#cmd-head) | 10/10 | 10/10 | 10/10 |
-| Read the last four lines | [`tail -n 4 src/descriptive_stats.py`](https://openenglab.com/results/#cmd-tail) | 10/10 | 10/10 | 10/10 |
-| Check JavaScript syntax | [`node --check scripts/check-opencode-run.mjs`](https://openenglab.com/results/#cmd-node) | 10/10 | 10/10 | 10/10 |
-| Compare source with a reference copy | [`diff -u src/descriptive_stats.py reference/descriptive_stats.py`](https://openenglab.com/results/#cmd-diff) | 10/10 | 10/10 | 10/10 |
-| Identify the CPU architecture | [`uname -m`](https://openenglab.com/results/#cmd-arch) | 10/10 | 10/10 | 10/10 |
-| Count lines in a test file | [`wc -l tests/test_descriptive_stats.py`](https://openenglab.com/results/#cmd-wc) | 10/10 | 10/10 | 0/10 |
-| Extract a range of lines | [`sed -n 8,12p src/descriptive_stats.py`](https://openenglab.com/results/#cmd-sed) | 10/10 | 0/10 | 0/10 |
-| Check Bash syntax | [`bash -n scripts/memory-inference-measurement.sh`](https://openenglab.com/results/#cmd-bash) | 10/10 | 10/10 | 10/10 |
-| Look up a dependency version | [`jq -r .dependencies.typescript package.json`](https://openenglab.com/results/#cmd-dep) | 10/10 | 10/10 | 10/10 |
-| Identify a file type | [`file src/descriptive_stats.py`](https://openenglab.com/results/#cmd-file) | 10/10 | 10/10 | 10/10 |
-| List tracked files | [`git ls-files`](https://openenglab.com/results/#cmd-empty) | 10/10 | 10/10 | 10/10 |
-| Calculate a Git object ID | [`git hash-object README.md`](https://openenglab.com/results/#cmd-hash) | 10/10 | 10/10 | 10/10 |
+| Task | Exact command | Verified | Strict pass | Complete | Verbatim |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Find a function name and line numbers | [`grep -n standard_deviation src/descriptive_stats.py`](https://openenglab.com/results/#cmd-grep) | 10/10 | 10/10 | 0/10 | 0/10 |
+| Count lines matching a test name pattern | [`rg -c test_ tests/test_descriptive_stats.py`](https://openenglab.com/results/#cmd-rg) | 10/10 | 10/10 | 10/10 | 10/10 |
+| Locate source files | [`find src -type f`](https://openenglab.com/results/#cmd-find) | 10/10 | 10/10 | 10/10 | 10/10 |
+| List scripts | [`ls -1 scripts`](https://openenglab.com/results/#cmd-list) | 10/10 | 10/10 | 10/10 | 10/10 |
+| Read file size on macOS | [`stat -f %z src/descriptive_stats.py`](https://openenglab.com/results/#cmd-size) | 10/10 | 10/10 | 10/10 | 10/10 |
+| Calculate a SHA-256 checksum | [`shasum -a 256 src/descriptive_stats.py`](https://openenglab.com/results/#cmd-checksum) | 10/10 | 10/10 | 10/10 | 10/10 |
+| Compare two copies of a file | [`cmp -s README.md reference/README.md`](https://openenglab.com/results/#cmd-compare) | 10/10 | 10/10 | 10/10 | 10/10 |
+| Parse and format JSON | [`python3 -B -m json.tool package.json`](https://openenglab.com/results/#cmd-json) | 10/10 | 10/10 | 10/10 | 10/10 |
+| Extract tool names from a version table | [`cut -f1 versions.tsv`](https://openenglab.com/results/#cmd-cut) | 10/10 | 10/10 | 0/10 | 0/10 |
+| Sort a version table | [`sort versions.tsv`](https://openenglab.com/results/#cmd-sort) | 10/10 | 10/10 | 0/10 | 0/10 |
+| Read the first three lines | [`head -n 3 README.md`](https://openenglab.com/results/#cmd-head) | 10/10 | 10/10 | 10/10 | 10/10 |
+| Read the last four lines | [`tail -n 4 src/descriptive_stats.py`](https://openenglab.com/results/#cmd-tail) | 10/10 | 10/10 | 0/10 | 0/10 |
+| Check JavaScript syntax | [`node --check scripts/check-opencode-run.mjs`](https://openenglab.com/results/#cmd-node) | 10/10 | 10/10 | 10/10 | 10/10 |
+| Compare source with a reference copy | [`diff -u src/descriptive_stats.py reference/descriptive_stats.py`](https://openenglab.com/results/#cmd-diff) | 10/10 | 10/10 | 10/10 | 10/10 |
+| Identify the CPU architecture | [`uname -m`](https://openenglab.com/results/#cmd-arch) | 10/10 | 10/10 | 10/10 | 10/10 |
+| Count lines in a test file | [`wc -l tests/test_descriptive_stats.py`](https://openenglab.com/results/#cmd-wc) | 10/10 | 10/10 | 10/10 | 0/10 |
+| Extract a range of lines | [`sed -n 8,12p src/descriptive_stats.py`](https://openenglab.com/results/#cmd-sed) | 10/10 | 0/10 | 0/10 | 0/10 |
+| Check Bash syntax | [`bash -n scripts/memory-inference-measurement.sh`](https://openenglab.com/results/#cmd-bash) | 10/10 | 10/10 | 10/10 | 10/10 |
+| Look up a dependency version | [`jq -r .dependencies.typescript package.json`](https://openenglab.com/results/#cmd-dep) | 10/10 | 10/10 | 10/10 | 10/10 |
+| Identify a file type | [`file src/descriptive_stats.py`](https://openenglab.com/results/#cmd-file) | 10/10 | 10/10 | 10/10 | 10/10 |
+| List tracked files | [`git ls-files`](https://openenglab.com/results/#cmd-empty) | 10/10 | 10/10 | 10/10 | 10/10 |
+| Calculate a Git object ID | [`git hash-object README.md`](https://openenglab.com/results/#cmd-hash) | 10/10 | 10/10 | 10/10 | 10/10 |
 
-Nineteen evaluation commands passed all ten times. The strict pass count for `sed` fell from 4/10 to 0/10. The shell returned the requested lines in all ten retest sessions, but each reply ended in a tool-call tag. For `sort`, Qwen said `No output.` despite five lines in the shell event. A strict pass does not guarantee an accurate summary.
+Nineteen evaluation commands passed all ten times. For `sed`, the shell returned the requested lines in all ten sessions, but Qwen then called the shell or a nonexistent `python` tool one to four more times. OpenCode refused every call. For `sort` and `tail`, Qwen said `No output.` despite output in the shell event. A strict pass does not guarantee an accurate summary.
 
 ## Part 1 results
 
@@ -130,11 +130,14 @@ I compared a restricted control with a project instruction and a limit of one sh
 
 | Evaluation measure | Restricted control | Instruction and limit | Revised profile, later retest |
 | --- | ---: | ---: | ---: |
-| Verified execution | 44/200 | 179/200 | 200/200 |
-| Strict pass | 38/200 (19%) | 156/200 (78%) | 190/200 (95%) |
-| Strict pass with verbatim reply | 0/200 | 0/200 | 150/200 |
+| Verified execution | 62/200 | 182/200 | 200/200 |
+| Strict pass | 51/200 (25.5%) | 163/200 (81.5%) | 190/200 (95%) |
+| Strict pass with complete reply | 41/200 | 90/200 | 150/200 |
+| Strict pass with verbatim reply | 0/200 | 0/200 | 140/200 |
 
 The initial profile missed the target of 180 strict passes. The retest exceeded it on known commands. The revised profile changed the project instruction, command format, model guidance and sampling temperature together. I tested these changes as a group. The two development commands passed 20/20 on the retest. OpenCode omitted the shell from all 220 requests that followed execution.
+
+These counts come from a rerun with a `q8_0` attention cache. The first run used a 16-bit cache because the setting had been changed while debugging. The [method](https://openenglab.com/method/#cache) describes the rerun and the rule I used to choose between the two series.
 
 In a separate [exploratory check](https://openenglab.com/results/#examples) on smaller files, all 22 examples passed once with the revised profile. I compared four selected commands in eight more pairs. The original limit and instruction passed 4/8 sessions, and the revised profile passed 8/8. Of the 30 revised sessions on smaller files, 23 had verbatim replies.
 
@@ -144,13 +147,14 @@ I copied files from this project and the lab website into a temporary Git reposi
 
 | Measure | Instruction and limit | Revised profile |
 | --- | ---: | ---: |
-| Verified execution | 47/48 | 48/48 |
-| Strict pass | 40/48 | 48/48 |
-| Strict pass with verbatim reply | 0/48 | 36/48 |
+| Verified execution | 48/48 | 48/48 |
+| Strict pass | 43/48 | 48/48 |
+| Strict pass with complete reply | 10/48 | 42/48 |
+| Strict pass with verbatim reply | 1/48 | 30/48 |
 
-I asked the agent to run the event checker’s 24 tests in six sessions and the website snapshot’s six tests in another six. All 12 sessions passed with verbatim output. Other tasks included checking a diff for whitespace errors, locating the shell policy, inspecting a Node.js version requirement and verifying the plugin checksum.
+I asked the agent to run the event checker’s 24 tests in six sessions and the website snapshot’s six tests in another six. All 12 sessions passed the strict check. Qwen reproduced the website test output every time, but replied `No output.` in all six event checker sessions, where the runner printed two lines of dots. Other tasks included checking a diff for whitespace errors, locating the shell policy, inspecting a Node.js version requirement and verifying the plugin checksum.
 
-In all six revised sessions for `git diff --name-only`, Git listed two changed files and Qwen reported no output. The earlier profile named both files in every reply. The other six discrepancies with the revised profile came from omitted spaces in `wc -l` replies. Read the recorded output before acting on an answer.
+All twelve `git diff --name-only` replies named both changed files. In the first run, with a 16-bit cache, the revised profile replied `No output.` to all six. The other verbatim discrepancies came from omitted spaces in `wc -l` replies and a Markdown code block around a `git grep` result. Read the recorded output before acting on an answer.
 
 To inspect a saved OpenCode 2.6.7 JSONL session from a project where this command is permitted, run the following from this checkout. The reader takes the expected command as an argument. It does not execute it.
 
@@ -166,6 +170,7 @@ node scripts/read-shell-result.mjs 'git diff --name-only' < events.jsonl
 | Runtime | OpenCode 2.6.7 in standalone mode, Ollama 0.40.14 |
 | Model | [Qwen3-Coder-30B-A3B-Instruct](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct), Q4_K_M |
 | Token limits | 32,768 context, 8,192 output |
+| Attention cache | `q8_0` with flash attention (`OLLAMA_KV_CACHE_TYPE=q8_0`, `OLLAMA_FLASH_ATTENTION=1`) |
 
 The example connects directly to Ollama. The [root configuration](opencode.json) points to a separate local proxy used in earlier experiments. The example does not require that proxy.
 

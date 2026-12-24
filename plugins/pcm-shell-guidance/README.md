@@ -9,7 +9,7 @@ Load it after `pcm-tools` with `tools: ["shell"]` and `singleShell: true`, as in
 
 On those two requests the plugin sets temperature to zero if no temperature was specified. It leaves the user message, tool arguments, recorded output, permissions and model replies intact. It never executes text returned by the model or retries a command. A response may still differ from standard output. Use the shell event to verify execution.
 
-Qwen did not write this plugin. The [method](https://openenglab.com/method/#bootstrapping) describes how it was developed. After the first 440 sessions I revised the project instruction and prompt format and enabled this plugin. The revised profile passed [190 of 200 evaluation sessions](https://openenglab.com/results/#retest) on known commands and [48 of 48 sessions on project files](https://openenglab.com/results/#repository). Qwen reproduced the shell output in 36 of those 48 sessions. The result reader in the [setup example](../../README.md#what-can-you-do-today) flags discrepancies.
+Qwen did not write this plugin. The [method](https://openenglab.com/method/#bootstrapping) describes how it was developed. After the first 440 sessions I revised the project instruction and prompt format and enabled this plugin. The revised profile passed [190 of 200 evaluation sessions](https://openenglab.com/results/#retest) on known commands and [48 of 48 sessions on project files](https://openenglab.com/results/#repository). Qwen's reply contained the complete shell output in 42 of those 48 sessions and matched it exactly in 30. The result reader in the [setup example](../../README.md#what-can-you-do-today) flags discrepancies.
 
 ## Local tests
 
