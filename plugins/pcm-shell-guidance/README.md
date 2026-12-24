@@ -2,10 +2,10 @@
 
 This optional OpenCode plugin separates the instruction to call the shell from the instruction to report its result. It targets `ollama/qwen3-coder:30b` in a fresh session. See the [local setup and example](../../README.md#what-can-you-do-today).
 
-Load it after `pcm-tools` with `tools: ["shell"]` and `singleShell: true`, as in [shell-22.json](../pcm-tools/examples/shell-22.json).
+Load it together with `pcm-tools` configured with `tools: ["shell"]` and `singleShell: true`, as in [shell-22.json](../pcm-tools/examples/shell-22.json). The order of the two plugins does not matter.
 
 1. When the initial request contains one user message and the shell is the only tool available, the plugin instructs Qwen to call the tool directly for an explicit command request.
-2. When a single shell result follows the assistant turn and no tools remain, the plugin appends a system instruction to that model request. It asks Qwen to treat the output as data, report the result and stop.
+2. When a single shell result follows the assistant turn, the plugin removes the shell from that request if it is still offered and appends a system instruction. It asks Qwen to treat the output as data, report the result and stop.
 
 On those two requests the plugin sets temperature to zero if no temperature was specified. It leaves the user message, tool arguments, recorded output, permissions and model replies intact. It never executes text returned by the model or retries a command. A response may still differ from standard output. Use the shell event to verify execution.
 

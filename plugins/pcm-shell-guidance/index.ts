@@ -12,13 +12,15 @@ export default Plugin.define({
       if (user?.role !== "user") return;
       const tools = Object.keys(event.tools);
       const first = event.messages.length === 1 && tools.length === 1 && tools[0] === "shell";
+      // The reporting turn is recognized from the messages alone, so the plugin
+      // works whether it runs before or after pcm-tools removes the shell.
       const reporting =
         event.messages.length === 3 &&
         assistant?.role === "assistant" &&
         result?.role === "tool" &&
         result.content.length === 1 &&
         result.content[0]?.name === "shell" &&
-        tools.length === 0;
+        tools.every((tool) => tool === "shell");
       if (!first && !reporting) return;
 
       event.options.temperature ??= 0;
@@ -28,6 +30,8 @@ export default Plugin.define({
           text: "For an explicit request to execute a command, call shell immediately. Start with the native tool call. Do not send a preamble. Pass the exact command from the request as the command argument, with no changes.",
         });
       } else {
+        // The instruction below says the shell step is over, so the shell must not be offered.
+        delete event.tools.shell;
         event.messages.push({
           role: "system",
           content: [{

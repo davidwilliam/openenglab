@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import plugin from "./index.ts";
+import tools from "../pcm-tools/index.ts";
 
 const user = { role: "user", content: [{ type: "text", text: "Inspect the file." }] };
 const assistant = { role: "assistant", content: [{ type: "tool-call", name: "shell", id: "a" }] };
@@ -71,6 +72,46 @@ test("adds the reporting instruction after the tool result without copying or ed
   assert.deepEqual(event.options, { maxTokens: 256, temperature: 0 });
 });
 
+test("removes a shell that is still offered on the reporting turn", async () => {
+  const hook = await context();
+  const event = request([user, assistant, shell]);
+  await hook(event);
+  assert.deepEqual(event.tools, {});
+  assert.equal(event.messages.length, 4);
+  assert.match(event.messages.at(-1).content[0].text, /shell step is over/);
+  assert.equal(event.options.temperature, 0);
+});
+
+async function combined(order) {
+  const hooks = { context: {}, evaluate: [] };
+  const ctx = (id, options) => ({
+    options,
+    tool: { transform: async () => {}, hook: async () => {} },
+    permission: { hook: async (name, fn) => { if (name === "evaluate") hooks.evaluate.push(fn); } },
+    session: { hook: async (name, fn) => { if (name === "context") hooks.context[id] = fn; } },
+  });
+  await tools.setup(ctx("tools", { tools: ["shell"], singleShell: true }));
+  await plugin.setup(ctx("guidance", {}));
+  const permission = { sessionID: "S", action: "shell", effect: "allow" };
+  for (const fn of hooks.evaluate) await fn(permission);
+  const event = { ...request([user, assistant, shell]), sessionID: "S" };
+  for (const id of order) await hooks.context[id](event);
+  return event;
+}
+
+test("gives the same reporting request whichever plugin runs first", async () => {
+  const a = await combined(["tools", "guidance"]);
+  const b = await combined(["guidance", "tools"]);
+  for (const event of [a, b]) {
+    assert.deepEqual(event.tools, {});
+    assert.equal(event.messages.length, 4);
+    assert.match(event.messages.at(-1).content[0].text, /shell step is over/);
+    assert.equal(event.options.temperature, 0);
+    assert.match(event.system.at(-1).text, /verbatim/);
+  }
+  assert.deepEqual(a.messages, b.messages);
+});
+
 test("leaves other providers, models, tool sets and conversation shapes alone", async () => {
   const hook = await context();
   const read = { ...shell, content: [{ ...shell.content[0], name: "read" }] };
@@ -84,7 +125,6 @@ test("leaves other providers, models, tool sets and conversation shapes alone", 
     request([]),
     request([user], {}),
     request([user], { shell: {}, edit: {} }),
-    request([user, assistant, shell]),
     request([user, assistant, read], {}),
     request([user, assistant, shell, user]),
     request([user, user, shell], {}),
