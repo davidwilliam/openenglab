@@ -164,3 +164,21 @@ test("the example grants only the same 22 shell commands in both OpenCode rule s
     })),
   );
 });
+
+test("options.models selects other models and a malformed list disables the plugin", async () => {
+  let handle;
+  await plugin.setup({ session: { hook: async (name, fn) => { handle = fn; } }, options: { models: ["llamacpp/qwen3-coder"] } });
+  const other = request();
+  other.model = { providerID: "llamacpp", id: "qwen3-coder" };
+  await handle(other);
+  assert.match(other.system.at(-1).text, /native tool call/);
+  const original = request();
+  const before = structuredClone(original);
+  await handle(original);
+  assert.deepEqual(original, before);
+  for (const models of [[], "ollama/qwen3-coder:30b", ["qwen3-coder:30b"], [null]]) {
+    let registered = false;
+    await plugin.setup({ session: { hook: async () => { registered = true; } }, options: { models } });
+    assert.equal(registered, false);
+  }
+});

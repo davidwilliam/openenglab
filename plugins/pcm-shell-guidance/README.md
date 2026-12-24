@@ -1,6 +1,6 @@
 # PCM shell guidance
 
-This optional OpenCode plugin separates the instruction to call the shell from the instruction to report its result. It targets `ollama/qwen3-coder:30b` in a fresh session. See the [local setup and example](../../README.md#what-can-you-do-today).
+This optional OpenCode plugin separates the instruction to call the shell from the instruction to report its result. It targets a fresh session. By default it acts only on `ollama/qwen3-coder:30b`. To use another model, list provider and model IDs in `options.models`, for example `{"package": "../oel/plugins/pcm-shell-guidance", "options": {"models": ["ollama/qwen3-coder:30b"]}}`. A malformed list disables the plugin instead of widening its scope. See the [local setup and example](../../README.md#what-can-you-do-today).
 
 Load it together with `pcm-tools` configured with `tools: ["shell"]` and `singleShell: true`, as in [shell-22.json](../pcm-tools/examples/shell-22.json). The order of the two plugins does not matter.
 

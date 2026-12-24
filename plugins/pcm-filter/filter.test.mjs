@@ -228,3 +228,22 @@ test("plugin setup handles various negative test cases for system instructions",
     assert.deepStrictEqual(eventCopy, snapshot);
   }
 });
+
+test("options.models selects other models and a malformed list disables the filter", async () => {
+  const callbacks = [];
+  const session = { hook: async (name, callback) => callbacks.push(callback) };
+  await plugin.setup({ session, options: { models: ["ollama/qwen3-coder:30b-q8"] } });
+  const other = request("s");
+  other.model.id = "qwen3-coder:30b-q8";
+  await callbacks[0](other);
+  assert.equal(other.system[1].text, "\n\none\u{1F680}\n\ntwo");
+  const original = request("s");
+  const before = structuredClone(original);
+  await callbacks[0](original);
+  assert.deepEqual(original, before);
+  for (const models of [[], "ollama/qwen3-coder:30b", ["qwen3-coder:30b"], [42]]) {
+    const registered = [];
+    await plugin.setup({ session: { hook: async (name, callback) => registered.push(callback) }, options: { models } });
+    assert.equal(registered.length, 0);
+  }
+});

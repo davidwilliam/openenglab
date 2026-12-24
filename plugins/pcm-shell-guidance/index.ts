@@ -1,12 +1,22 @@
 import { Plugin } from "@opencode/plugin";
 
+// options.models lists provider/model IDs. Omitted: the original Qwen target.
+// Malformed: the plugin registers nothing, so a typo cannot widen its scope.
+function targetModels(option: unknown): string[] | undefined {
+  if (option === undefined) return ["ollama/qwen3-coder:30b"];
+  if (!Array.isArray(option) || option.length === 0) return undefined;
+  return option.every((m) => typeof m === "string" && /^[^/\s]+\/\S+$/.test(m)) ? option : undefined;
+}
+
 // This opt-in profile only guides fresh, single-command Qwen sessions.
 // pcm-tools and OpenCode enforce the actual tool and command permissions.
 export default Plugin.define({
   id: "pcm-shell-guidance",
   async setup(ctx) {
+    const models = targetModels(ctx.options?.models);
+    if (!models) return;
     await ctx.session.hook("context", (event) => {
-      if (event.model.providerID !== "ollama" || event.model.id !== "qwen3-coder:30b") return;
+      if (!models.includes(event.model.providerID + "/" + event.model.id)) return;
 
       const [user, assistant, result] = event.messages;
       if (user?.role !== "user") return;

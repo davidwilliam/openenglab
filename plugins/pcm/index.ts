@@ -2,16 +2,26 @@ import { Plugin } from "@opencode/plugin";
 import fs from "node:fs/promises";
 import path from "node:path";
 
+// options.models lists provider/model IDs. Omitted: the original Qwen target.
+// Malformed: the plugin registers nothing, so a typo cannot widen its scope.
+function targetModels(option: unknown): string[] | undefined {
+  if (option === undefined) return ["ollama/qwen3-coder:30b"];
+  if (!Array.isArray(option) || option.length === 0) return undefined;
+  return option.every((m) => typeof m === "string" && /^[^/\s]+\/\S+$/.test(m)) ? option : undefined;
+}
+
 export default Plugin.define({
   id: "pcm",
   async setup(ctx) {
     // No filesystem operations at setup, only inside context callback
+    const models = targetModels(ctx.options?.models);
+    if (!models) return;
     const sessionCounters = new Map<string, number>();
 
     await ctx.session.hook("context", async (event) => {
       try {
-        // Only observe requests to ollama/qwen3-coder:30b
-        if (!(event.model.providerID === "ollama" && event.model.id === "qwen3-coder:30b")) {
+        // Only observe requests to the configured models
+        if (!models.includes(event.model.providerID + "/" + event.model.id)) {
           return;
         }
 

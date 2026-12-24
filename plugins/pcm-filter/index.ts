@@ -1,5 +1,13 @@
 import { Plugin } from "@opencode/plugin";
 
+// options.models lists provider/model IDs. Omitted: the original Qwen target.
+// Malformed: the plugin registers nothing, so a typo cannot widen its scope.
+function targetModels(option: unknown): string[] | undefined {
+  if (option === undefined) return ["ollama/qwen3-coder:30b"];
+  if (!Array.isArray(option) || option.length === 0) return undefined;
+  return option.every((m) => typeof m === "string" && /^[^/\s]+\/\S+$/.test(m)) ? option : undefined;
+}
+
 function filteredText(text: string, instructions: unknown): string | undefined {
   if (!Array.isArray(instructions) || instructions.length < 3) return undefined;
 
@@ -34,8 +42,10 @@ function filteredText(text: string, instructions: unknown): string | undefined {
 export default Plugin.define({
   id: "pcm-filter",
   async setup(ctx) {
+    const models = targetModels(ctx.options?.models);
+    if (!models) return;
     await ctx.session.hook("context", async (event) => {
-      if (event.model.providerID !== "ollama" || event.model.id !== "qwen3-coder:30b") {
+      if (!models.includes(event.model.providerID + "/" + event.model.id)) {
         return;
       }
 

@@ -252,3 +252,27 @@ test('observer logging fails when logPath is blocked by a directory', async (t) 
   assert.ok(stats.isDirectory());
   assert.deepEqual(await fs.readdir(logPath), []);
 });
+
+test("options.models selects other models and a malformed list disables the observer", async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "pcm-test-"));
+  t.after(() => fs.rm(root, { recursive: true }));
+  const logPath = path.join(root, "local", "observability", "pcm-events.jsonl");
+  const callbacks = [];
+  await plugin.setup({
+    location: { project: { directory: root } },
+    session: { hook(name, callback) { callbacks.push(callback); } },
+    options: { models: ["llamacpp/qwen3-coder"] },
+  });
+  await callbacks[0](event());
+  await assert.rejects(fs.access(logPath));
+  const other = event();
+  other.model = { providerID: "llamacpp", id: "qwen3-coder" };
+  await callbacks[0](other);
+  const rows = (await fs.readFile(logPath, "utf8")).trim().split("\n").map((line) => JSON.parse(line));
+  assert.deepEqual(rows.map((row) => row.provider + "/" + row.model), ["llamacpp/qwen3-coder"]);
+  for (const models of [[], "ollama/qwen3-coder:30b", ["qwen3-coder:30b"]]) {
+    const registered = [];
+    await plugin.setup({ location: { project: { directory: root } }, session: { hook(name, callback) { registered.push(callback); } }, options: { models } });
+    assert.equal(registered.length, 0);
+  }
+});

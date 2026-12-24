@@ -199,6 +199,8 @@ My OpenCode user configuration in `~/.config/opencode/opencode.json` includes th
 - [PCM observer](plugins/pcm/README.md) records context measurements without modifying requests.
 - [PCM filter](plugins/pcm-filter/README.md) removes two specific instruction sections when their structure matches the expected format.
 
+PCM tools applies to every model. The other three plugins act only on `ollama/qwen3-coder:30b` unless you list other models in their `models` option.
+
 The tests run without OpenCode or a model. With Node.js 24, install the pinned development dependencies and run every suite from the repository root.
 
 ```sh
