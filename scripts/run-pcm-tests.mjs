@@ -8,6 +8,8 @@ import { readShellResult } from './read-shell-result.mjs';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 const command = 'node --test --test-reporter=dot scripts/check-opencode-run.test.mjs';
+// Allow time to load the model on a cold start. OEL_TIMEOUT_MS overrides the limit.
+const timeout = Number(process.env.OEL_TIMEOUT_MS) || 300000;
 const work = mkdtempSync(join(tmpdir(), 'oel-tests-'));
 const repo = join(work, 'trial');
 console.error('Private trial directory', work);
@@ -37,7 +39,7 @@ const prompt = ['Use the shell tool to run this exact command once:', '```sh', c
 const run = spawnSync('opencode', [
   'run', '--standalone', '--archived', '--agent', 'build', '--format', 'json',
   '--model', 'ollama/qwen3-coder:30b', '--title', 'PCM shell trial', prompt,
-], { cwd: repo, encoding: 'utf8', timeout: 35000, stdio: ['ignore', 'pipe', 'inherit'] });
+], { cwd: repo, encoding: 'utf8', timeout, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] });
 writeFileSync(join(work, 'events.jsonl'), run.stdout || '', { mode: 0o600 });
 if (run.error) throw run.error;
 if (run.status !== 0) throw Error('OpenCode exited unsuccessfully.');

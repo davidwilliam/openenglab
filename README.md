@@ -25,7 +25,7 @@ From the root of this checkout, run the following command.
 node scripts/run-pcm-tests.mjs
 ```
 
-The script copies the event checker and its tests into a temporary Git repository. It enables `pcm-tools` and `pcm-shell-guidance` and permits only the test command below. Qwen must issue the tool call. The script saves the OpenCode events in the private directory it prints, checks the call and reads the output from the shell event.
+The script copies the event checker and its tests into a temporary Git repository. It allows OpenCode five minutes, enough to load the model on a cold start. Set `OEL_TIMEOUT_MS` to change the limit. It enables `pcm-tools` and `pcm-shell-guidance` and permits only the test command below. Qwen must issue the tool call. The script saves the OpenCode events in the private directory it prints, checks the call and reads the output from the shell event.
 
 ```sh
 node --test --test-reporter=dot scripts/check-opencode-run.test.mjs
