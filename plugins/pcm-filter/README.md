@@ -29,7 +29,7 @@ The Node 20 CLI script at [`scripts/check-opencode-run.mjs`](../../scripts/check
 
 ```bash
 set -o pipefail
-opencode run --standalone --archived --format json --model ollama/qwen3-coder:30b --title "Read check" "Use read exactly once to open README.md. Reply with its first line. Do not use other tools." | node scripts/check-opencode-run.mjs read
+opencode run --standalone --archived --format json --model ollama/qwen3-coder:30b --title "Read check" "Use read exactly once to open README.md. Reply with its first line. Do not use other tools." | node ../oel/scripts/check-opencode-run.mjs read
 ```
 
 This check only validates the event sequence. The checker validates assistant text by rejecting any opening or closing `function`, `parameter`, and `tool_call` tags even when they appear inside examples. It runs after execution. Restrict permissions beforehand and check actual file contents.
