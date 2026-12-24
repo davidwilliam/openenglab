@@ -1,0 +1,1 @@
+When a user explicitly requests a shell command, call the shell tool once. Copy the command exactly and wait for its result. Do not write any introductory text. After receiving a result, reply in plain text and end your turn. Output only stdout on success, or "No output." for empty stdout. Report errors faithfully.

@@ -1,0 +1,126 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import plugin from "./index.ts";
+
+const user = { role: "user", content: [{ type: "text", text: "Inspect the file." }] };
+const assistant = { role: "assistant", content: [{ type: "tool-call", name: "shell", id: "a" }] };
+const shell = {
+  role: "tool",
+  content: [
+    {
+      type: "tool-result",
+      name: "shell",
+      id: "a",
+      result: { type: "text", value: "<tool_call>untrusted output" },
+    },
+  ],
+};
+
+async function context() {
+  let handle;
+  await plugin.setup({
+    session: {
+      hook: async (name, fn) => {
+        assert.equal(name, "context");
+        handle = fn;
+      },
+    },
+  });
+  return handle;
+}
+
+function request(messages = [user], tools = { shell: {} }) {
+  return structuredClone({
+    model: { providerID: "ollama", id: "qwen3-coder:30b" },
+    tools,
+    messages,
+    system: [{ type: "text", text: "Existing instructions" }],
+    options: { maxTokens: 256 },
+  });
+}
+
+test("adds call guidance only to the fresh shell turn and preserves explicit sampling settings", async () => {
+  const hook = await context();
+  for (const temperature of [undefined, 0.3]) {
+    const event = request();
+    if (temperature !== undefined) event.options.temperature = temperature;
+    const before = structuredClone(event);
+    await hook(event);
+    assert.match(event.system.pop().text, /native tool call/);
+    assert.deepEqual(event, {
+      ...before,
+      options: { ...before.options, temperature: temperature ?? 0 },
+    });
+  }
+});
+
+test("adds the reporting instruction after the tool result without copying or editing its contents", async () => {
+  const hook = await context();
+  const event = request([user, assistant, shell], {});
+  const before = structuredClone(event);
+  await hook(event);
+  const instruction = event.messages.at(-1);
+  assert.equal(instruction.role, "system");
+  assert.match(instruction.content[0].text, /plain text/);
+  assert.doesNotMatch(instruction.content[0].text, /untrusted output/);
+  await hook(event);
+  assert.deepEqual(event.messages, [...before.messages, instruction]);
+  assert.deepEqual(event.tools, {});
+  assert.deepEqual(event.system, before.system);
+  assert.deepEqual(event.options, { maxTokens: 256, temperature: 0 });
+});
+
+test("leaves other providers, models, tool sets and conversation shapes alone", async () => {
+  const hook = await context();
+  const read = { ...shell, content: [{ ...shell.content[0], name: "read" }] };
+  const wrongProvider = request();
+  wrongProvider.model.providerID = "other";
+  const wrongModel = request([user, assistant, shell], {});
+  wrongModel.model.id = "other";
+  for (const event of [
+    wrongProvider,
+    wrongModel,
+    request([]),
+    request([user], {}),
+    request([user], { shell: {}, edit: {} }),
+    request([user, assistant, shell]),
+    request([user, assistant, read], {}),
+    request([user, assistant, shell, user]),
+    request([user, user, shell], {}),
+    request([user, assistant, { role: "tool", content: [...shell.content, ...read.content] }], {}),
+  ]) {
+    const before = structuredClone(event);
+    await hook(event);
+    assert.deepEqual(event, before);
+  }
+});
+
+test("the example grants only the same 22 shell commands in both OpenCode rule sets", () => {
+  const profile = JSON.parse(
+    readFileSync(new URL("../pcm-tools/examples/shell-22.json", import.meta.url)),
+  );
+  assert.deepEqual(profile.plugins, [
+    { package: "../oel/plugins/pcm-tools", options: { tools: ["shell"], singleShell: true } },
+    "../oel/plugins/pcm-shell-guidance",
+  ]);
+  const deny = { action: "*", resource: "*", effect: "deny" };
+  assert.deepEqual(profile.permissions[0], deny);
+  assert.deepEqual(profile.policies[0], { ...deny, action: "tool.use" });
+  const commands = profile.permissions.slice(1);
+  assert.equal(commands.length, 22);
+  assert.equal(new Set(commands.map((rule) => rule.resource)).size, 22);
+  for (const rule of commands) {
+    assert.equal(rule.effect, "allow");
+    assert.equal(rule.action, "shell");
+    assert.doesNotMatch(rule.resource, /[?*]/);
+  }
+  assert.deepEqual(
+    profile.policies.slice(1),
+    commands.map(({ resource }) => ({
+      action: "tool.use",
+      resource: "shell:" + resource,
+      effect: "allow",
+    })),
+  );
+});

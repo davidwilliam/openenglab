@@ -1,0 +1,16 @@
+# PCM shell guidance
+
+This optional OpenCode plugin separates the instruction to call the shell from the instruction to report its result. It targets `ollama/qwen3-coder:30b` in a fresh session. See the [local setup and example](../../README.md#what-can-you-do-today).
+
+Load it after `pcm-tools` with `tools: ["shell"]` and `singleShell: true`, as in [shell-22.json](../pcm-tools/examples/shell-22.json).
+
+1. When the initial request contains one user message and the shell is the only tool available, the plugin instructs Qwen to call the tool directly for an explicit command request.
+2. When a single shell result follows the assistant turn and no tools remain, the plugin appends a system instruction to that model request. It asks Qwen to treat the output as data, report the result and stop.
+
+On those two requests the plugin sets temperature to zero if no temperature was specified. It leaves the user message, tool arguments, recorded output, permissions and model replies intact. It never executes text returned by the model or retries a command. A response may still differ from standard output. Use the shell event to verify execution.
+
+Qwen did not write this plugin. The [method](https://openenglab.com/method/#bootstrapping) describes how it was developed. After the first 440 sessions I revised the project instruction and prompt format and enabled this plugin. The revised profile passed [190 of 200 evaluation sessions](https://openenglab.com/results/#retest) on known commands and [48 of 48 sessions on project files](https://openenglab.com/results/#repository). Qwen reproduced the shell output in 36 of those 48 sessions. The result reader in the [setup example](../../README.md#what-can-you-do-today) flags discrepancies.
+
+## Local tests
+
+With Node.js 24 and `@opencode/plugin` 2.6.7 available, run `node --test plugins/pcm-shell-guidance/guidance.test.mjs` at the repository root. The tests use a simulated context hook. They do not start a model.

@@ -1,0 +1,256 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "ollama": {
+      "settings": {
+        "baseURL": "http://127.0.0.1:11434/v1"
+      }
+    }
+  },
+  "plugins": [
+    {
+      "package": "../oel/plugins/pcm-tools",
+      "options": {
+        "tools": [
+          "shell"
+        ],
+        "singleShell": true
+      }
+    },
+    "../oel/plugins/pcm-shell-guidance"
+  ],
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git ls-files",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git hash-object README.md",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "ls -1 scripts",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "find src -type f",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "file src/descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "stat -f %z src/descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "head -n 3 README.md",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "tail -n 4 src/descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "grep -n standard_deviation src/descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "rg -c test_ tests/test_descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "sed -n 8,12p src/descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "wc -l tests/test_descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "shasum -a 256 src/descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "cmp -s README.md reference/README.md",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "diff -u src/descriptive_stats.py reference/descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "node --check scripts/check-opencode-run.mjs",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "bash -n scripts/memory-inference-measurement.sh",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "python3 -B -m json.tool package.json",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "jq -r .dependencies.typescript package.json",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "uname -m",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "cut -f1 versions.tsv",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "sort versions.tsv",
+      "effect": "allow"
+    }
+  ],
+  "policies": [
+    {
+      "action": "tool.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:git ls-files",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:git hash-object README.md",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:ls -1 scripts",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:find src -type f",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:file src/descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:stat -f %z src/descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:head -n 3 README.md",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:tail -n 4 src/descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:grep -n standard_deviation src/descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:rg -c test_ tests/test_descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:sed -n 8,12p src/descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:wc -l tests/test_descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:shasum -a 256 src/descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:cmp -s README.md reference/README.md",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:diff -u src/descriptive_stats.py reference/descriptive_stats.py",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:node --check scripts/check-opencode-run.mjs",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:bash -n scripts/memory-inference-measurement.sh",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:python3 -B -m json.tool package.json",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:jq -r .dependencies.typescript package.json",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:uname -m",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:cut -f1 versions.tsv",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:sort versions.tsv",
+      "effect": "allow"
+    }
+  ]
+}
