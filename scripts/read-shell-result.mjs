@@ -1,15 +1,12 @@
-import { spawnSync } from 'node:child_process';
 import { readFileSync, realpathSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
+import { checkRun } from './check-opencode-run.mjs';
 
 // OpenCode 2.6.7 standalone JSONL. Never evaluate model text or retry a command.
 export function readShellResult(expected, log) {
   if (!expected) throw Error('Supply the exact command as a single argument.');
-  const checker = fileURLToPath(new URL('./check-opencode-run.mjs', import.meta.url));
-  const check = spawnSync(process.execPath, [checker, '--sequential', 'shell'], {
-    input: log, encoding: 'utf8',
-  });
-  if (check.status !== 0) throw Error(check.stderr?.trim() || 'Could not check the session.');
+  const check = checkRun(log, ['shell'], { sequential: true });
+  if (!check.ok) throw Error(check.message);
   const events = log.split(/\r?\n/).filter(line => line.trim()).map(line => JSON.parse(line));
   const state = events.find(e => e.type === 'tool_use').part.state;
   if (state.input?.command !== expected) throw Error('The shell command did not match the request.');
