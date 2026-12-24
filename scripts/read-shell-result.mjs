@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // OpenCode 2.6.7 standalone JSONL. Never evaluate model text or retry a command.
@@ -24,8 +24,8 @@ export function readShellResult(expected, log) {
   };
 }
 
-// Older Node versions have no import.meta.main.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Older Node versions have no import.meta.main. Resolve symlinks, as Node does for the module URL.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     if (process.argv.length !== 3) throw Error('Usage: node scripts/read-shell-result.mjs "command" < events.jsonl');
     console.log(JSON.stringify(readShellResult(process.argv[2], readFileSync(0, 'utf8')), null, 2));

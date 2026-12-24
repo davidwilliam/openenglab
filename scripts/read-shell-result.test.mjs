@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { readShellResult } from './read-shell-result.mjs';
@@ -45,4 +48,20 @@ test('the command-line reader prints the recorded output and fails on the wrong 
   assert.equal(bad.status, 1);
   assert.equal(bad.stdout, '');
   assert.match(bad.stderr, /did not match/);
+});
+
+test('the command-line reader also runs when started through a symlink', () => {
+  const cli = fileURLToPath(new URL('./read-shell-result.mjs', import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), 'oel-link-'));
+  try {
+    const link = join(dir, 'reader.mjs');
+    symlinkSync(cli, link);
+    const run = spawnSync(process.execPath, [link, command], { input: sample(), encoding: 'utf8' });
+    assert.equal(run.status, 0);
+    assert.deepEqual(JSON.parse(run.stdout), readShellResult(command, sample()));
+    const empty = spawnSync(process.execPath, [link, command], { input: '', encoding: 'utf8' });
+    assert.equal(empty.status, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
