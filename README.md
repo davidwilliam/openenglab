@@ -199,11 +199,15 @@ My OpenCode user configuration in `~/.config/opencode/opencode.json` includes th
 - [PCM observer](plugins/pcm/README.md) records context measurements without modifying requests.
 - [PCM filter](plugins/pcm-filter/README.md) removes two specific instruction sections when their structure matches the expected format.
 
-To test the event checker without starting OpenCode or loading a model, run the following command from the repository root.
+The tests run without OpenCode or a model. With Node.js 24, install the pinned development dependencies and run every suite from the repository root.
 
 ```sh
-node --test scripts/check-opencode-run.test.mjs
+npm ci
+npm test
+npm run typecheck
 ```
+
+`npm test` runs the tests for the event checker, the result reader and all four plugins. The plugin tests import the TypeScript sources directly, which requires Node.js 24. The two script suites also run on Node.js 20 with `npm run test:scripts`.
 
 ## Experiment records
 

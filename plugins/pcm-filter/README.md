@@ -36,21 +36,8 @@ opencode run --standalone --archived --format json --model ollama/qwen3-coder:30
 
 This check only validates the event sequence. The checker validates assistant text by rejecting any opening or closing `function`, `parameter`, and `tool_call` tags even when they appear inside examples. It runs after execution. Restrict permissions beforehand and check actual file contents.
 
-## Isolated checks
+## Tests
 
-Use Node 24 with npm from the repository root.
+From the repository root, run `npm ci` once with Node.js 24, then `npm test` and `npm run typecheck`. The filter tests are in [filter.test.mjs](filter.test.mjs).
 
-```sh
-(
-set -e
-dir=$(mktemp -d)
-cp plugins/pcm-filter/index.ts plugins/pcm-filter/filter.test.mjs "$dir"
-cd "$dir"
-npm install --ignore-scripts --no-audit --no-fund --save-exact @opencode/plugin@2.6.7 @types/node@24.10.1 @types/json-schema@7.0.15 typescript@6.0.3
-npm pkg set type=module
-./node_modules/.bin/tsc --strict --noEmit --target esnext --module preserve --moduleResolution bundler --types node index.ts
-node --test filter.test.mjs
-)
-```
-
-Run `node --test scripts/check-opencode-run.test.mjs` from the root to test the checker on Node 20 or later versions. The script reads only a finite OpenCode 2.6.7 JSONL stream during validation. The checker never executes any text content during the verification process.
+Run `npm run test:scripts` from the root to test the checker on Node 20 or later versions. The script reads only a finite OpenCode 2.6.7 JSONL stream during validation. The checker never executes any text content during the verification process.

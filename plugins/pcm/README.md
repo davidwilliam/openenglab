@@ -31,19 +31,6 @@ The PCM observer log contains sensitive information including session IDs and so
 
 4. Remove that `plugins` entry and restart to unload the observer.
 
-## Isolated checks
+## Tests
 
-Use Node 24 with npm from the repository root.
-
-```sh
-(
-set -e
-dir=$(mktemp -d)
-cp plugins/pcm/index.ts plugins/pcm/observer.test.mjs "$dir"
-cd "$dir"
-npm install --ignore-scripts --no-audit --no-fund --save-exact @opencode/plugin@2.6.7 @types/node@24.10.1 @types/json-schema@7.0.15 typescript@6.0.3
-npm pkg set type=module
-./node_modules/.bin/tsc --strict --noEmit --target esnext --module preserve --moduleResolution bundler --types node index.ts
-node --test observer.test.mjs
-)
-```
+From the repository root, run `npm ci` once with Node.js 24, then `npm test` and `npm run typecheck`. The observer tests are in [observer.test.mjs](observer.test.mjs).

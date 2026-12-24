@@ -1,0 +1,21 @@
+{
+  "name": "openenglab",
+  "private": true,
+  "type": "module",
+  "description": "OpenCode plugins and verification tools for the Open Engineering Lab experiment",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test scripts/*.test.mjs plugins/*/*.test.mjs",
+    "test:scripts": "node --test scripts/*.test.mjs",
+    "typecheck": "for p in plugins/*/index.ts; do tsc --strict --noEmit --target esnext --module preserve --moduleResolution bundler --types node \"$p\" || exit 1; done"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.6.7",
+    "@types/json-schema": "7.0.15",
+    "@types/node": "24.10.1",
+    "typescript": "6.0.3"
+  }
+}

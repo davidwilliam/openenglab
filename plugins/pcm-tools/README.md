@@ -48,3 +48,7 @@ For a request to run one command, call shell exactly once with that command and 
 ```
 
 Verify stdout and exit status independently.
+
+## Tests
+
+From the repository root, run `npm ci` once with Node.js 24, then `npm test` and `npm run typecheck`. The plugin tests are in [tools.test.mjs](tools.test.mjs). They use simulated hooks and do not start a model.

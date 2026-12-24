@@ -13,4 +13,4 @@ Qwen did not write this plugin. The [method](https://openenglab.com/method/#boot
 
 ## Local tests
 
-With Node.js 24 and `@opencode/plugin` 2.6.7 available, run `node --test plugins/pcm-shell-guidance/guidance.test.mjs` at the repository root. The tests use a simulated context hook. They do not start a model.
+From the repository root, run `npm ci` once with Node.js 24, then `npm test`. The tests in [guidance.test.mjs](guidance.test.mjs) use a simulated context hook. They do not start a model.
