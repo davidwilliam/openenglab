@@ -217,4 +217,4 @@ Follow the existing documentation and test conventions. When reporting a result,
 
 ## License
 
-This project is part of the Open Engineering Lab and follows the repository's licensing terms.
+This project is released under the [MIT License](LICENSE).
