@@ -91,7 +91,7 @@ The result reader uses the [event checker](scripts/check-opencode-run.mjs) to ch
 
 If the checker finds tool-call markup, inspect the event log before considering a rerun. An action may have completed even when the session failed the strict check. Neither example retries the command or runs text from the model’s reply.
 
-The first shell permission check that OpenCode allows or refers for approval consumes the session’s one call, even if the command fails. The plugin removes the shell from subsequent model requests and denies further shell calls. A new session or plugin reload resets this state. The [other tool configurations](plugins/pcm-tools/README.md) support sequences such as reading before editing. Part 1 covered single-command requests.
+The first shell permission check that OpenCode allows or refers for approval consumes the session’s one call, even if the command fails. The plugin removes the shell from subsequent model requests and denies further shell calls. The limit applies to the whole session, including a session continued later or forked, because the plugin reads earlier shell results from the history of each request. The [other tool configurations](plugins/pcm-tools/README.md) support sequences such as reading before editing. Part 1 covered single-command requests.
 
 ### Commands tested
 

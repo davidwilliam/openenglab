@@ -6,7 +6,7 @@ The experimental OpenCode 2.6.7 plugin applies to all agents and models in a pro
 
 For the exact pair `read` with `edit`, expose `read` first then `edit`, while for `write` with `read`, expose `write` then `read`, and the pair order in configuration is irrelevant. Only successful execution of the first tool followed by a later context hook can unlock the second tool, and after both successes occur, no tools remain visible. Other combinations have no specific ordering requirements.
 
-Write and edit share the `edit` permission. First non-denied `edit` permission evaluation consumes the session slot even if it asks for approval or the operation fails. Later `edit` checks are denied. Plugin reload resets in-memory session state. The hook does not restrict shell commands or validate target paths. Restrict `read` and `edit` to the same single file through configuration. Plugin is not a sandbox.
+Write and edit share the `edit` permission. First non-denied `edit` permission evaluation consumes the session slot even if it asks for approval or the operation fails. Later `edit` checks are denied. The plugin also reads each request's history, so a change or tool step that already ran still counts after a restart, a continued session or a fork. A call that failed before the restart does not, because only results without an error count. The plugin forgets a session when it goes idle and rebuilds its state from the history of the next request. The hook does not restrict shell commands or validate target paths. Restrict `read` and `edit` to the same single file through configuration. Plugin is not a sandbox.
 
 ## Disposable project
 
@@ -30,7 +30,7 @@ The following command uses the `verify` example to create and check a new file.
 
 ## Single-command trial
 
-The `singleShell` experimental option in OpenCode pcm-tools controls shell permission evaluation limits. When enabled (set to `true`) and the tools list contains only `shell`, at most one non-denied shell permission evaluation is allowed per new session. On the next request, the plugin removes the shell tool and asks the model to report the result. The plugin leaves the command output unchanged. This limit resets with each new session or plugin reload, and explicit command allowlists must still be maintained.
+The `singleShell` experimental option in OpenCode pcm-tools controls shell permission evaluation limits. When enabled (set to `true`) and the tools list contains only `shell`, at most one non-denied shell permission evaluation is allowed per session. On the next request, the plugin removes the shell tool and asks the model to report the result. The plugin leaves the command output unchanged. The limit holds when the session is continued later or forked, because a shell result in the history counts as the one call. A denied or unavailable call returns an error result and does not count. Explicit command allowlists must still be maintained.
 
 Once you've created a new Git repository next to your `oel` directory, copy the [shell example](examples/shell.json) profile into it as `opencode.json`, add an untracked `README.md` file, and write the test instruction into `AGENTS.md`.
 

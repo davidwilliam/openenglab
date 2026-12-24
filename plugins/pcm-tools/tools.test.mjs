@@ -152,8 +152,8 @@ async function setupPair(first, second) {
     },
     session: {
       hook: async (name, fn) => {
-        assert.equal(name, "context");
-        context = fn;
+        assert.ok(["context", "experimental.idle"].includes(name));
+        if (name === "context") context = fn;
       },
     },
     permission: {
@@ -166,9 +166,9 @@ async function setupPair(first, second) {
 
   assert.equal(checks.length, 2);
 
-  async function visible(sessionID) {
+  async function visible(sessionID, messages = []) {
     const tools = { read: {}, edit: {}, write: {}, shell: {} };
-    await context({ sessionID, tools });
+    await context({ sessionID, tools, messages });
     return Object.keys(tools);
   }
 
@@ -213,7 +213,7 @@ test("session A lifecycle", async () => {
 });
 
 async function setupShell(options) {
-  let context;
+  let context, idle;
   const checks = [];
 
   await plugin.setup({
@@ -223,8 +223,9 @@ async function setupShell(options) {
     },
     session: {
       hook: async (name, fn) => {
-        assert.equal(name, "context");
-        context = fn;
+        assert.ok(["context", "experimental.idle"].includes(name));
+        if (name === "context") context = fn;
+        else idle = fn;
       },
     },
     permission: {
@@ -235,12 +236,13 @@ async function setupShell(options) {
     },
   });
 
-  assert.equal(checks.length, context ? 2 : 1);
+  const limited = options.singleShell === true && options.tools?.length === 1 && options.tools[0] === "shell";
+  assert.equal(checks.length, limited ? 2 : 1);
 
-  async function visible(sessionID) {
+  async function visible(sessionID, messages = []) {
     const tools = { read: {}, edit: {}, write: {}, shell: {} };
     const system = [];
-    await context({ sessionID, tools, system });
+    await context({ sessionID, tools, system, messages });
 
     if (tools.shell !== undefined) {
       assert.equal(system.length, 0);
@@ -266,7 +268,7 @@ async function setupShell(options) {
     return event.effect;
   }
 
-  return { visible, decide };
+  return { visible, decide, forget: (sessionID) => idle({ sessionID, background: [] }) };
 }
 
 test("singleShell limit", async () => {
@@ -289,4 +291,63 @@ test("singleShell limit", async () => {
     assert.equal(await decide("A", "allow"), "allow");
     assert.equal(await decide("A", "allow"), "allow");
   }
+});
+
+const call = (name) => ({ role: "assistant", content: [{ type: "tool-call", name, id: name }] });
+const result = (name, type = "text") => ({ role: "tool", content: [{ type: "tool-result", name, id: name, result: { type, value: "x" } }] });
+const prompt = { role: "user", content: [{ type: "text", text: "Run it." }] };
+
+test("singleShell keeps the limit after a restart, a continued session or a fork", async () => {
+  const history = [prompt, call("shell"), result("shell"), prompt];
+  const { visible, decide } = await setupShell({ tools: ["shell"], singleShell: true });
+  assert.deepEqual(await visible("A", history), ["read", "edit", "write"]);
+  assert.equal(await decide("A", "allow"), "deny");
+  assert.deepEqual(await visible("B", [prompt]), ["read", "edit", "write", "shell"]);
+});
+
+test("a denied or unavailable shell call in the history does not use the slot", async () => {
+  const { visible, decide } = await setupShell({ tools: ["shell"], singleShell: true });
+  assert.deepEqual(await visible("A", [prompt, call("shell"), result("shell", "error")]), ["read", "edit", "write", "shell"]);
+  assert.equal(await decide("A", "allow"), "allow");
+});
+
+test("an idle session is forgotten and rebuilt from its history", async () => {
+  const { visible, decide, forget } = await setupShell({ tools: ["shell"], singleShell: true });
+  assert.equal(await decide("A", "allow"), "allow");
+  await forget("A");
+  assert.deepEqual(await visible("A", [prompt, call("shell"), result("shell")]), ["read", "edit", "write"]);
+  assert.equal(await decide("A", "allow"), "deny");
+});
+
+test("paired tools resume in order from the history after a restart", async () => {
+  for (const [first, second] of [["read", "edit"], ["write", "read"]]) {
+    const done = [prompt, call(first), result(first)];
+    let pair = await setupPair(first, second);
+    assert.deepEqual(await pair.visible("A", done), [second]);
+    assert.equal(await pair.decide("A", first), "deny");
+    assert.equal(await pair.decide("A", second), "allow");
+    pair = await setupPair(first, second);
+    assert.deepEqual(await pair.visible("A", [...done, call(second), result(second)]), []);
+    pair = await setupPair(first, second);
+    assert.deepEqual(await pair.visible("A", [prompt, call(second), result(second)]), [first]);
+  }
+});
+
+test("the single-change limit is rebuilt from the history", async () => {
+  const checks = [];
+  let context;
+  await plugin.setup({
+    options: { tools: ["edit"] },
+    tool: { transform: async () => {} },
+    permission: { hook: async (name, fn) => checks.push(fn) },
+    session: { hook: async (name, fn) => { if (name === "context") context = fn; } },
+  });
+  await context({ sessionID: "A", tools: { edit: {} }, system: [], messages: [prompt, call("edit"), result("edit")] });
+  const event = { sessionID: "A", action: "edit", effect: "allow" };
+  for (const check of checks) await check(event);
+  assert.equal(event.effect, "deny");
+  const failed = { sessionID: "B", action: "edit", effect: "allow" };
+  await context({ sessionID: "B", tools: { edit: {} }, system: [], messages: [prompt, call("edit"), result("edit", "error")] });
+  for (const check of checks) await check(failed);
+  assert.equal(failed.effect, "allow");
 });
