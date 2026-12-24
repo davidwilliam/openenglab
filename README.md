@@ -135,11 +135,11 @@ I compared a restricted control with a project instruction and a limit of one sh
 | Strict pass with complete reply | 41/200 | 90/200 | 150/200 |
 | Strict pass with verbatim reply | 0/200 | 0/200 | 140/200 |
 
-The initial profile missed the target of 180 strict passes. The retest exceeded it on known commands. The revised profile changed the project instruction, command format, model guidance and sampling temperature together. I tested these changes as a group. The two development commands passed 20/20 on the retest. OpenCode omitted the shell from all 220 requests that followed execution.
+The initial profile missed the target of 180 strict passes. The retest exceeded it on known commands. The revised profile changed the project instruction, command format, model guidance and sampling temperature together. I tested these changes as a group. The two development commands passed 20/20 on the retest. In all 220 sessions, OpenCode omitted the shell from every request that followed execution, 246 requests in total.
 
 These counts come from a rerun with a `q8_0` attention cache. The first run used a 16-bit cache because the setting had been changed while debugging. The [method](https://openenglab.com/method/#cache) describes the rerun and the rule I used to choose between the two series.
 
-In a separate [exploratory check](https://openenglab.com/results/#examples) on smaller files, all 22 examples passed once with the revised profile. I compared four selected commands in eight more pairs. The original limit and instruction passed 4/8 sessions, and the revised profile passed 8/8. Of the 30 revised sessions on smaller files, 23 had verbatim replies.
+In a separate [exploratory check](https://openenglab.com/results/#examples) on smaller files, all 22 examples passed once with the revised profile. These checks ran with the earlier 16-bit cache and were not repeated. I compared four selected commands in eight more pairs. The original limit and instruction passed 4/8 sessions, and the revised profile passed 8/8. Of the 30 revised sessions on smaller files, 23 had verbatim replies.
 
 ### Repository checks
 
@@ -152,7 +152,7 @@ I copied files from this project and the lab website into a temporary Git reposi
 | Strict pass with complete reply | 10/48 | 42/48 |
 | Strict pass with verbatim reply | 1/48 | 30/48 |
 
-I asked the agent to run the event checker’s 24 tests in six sessions and the website snapshot’s six tests in another six. All 12 sessions passed the strict check. Qwen reproduced the website test output every time, but replied `No output.` in all six event checker sessions, where the runner printed two lines of dots. Other tasks included checking a diff for whitespace errors, locating the shell policy, inspecting a Node.js version requirement and verifying the plugin checksum.
+With the revised profile, I asked the agent to run the event checker’s 24 tests in six sessions and the website snapshot’s six tests in another six. All 12 sessions passed the strict check. With the earlier profile, 8 of the 12 passed. Qwen reproduced the website test output every time, but replied `No output.` in all six event checker sessions, where the runner printed two lines of dots. Other tasks included checking a diff for whitespace errors, locating the shell policy, inspecting a Node.js version requirement and verifying the plugin checksum.
 
 All twelve `git diff --name-only` replies named both changed files. In the first run, with a 16-bit cache, the revised profile replied `No output.` to all six. The other verbatim discrepancies came from omitted spaces in `wc -l` replies and a Markdown code block around a `git grep` result. Read the recorded output before acting on an answer.
 
