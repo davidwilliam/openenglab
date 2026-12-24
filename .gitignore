@@ -59,3 +59,6 @@ local/data/
 # Local backups
 *~.bak
 *.backup
+
+# Lean build output
+formal/.lake/

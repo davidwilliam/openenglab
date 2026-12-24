@@ -1,0 +1,19 @@
+import PCM.Model
+/-!
+# Guarantees (locked)
+
+Each guarantee is stated over every sequence of steps, so it holds whatever the model does.
+The assumptions about OpenCode are the comments in `PCM.step`:
+
+* A1. A tool missing from the latest request is refused with an error result.
+* A2. The history is append-only and every request carries all of it, also after a restart
+  or in a fork.
+* A3. A denied call, or an ask the user rejects, returns an error result.
+* A4. A restart happens between model steps, never between the permission checks of one step.
+-/
+namespace PCM
+
+/-- G2. In single-command mode, at most one shell call runs per session. -/
+def OneCommand (d : Design) : Prop := ∀ steps : List Step, shellRuns (run d steps).history ≤ 1
+
+end PCM
