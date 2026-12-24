@@ -1,0 +1,61 @@
+# Private project files
+local/
+.env
+.env.*
+!.env.example
+.vercel/
+.opencode/
+*.jsonl
+*.pem
+*.key
+*.gguf
+*.safetensors
+
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+coverage/
+
+# Local configuration files
+.local/
+config/
+*.local
+*.conf
+
+# System files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Log files
+*.log
+logs/
+
+# Temp files
+tmp/
+temp/
+*.tmp
+
+# IDE specific files
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# OS generated files
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Desktop.ini
+
+# Model weights and large files (these are gitignored)
+local/models/
+local/measurements/
+local/data/
+
+# Local backups
+*~.bak
+*.backup
