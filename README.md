@@ -31,7 +31,7 @@ The script copies the event checker and its tests into a temporary Git repositor
 node --test --test-reporter=dot scripts/check-opencode-run.test.mjs
 ```
 
-You can run that same command directly to compare the results. With Node.js 24.24.0, the test runner printed 24 dots on two lines. A zero exit status means the suite passed. The field `replyMatches` indicates whether Qwen reproduced the output, ignoring trailing newlines. A false value warrants inspection even if the shell command succeeded. In the project comparison, Qwen replied `No output.` for this suite in all six sessions, so expect `replyMatches` to be false and read `output` instead.
+You can run that same command directly to compare the results. The checker currently has 31 tests, so the test runner prints 31 dots on two lines. A zero exit status means the suite passed. The field `replyMatches` indicates whether Qwen reproduced the output, ignoring trailing newlines. A false value warrants inspection even if the shell command succeeded. In the project comparison, Qwen replied `No output.` for this suite in all six sessions, so expect `replyMatches` to be false and read `output` instead.
 
 ### Calculate a file checksum
 
@@ -152,7 +152,7 @@ I copied files from this project and the lab website into a temporary Git reposi
 | Strict pass with complete reply | 10/48 | 42/48 |
 | Strict pass with verbatim reply | 1/48 | 30/48 |
 
-With the revised profile, I asked the agent to run the event checker’s 24 tests in six sessions and the website snapshot’s six tests in another six. All 12 sessions passed the strict check. With the earlier profile, 8 of the 12 passed. Qwen reproduced the website test output every time, but replied `No output.` in all six event checker sessions, where the runner printed two lines of dots. Other tasks included checking a diff for whitespace errors, locating the shell policy, inspecting a Node.js version requirement and verifying the plugin checksum.
+With the revised profile, I asked the agent to run the event checker’s 24 tests (the count at the time) in six sessions and the website snapshot’s six tests in another six. All 12 sessions passed the strict check. With the earlier profile, 8 of the 12 passed. Qwen reproduced the website test output every time, but replied `No output.` in all six event checker sessions, where the runner printed two lines of dots. Other tasks included checking a diff for whitespace errors, locating the shell policy, inspecting a Node.js version requirement and verifying the plugin checksum.
 
 All twelve `git diff --name-only` replies named both changed files. In the first run, with a 16-bit cache, the revised profile replied `No output.` to all six. The other verbatim discrepancies came from omitted spaces in `wc -l` replies and a Markdown code block around a `git grep` result. Read the recorded output before acting on an answer.
 
