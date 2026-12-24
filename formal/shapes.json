@@ -127,7 +127,7 @@
    ]
   },
   {
-   "id": "G2-counterexample",
+   "id": "G2 fails for the Part 1 design",
    "root": "PCM.memoryOnly_breaks_OneCommand",
    "status": "proved",
    "statement": "The Part 1 memory-only design lets a second shell call run after a restart.",

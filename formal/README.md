@@ -57,7 +57,7 @@ The idea and the extraction come from [ProofForge](https://proofforge.dev/), by 
 | --- | --- | ---: | ---: | ---: | ---: |
 | G1 | proved | 24 | 7 | 4 | 0 |
 | G2 | proved | 35 | 8 | 4 | 0 |
-| G2-counterexample | proved | 31 | 7 | 4 | 0 |
+| G2 fails for the Part 1 design | proved | 31 | 7 | 4 | 0 |
 | G3 and G4, read then edit | proved | 66 | 11 | 4 | 0 |
 | G3 and G4, write then read | proved | 66 | 11 | 4 | 0 |
 | G5 | checked | 22 | 6 | 0 | 0 |
