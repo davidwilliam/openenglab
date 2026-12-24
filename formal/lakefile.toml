@@ -3,3 +3,7 @@ defaultTargets = ["PCM"]
 
 [[lean_lib]]
 name = "PCM"
+
+[[lean_exe]]
+name = "oracle"
+root = "Oracle"

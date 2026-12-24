@@ -21,6 +21,18 @@ The model encodes four behaviours of OpenCode 2.6.7 that the proofs rely on. The
 3. A denied call, or an approval the user rejects, returns an error result.
 4. A restart happens between model steps, never between the permission checks of one step.
 
+## The model and the plugin
+
+The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/differential.mjs) connects the model to the TypeScript plugin. It enumerates every sequence of up to six steps (requests, idle events, restarts and five kinds of shell call), applies each one to the real `pcm-tools` through simulated hooks that follow the assumptions above, and requires the plugin to make the same decision as the model after every step. The [oracle](Oracle.lean) runs the model on the same sequences.
+
+| Comparison | Sequences | Mismatches |
+| --- | ---: | ---: |
+| Current `pcm-tools` against `fromHistory` | 299,592 | 0 |
+| Part 1 `pcm-tools` (tag `part-1`) against `memoryOnly` | 299,592 | 0 |
+| Each plugin against the other design (control) | 37,448 | 124 each |
+
+The control shows that the comparison detects a difference in behaviour. Run all of it with `npm run test:formal`, which needs Lean on the `PATH`.
+
 ## Build
 
 Install the Lean 4.35.0 release (`elan toolchain install leanprover/lean4:v4.35.0`, or unpack the official release) and run `lake build` in this directory.

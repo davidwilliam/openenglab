@@ -10,7 +10,8 @@
   "scripts": {
     "test": "node --test scripts/*.test.mjs plugins/*/*.test.mjs",
     "test:scripts": "node --test scripts/*.test.mjs",
-    "typecheck": "for p in plugins/*/index.ts; do tsc --strict --noEmit --target esnext --module preserve --moduleResolution bundler --types node \"$p\" || exit 1; done"
+    "typecheck": "for p in plugins/*/index.ts; do tsc --strict --noEmit --target esnext --module preserve --moduleResolution bundler --types node \"$p\" || exit 1; done",
+    "test:formal": "cd formal && lake build && lake build oracle && cd .. && node scripts/differential.mjs && node scripts/differential.mjs --design memory"
   },
   "devDependencies": {
     "@opencode/plugin": "2.6.7",

@@ -43,10 +43,12 @@ structure State where
   used : Bool := false
   deriving DecidableEq, Repr
 
-/-- A design of the plugin: how it filters a request and decides a shell permission. -/
+/-- A design of the plugin: how it filters a request, decides a shell permission and handles
+an idle session. -/
 structure Design where
   onRequest : State → History → State
   onPermission : State → Tool → Effect → State × Effect
+  onIdle : State → State
 
 /-- True when the history shows a shell call that ran (a result without an error). -/
 def ranShell (h : History) : Bool :=
@@ -62,11 +64,13 @@ def decide (s : State) : Tool → Effect → State × Effect
 def memoryOnly : Design where
   onRequest s _ := s
   onPermission := decide
+  onIdle s := s
 
 /-- After the fix: memory, rebuilt from the history on every request. -/
 def fromHistory : Design where
   onRequest s h := { used := s.used || ranShell h }
   onPermission := decide
+  onIdle _ := {}
 
 /-- The tools a request offers: the shell unless the slot is used. -/
 def offered (s : State) : List Tool := if s.used then [] else [.shell]
@@ -90,7 +94,7 @@ def step (d : Design) (w : World) : Step → World
       -- Assumption: a denied call, or an ask the user rejects, returns an error result.
       let runs := e' == .allow || (e' == .ask && approved)
       { w with state := s, history := w.history ++ [⟨t, if runs then o else .error⟩] }
-  | .idle => { w with state := {}, offer := [] }
+  | .idle => { w with state := d.onIdle w.state, offer := [] }
   | .restart => { w with state := {}, offer := [] }
 
 def run (d : Design) (steps : List Step) : World := steps.foldl (step d) {}
