@@ -72,10 +72,56 @@ def pairTrace (p : Pair.Pair) (steps : List Step) : String :=
     (w, acc.2 ++ [pairEncode w])) ({}, [])
   " ".intercalate out
 
+def checkerEvent (c : Char) : Option Checker.Event :=
+  match c with
+  | 'S' => some ⟨.s, .start⟩
+  | 'T' => some ⟨.s, .text false⟩
+  | 'M' => some ⟨.s, .text true⟩
+  | 'B' => some ⟨.s, .missingText⟩
+  | 'a' => some ⟨.s, .tool .shell true⟩
+  | 'b' => some ⟨.s, .tool .shell false⟩
+  | 'c' => some ⟨.s, .tool .read true⟩
+  | 'F' => some ⟨.s, .finish .stop⟩
+  | 'G' => some ⟨.s, .finish .toolCalls⟩
+  | 'H' => some ⟨.s, .finish .other⟩
+  | 'E' => some ⟨.s, .error⟩
+  | 'U' => some ⟨.s, .unknown⟩
+  | 'J' => some ⟨.s, .malformed⟩
+  | 'O' => some ⟨.t, .start⟩
+  | _ => none
+
+/-- `checker` mode: each line is `<sequential 0|1><expected s|rs>:<events>`; prints 1 or 0. -/
+def checkerLine (l : String) : String :=
+  match l.splitOn ":" with
+  | [cfg, evs] =>
+    let seq := cfg.startsWith "1"
+    let expected := if cfg.endsWith "rs" then [Tool.read, .shell] else [Tool.shell]
+    if Checker.valid seq expected (evs.toList.filterMap checkerEvent) then "1" else "0"
+  | _ => "?"
+
+def readerSym (c : Char) : Option Reader.Sym :=
+  match c with
+  | 'S' => some .start
+  | 'T' => some (.text .x)
+  | 'N' => some (.text .noOutput)
+  | 'Y' => some (.text .y)
+  | 'M' => some (.text .markup)
+  | 'F' => some (.finish .stop)
+  | 'G' => some (.finish .toolCalls)
+  | 'p' => some (.shell true true false false true)
+  | 'q' => some (.shell true true false true true)
+  | 'r' => some (.shell false true false false true)
+  | 'u' => some (.shell true false false false true)
+  | 'v' => some (.shell true true true false true)
+  | 'b' => some (.shell true true false false false)
+  | _ => none
+
 def main (args : List String) : IO Unit := do
   let stdin ← IO.getStdin
   match args.head? with
   | some "read-edit" => loop (fun l => pairTrace Pair.readEdit (l.toList.filterMap pairStep)) stdin
   | some "write-read" => loop (fun l => pairTrace Pair.writeRead (l.toList.filterMap pairStep)) stdin
+  | some "checker" => loop checkerLine stdin
+  | some "reader" => loop (fun l => Reader.read (l.toList.filterMap readerSym)) stdin
   | some "memory" => loop (fun l => trace memoryOnly (l.toList.filterMap parseStep)) stdin
   | _ => loop (fun l => trace fromHistory (l.toList.filterMap parseStep)) stdin

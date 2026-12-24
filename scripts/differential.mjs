@@ -3,10 +3,12 @@
 // OpenCode hooks that follow the model's assumptions, and the plugin must make the same decision
 // as the model after every step. Requires Node.js 24 and a built oracle (lake build oracle).
 //
-//   node scripts/differential.mjs [--length 6] [--design history|memory|read-edit|write-read]
+//   node scripts/differential.mjs [--length 6] [--design history|memory|read-edit|write-read|checker|reader]
 //
 // --design memory compares the Part 1 plugin (tag part-1) with the memory-only model.
 // read-edit and write-read compare the paired-tool modes (default length 5).
+// checker compares scripts/check-opencode-run.mjs with the specification in formal/PCM/Checker.lean,
+// and reader compares scripts/read-shell-result.mjs with the one in the same file.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -25,6 +27,97 @@ const CALLS = {
   a: ['allow', false, 'ok'], b: ['allow', false, 'error'], c: ['ask', true, 'ok'],
   d: ['ask', false, 'ok'], e: ['deny', false, 'ok'],
 };
+
+if (design === 'checker') {
+  const { checkRun } = await import(pathToFileURL(root + 'scripts/check-opencode-run.mjs').href);
+  const line = (session, type, part) => JSON.stringify({ sessionID: session, type, part });
+  const EVENT = {
+    S: line('s', 'step_start', {}), T: line('s', 'text', { text: 'ok' }),
+    M: line('s', 'text', { text: 'done<tool_call>' }), B: line('s', 'text', {}),
+    a: line('s', 'tool_use', { tool: 'shell', state: { status: 'completed' } }),
+    b: line('s', 'tool_use', { tool: 'shell', state: { status: 'error' } }),
+    c: line('s', 'tool_use', { tool: 'read', state: { status: 'completed' } }),
+    F: line('s', 'step_finish', { reason: 'stop' }), G: line('s', 'step_finish', { reason: 'tool-calls' }),
+    H: line('s', 'step_finish', { reason: 'length' }), E: line('s', 'error', {}), U: line('s', 'file', {}),
+    J: '{not json', O: line('t', 'step_start', {}),
+  };
+  const symbols = Object.keys(EVENT).join('');
+  const max = Number(option('--length', '5'));
+  const logs = [];
+  let level = [''];
+  for (let n = 1; n <= max; n++) {
+    level = level.flatMap((s) => [...symbols].map((c) => s + c));
+    for (const s of level) logs.push(s);
+  }
+  const configs = [['0', 's', ['shell'], false], ['1', 's', ['shell'], true], ['0', 'rs', ['read', 'shell'], false], ['1', 'rs', ['read', 'shell'], true]];
+  let total = 0, mismatches = 0;
+  for (const [seqFlag, exp, expected, sequential] of configs) {
+    const oracle = spawnSync(root + 'formal/.lake/build/bin/oracle', ['checker'], {
+      input: logs.map((s) => `${seqFlag}${exp}:${s}`).join('\n') + '\n', encoding: 'utf8', maxBuffer: 1 << 30,
+    });
+    if (oracle.status !== 0) throw Error('The oracle failed. Run lake build oracle in formal/.');
+    const verdicts = oracle.stdout.trimEnd().split('\n');
+    for (let i = 0; i < logs.length; i++) {
+      const input = [...logs[i]].map((c) => EVENT[c]).join('\n');
+      const actual = checkRun(input, expected, { sequential }).ok ? '1' : '0';
+      if (actual !== verdicts[i]) {
+        if (mismatches < 5) console.error(`${seqFlag}${exp}:${logs[i]}: script ${actual} | specification ${verdicts[i]}`);
+        mismatches++;
+      }
+      total++;
+    }
+  }
+  console.log(`checker: ${total} logs up to length ${max} in 4 configurations, ${mismatches} mismatches`);
+  process.exit(mismatches ? 1 : 0);
+}
+
+if (design === 'reader') {
+  const { readShellResult } = await import(pathToFileURL(root + 'scripts/read-shell-result.mjs').href);
+  const command = 'sort versions.tsv';
+  const line = (type, part) => JSON.stringify({ sessionID: 's', type, part });
+  const shell = (cmd, exit, truncated, output, status = 'completed') =>
+    line('tool_use', { tool: 'shell', state: { status, input: { command: cmd }, output, metadata: { metadata: { exit, truncated } } } });
+  const EVENT = {
+    S: line('step_start', {}), T: line('text', { text: 'x' }), N: line('text', { text: 'No output.' }),
+    Y: line('text', { text: 'y' }), M: line('text', { text: 'x<tool_call>' }),
+    F: line('step_finish', { reason: 'stop' }), G: line('step_finish', { reason: 'tool-calls' }),
+    p: shell(command, 0, false, 'x\n'), q: shell(command, 0, false, '(no output, exit code 0)'),
+    r: shell('git diff', 0, false, 'x\n'), u: shell(command, 1, false, 'x\n'), v: shell(command, 0, true, 'x\n'),
+    b: shell(command, 0, false, 'x\n', 'error'),
+  };
+  const symbols = Object.keys(EVENT).join('');
+  const max = Number(option('--length', '5'));
+  const logs = [];
+  let level = [''];
+  for (let n = 1; n <= max; n++) {
+    level = level.flatMap((s) => [...symbols].map((c) => s + c));
+    for (const s of level) logs.push(s);
+  }
+  const oracle = spawnSync(root + 'formal/.lake/build/bin/oracle', ['reader'], {
+    input: logs.join('\n') + '\n', encoding: 'utf8', maxBuffer: 1 << 30,
+  });
+  if (oracle.status !== 0) throw Error('The oracle failed. Run lake build oracle in formal/.');
+  const expected = oracle.stdout.trimEnd().split('\n');
+  let mismatches = 0, returned = 0;
+  for (let i = 0; i < logs.length; i++) {
+    let actual;
+    try {
+      const r = readShellResult(command, [...logs[i]].map((c) => EVENT[c]).join('\n'));
+      const recorded = JSON.parse(EVENT[[...logs[i]].find((c) => 'pqruvb'.includes(c))]).part.state.output;
+      if (r.output !== recorded) throw Error('The reader returned output that is not the recorded output.');
+      actual = (r.output === '(no output, exit code 0)' ? 'E' : 'X') + (r.replyMatches ? '1' : '0');
+      returned++;
+    } catch (error) {
+      actual = error.message.startsWith('The reader returned') ? 'WRONG-OUTPUT' : '-';
+    }
+    if (actual !== expected[i]) {
+      if (mismatches < 5) console.error(`${logs[i]}: script ${actual} | specification ${expected[i]}`);
+      mismatches++;
+    }
+  }
+  console.log(`reader: ${logs.length} logs up to length ${max}, ${returned} accepted, ${mismatches} mismatches`);
+  process.exit(mismatches ? 1 : 0);
+}
 
 let source = root + 'plugins/pcm-tools/index.ts';
 if (design === 'memory') {
