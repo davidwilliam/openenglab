@@ -93,7 +93,8 @@ for (let i = 1; i <= events.length; i++) {
     }
   }
 }
-if (/<\/?(?:function|tool_call|parameter)(?:=|>|\s)/i.test(textBuffer)) {
+// A tag counts when followed by =, >, /, whitespace or the end of the text.
+if (/<\/?(?:function|tool_call|parameter)(?=[=>/\s]|$)/i.test(textBuffer)) {
   fail("Tool markup found in assistant text");
 }
 if (toolNames.length !== expectedTools.length) {
