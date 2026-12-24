@@ -1,0 +1,50 @@
+# PCM tools
+
+The experimental OpenCode 2.6.7 plugin applies to all agents and models in a project when enabled. It is designed to execute a single, targeted modification to one file during a fresh standalone session.
+
+`options.tools` is an array with exact allowed IDs `read`, `write`, `edit`, `shell`. Any invalid entry, missing array or empty list removes all entries from the registry at transform time. Duplicates collapse. Keep restrictive permissions and policies.
+
+For the exact pair `read` with `edit`, expose `read` first then `edit`, while for `write` with `read`, expose `write` then `read`, and the pair order in configuration is irrelevant. Only successful execution of the first tool followed by a later context hook can unlock the second tool, and after both successes occur, no tools remain visible. Other combinations have no specific ordering requirements.
+
+Write and edit share the `edit` permission. First non-denied `edit` permission evaluation consumes the session slot even if it asks for approval or the operation fails. Later `edit` checks are denied. Plugin reload resets in-memory session state. The hook does not restrict shell commands or validate target paths. Restrict `read` and `edit` to the same single file through configuration. Plugin is not a sandbox.
+
+## Disposable project
+
+- Use [verify](examples/verify.json) to create and read a new `pcm-trial.txt` file
+- Use [write](examples/write.json) to create `pcm-trial.txt` without verification
+- Use [edit](examples/edit.json) to read and modify an existing `pcm-trial.txt` file
+
+Install the chosen example as `opencode.json` in a fresh disposable Git project beside the oel directory. Execute with direct Ollama at 127.0.0.1 port 11434. Check actual files before retries. The [checker](../../scripts/check-opencode-run.mjs) with `--sequential` rejects same-step tool calls after execution.
+
+The following command uses the `verify` example to create and check a new file.
+
+```zsh
+(
+  set -e
+  events=$(mktemp)
+  opencode run --standalone --archived --format json --model ollama/qwen3-coder:30b --title "OEL PCM trial" 'Call write once on pcm-trial.txt with content ORCHID-42 now. Wait for its result before doing anything else. After success, verify the file using the newly available tool. Use only one tool call per step and no introductory text. Respond DONE after verification.' > "$events"
+  node ../oel/scripts/check-opencode-run.mjs --sequential write read < "$events"
+  cat pcm-trial.txt
+)
+```
+
+## Single-command trial
+
+The `singleShell` experimental option in OpenCode pcm-tools controls shell permission evaluation limits. When enabled (set to `true`) and the tools list contains only `shell`, at most one non-denied shell permission evaluation is allowed per new session. On the next request, the plugin removes the shell tool and asks the model to report the result. The plugin leaves the command output unchanged. This limit resets with each new session or plugin reload, and explicit command allowlists must still be maintained.
+
+Once you've created a new Git repository next to your `oel` directory, copy the [shell example](examples/shell.json) profile into it as `opencode.json`, add an untracked `README.md` file, and write the test instruction into `AGENTS.md`.
+
+```text
+For a request to run one command, call shell exactly once with that command and no introductory text. Wait for the result. A successful command with empty stdout is a complete result. If it prints nothing, reply "No output." Otherwise return only its output. If it fails, report the failure. Stop after that single call. Never run follow-up checks or print tool-call markup.
+```
+
+```zsh
+(
+  set -o pipefail
+  events=$(mktemp)
+  echo "Events will be logged to: $events"
+  opencode run --standalone --archived --agent build --title 'OEL shell trial' --format json --model ollama/qwen3-coder:30b 'Use the shell tool to execute git ls-files.' | tee "$events" | node ../oel/scripts/check-opencode-run.mjs --sequential shell
+)
+```
+
+Verify stdout and exit status independently.
