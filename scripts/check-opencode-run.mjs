@@ -7,15 +7,14 @@ function fail(message) {
   process.exit(1);
 }
 
-const expectedTools = process.argv.slice(2);
+const args = process.argv.slice(2);
+const sequentialMode = args.includes("--sequential");
+const expectedTools = args.filter((arg) => arg !== "--sequential");
 
-let sequentialMode = false;
-if (expectedTools.length > 0 && expectedTools[0] === "--sequential") {
-  sequentialMode = true;
-  expectedTools.shift();
-}
-
-if (expectedTools.length === 0 || expectedTools.includes("")) {
+if (
+  expectedTools.length === 0 ||
+  expectedTools.some((tool) => tool === "" || tool.startsWith("-"))
+) {
   console.error(`Usage: node ${process.argv[1]} [--sequential] <tool1> [<tool2> ...]`);
   process.exit(2);
 }
