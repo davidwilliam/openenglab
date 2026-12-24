@@ -99,28 +99,28 @@ The table reports ten trials per command on the original inputs with the **revis
 
 | Task | Exact command | Verified | Strict pass | Verbatim |
 | --- | --- | ---: | ---: | ---: |
-| Find a function name and line numbers | [`grep -n standard_deviation src/descriptive_stats.py`](https://openenglab.vercel.app/results/#cmd-grep) | 10/10 | 10/10 | 0/10 |
-| Count lines matching a test name pattern | [`rg -c test_ tests/test_descriptive_stats.py`](https://openenglab.vercel.app/results/#cmd-rg) | 10/10 | 10/10 | 10/10 |
-| Locate source files | [`find src -type f`](https://openenglab.vercel.app/results/#cmd-find) | 10/10 | 10/10 | 10/10 |
-| List scripts | [`ls -1 scripts`](https://openenglab.vercel.app/results/#cmd-list) | 10/10 | 10/10 | 10/10 |
-| Read file size on macOS | [`stat -f %z src/descriptive_stats.py`](https://openenglab.vercel.app/results/#cmd-size) | 10/10 | 10/10 | 10/10 |
-| Calculate a SHA-256 checksum | [`shasum -a 256 src/descriptive_stats.py`](https://openenglab.vercel.app/results/#cmd-checksum) | 10/10 | 10/10 | 10/10 |
-| Compare two copies of a file | [`cmp -s README.md reference/README.md`](https://openenglab.vercel.app/results/#cmd-compare) | 10/10 | 10/10 | 10/10 |
-| Parse and format JSON | [`python3 -B -m json.tool package.json`](https://openenglab.vercel.app/results/#cmd-json) | 10/10 | 10/10 | 10/10 |
-| Extract tool names from a version table | [`cut -f1 versions.tsv`](https://openenglab.vercel.app/results/#cmd-cut) | 10/10 | 10/10 | 0/10 |
-| Sort a version table | [`sort versions.tsv`](https://openenglab.vercel.app/results/#cmd-sort) | 10/10 | 10/10 | 0/10 |
-| Read the first three lines | [`head -n 3 README.md`](https://openenglab.vercel.app/results/#cmd-head) | 10/10 | 10/10 | 10/10 |
-| Read the last four lines | [`tail -n 4 src/descriptive_stats.py`](https://openenglab.vercel.app/results/#cmd-tail) | 10/10 | 10/10 | 10/10 |
-| Check JavaScript syntax | [`node --check scripts/check-opencode-run.mjs`](https://openenglab.vercel.app/results/#cmd-node) | 10/10 | 10/10 | 10/10 |
-| Compare source with a reference copy | [`diff -u src/descriptive_stats.py reference/descriptive_stats.py`](https://openenglab.vercel.app/results/#cmd-diff) | 10/10 | 10/10 | 10/10 |
-| Identify the CPU architecture | [`uname -m`](https://openenglab.vercel.app/results/#cmd-arch) | 10/10 | 10/10 | 10/10 |
-| Count lines in a test file | [`wc -l tests/test_descriptive_stats.py`](https://openenglab.vercel.app/results/#cmd-wc) | 10/10 | 10/10 | 0/10 |
-| Extract a range of lines | [`sed -n 8,12p src/descriptive_stats.py`](https://openenglab.vercel.app/results/#cmd-sed) | 10/10 | 0/10 | 0/10 |
-| Check Bash syntax | [`bash -n scripts/memory-inference-measurement.sh`](https://openenglab.vercel.app/results/#cmd-bash) | 10/10 | 10/10 | 10/10 |
-| Look up a dependency version | [`jq -r .dependencies.typescript package.json`](https://openenglab.vercel.app/results/#cmd-dep) | 10/10 | 10/10 | 10/10 |
-| Identify a file type | [`file src/descriptive_stats.py`](https://openenglab.vercel.app/results/#cmd-file) | 10/10 | 10/10 | 10/10 |
-| List tracked files | [`git ls-files`](https://openenglab.vercel.app/results/#cmd-empty) | 10/10 | 10/10 | 10/10 |
-| Calculate a Git object ID | [`git hash-object README.md`](https://openenglab.vercel.app/results/#cmd-hash) | 10/10 | 10/10 | 10/10 |
+| Find a function name and line numbers | [`grep -n standard_deviation src/descriptive_stats.py`](https://openenglab.com/results/#cmd-grep) | 10/10 | 10/10 | 0/10 |
+| Count lines matching a test name pattern | [`rg -c test_ tests/test_descriptive_stats.py`](https://openenglab.com/results/#cmd-rg) | 10/10 | 10/10 | 10/10 |
+| Locate source files | [`find src -type f`](https://openenglab.com/results/#cmd-find) | 10/10 | 10/10 | 10/10 |
+| List scripts | [`ls -1 scripts`](https://openenglab.com/results/#cmd-list) | 10/10 | 10/10 | 10/10 |
+| Read file size on macOS | [`stat -f %z src/descriptive_stats.py`](https://openenglab.com/results/#cmd-size) | 10/10 | 10/10 | 10/10 |
+| Calculate a SHA-256 checksum | [`shasum -a 256 src/descriptive_stats.py`](https://openenglab.com/results/#cmd-checksum) | 10/10 | 10/10 | 10/10 |
+| Compare two copies of a file | [`cmp -s README.md reference/README.md`](https://openenglab.com/results/#cmd-compare) | 10/10 | 10/10 | 10/10 |
+| Parse and format JSON | [`python3 -B -m json.tool package.json`](https://openenglab.com/results/#cmd-json) | 10/10 | 10/10 | 10/10 |
+| Extract tool names from a version table | [`cut -f1 versions.tsv`](https://openenglab.com/results/#cmd-cut) | 10/10 | 10/10 | 0/10 |
+| Sort a version table | [`sort versions.tsv`](https://openenglab.com/results/#cmd-sort) | 10/10 | 10/10 | 0/10 |
+| Read the first three lines | [`head -n 3 README.md`](https://openenglab.com/results/#cmd-head) | 10/10 | 10/10 | 10/10 |
+| Read the last four lines | [`tail -n 4 src/descriptive_stats.py`](https://openenglab.com/results/#cmd-tail) | 10/10 | 10/10 | 10/10 |
+| Check JavaScript syntax | [`node --check scripts/check-opencode-run.mjs`](https://openenglab.com/results/#cmd-node) | 10/10 | 10/10 | 10/10 |
+| Compare source with a reference copy | [`diff -u src/descriptive_stats.py reference/descriptive_stats.py`](https://openenglab.com/results/#cmd-diff) | 10/10 | 10/10 | 10/10 |
+| Identify the CPU architecture | [`uname -m`](https://openenglab.com/results/#cmd-arch) | 10/10 | 10/10 | 10/10 |
+| Count lines in a test file | [`wc -l tests/test_descriptive_stats.py`](https://openenglab.com/results/#cmd-wc) | 10/10 | 10/10 | 0/10 |
+| Extract a range of lines | [`sed -n 8,12p src/descriptive_stats.py`](https://openenglab.com/results/#cmd-sed) | 10/10 | 0/10 | 0/10 |
+| Check Bash syntax | [`bash -n scripts/memory-inference-measurement.sh`](https://openenglab.com/results/#cmd-bash) | 10/10 | 10/10 | 10/10 |
+| Look up a dependency version | [`jq -r .dependencies.typescript package.json`](https://openenglab.com/results/#cmd-dep) | 10/10 | 10/10 | 10/10 |
+| Identify a file type | [`file src/descriptive_stats.py`](https://openenglab.com/results/#cmd-file) | 10/10 | 10/10 | 10/10 |
+| List tracked files | [`git ls-files`](https://openenglab.com/results/#cmd-empty) | 10/10 | 10/10 | 10/10 |
+| Calculate a Git object ID | [`git hash-object README.md`](https://openenglab.com/results/#cmd-hash) | 10/10 | 10/10 | 10/10 |
 
 Nineteen evaluation commands passed all ten times. The strict pass count for `sed` fell from 4/10 to 0/10. The shell returned the requested lines in all ten retest sessions, but each reply ended in a tool-call tag. For `sort`, Qwen said `No output.` despite five lines in the shell event. A strict pass does not guarantee an accurate summary.
 
@@ -136,11 +136,11 @@ I compared a restricted control with a project instruction and a limit of one sh
 
 The initial profile missed the target of 180 strict passes. The retest exceeded it on known commands. The revised profile changed the project instruction, command format, model guidance and sampling temperature together. I tested these changes as a group. The two development commands passed 20/20 on the retest. OpenCode omitted the shell from all 220 requests that followed execution.
 
-In a separate [exploratory check](https://openenglab.vercel.app/results/#examples) on smaller files, all 22 examples passed once with the revised profile. I compared four selected commands in eight more pairs. The original limit and instruction passed 4/8 sessions, and the revised profile passed 8/8. Of the 30 revised sessions on smaller files, 23 had verbatim replies.
+In a separate [exploratory check](https://openenglab.com/results/#examples) on smaller files, all 22 examples passed once with the revised profile. I compared four selected commands in eight more pairs. The original limit and instruction passed 4/8 sessions, and the revised profile passed 8/8. Of the 30 revised sessions on smaller files, 23 had verbatim replies.
 
 ### Repository checks
 
-I copied files from this project and the lab website into a temporary Git repository and tested [eight additional commands](https://openenglab.vercel.app/results/#repository). Each command had six pairs of sessions. I ran each profile first in three pairs. Both used the same eight permissions and the one-call limit. The revised profile had to pass at least 44 sessions.
+I copied files from this project and the lab website into a temporary Git repository and tested [eight additional commands](https://openenglab.com/results/#repository). Each command had six pairs of sessions. I ran each profile first in three pairs. Both used the same eight permissions and the one-call limit. The revised profile had to pass at least 44 sessions.
 
 | Measure | Instruction and limit | Revised profile |
 | --- | ---: | ---: |
@@ -202,7 +202,7 @@ node --test scripts/check-opencode-run.test.mjs
 
 ## Experiment records
 
-- [Open Engineering Lab](https://openenglab.vercel.app/) describes the [method](https://openenglab.vercel.app/method/), [results](https://openenglab.vercel.app/results/) and [data files](https://openenglab.vercel.app/results/#data).
+- [Open Engineering Lab](https://openenglab.com/) describes the [method](https://openenglab.com/method/), [results](https://openenglab.com/results/) and [data files](https://openenglab.com/results/#data).
 - [Day 0, technical foundations](https://www.davidwsilva.com/blog/replacing-claude-code-day-0) describes the research questions, the reference environment and the initial local baseline. The article is also available on [Substack](https://davidwsilva.substack.com/p/can-i-replace-claude-code-without).
 - [Part 1, shell command execution](https://www.davidwsilva.com/blog/openenglab-part-1-shell-commands) covers the bootstrapping problem, the change to the development protocol and the results on the original files and the two projects.
 
