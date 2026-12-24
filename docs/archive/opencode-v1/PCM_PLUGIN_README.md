@@ -1,5 +1,7 @@
 # PCM (Project Context Memory) Plugin for OpenCode
 
+Archived. This document describes an early prototype and is kept for the record. PCM stands for progressive context management; "Project Context Memory" was an earlier name. The interfaces described here do not match OpenCode 2.6.7, where system parts are objects with a `text` field and the context hook runs on every model request. The current implementation is in [plugins](../../../plugins/).
+
 This plugin eliminates the need for a temporary Python reverse proxy by implementing native system prompt transformation within OpenCode's plugin architecture.
 
 ## Overview

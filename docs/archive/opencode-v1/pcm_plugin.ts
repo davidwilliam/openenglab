@@ -1,3 +1,6 @@
+// Archived early prototype, kept for the record. PCM stands for progressive context management;
+// "Project Context Memory" was an earlier name. This code targets an older OpenCode plugin interface
+// and does not run on OpenCode 2.6.7. The current implementation is in plugins/.
 // pcm_plugin.ts - Native OpenCode Plugin for PCM Transformation
 
 /**
