@@ -172,7 +172,7 @@ node scripts/read-shell-result.mjs 'git diff --name-only' < events.jsonl
 | Token limits | 32,768 context, 8,192 output |
 | Attention cache | `q8_0` with flash attention (`OLLAMA_KV_CACHE_TYPE=q8_0`, `OLLAMA_FLASH_ATTENTION=1`) |
 
-The example connects directly to Ollama. The [root configuration](opencode.json) points to a separate local proxy used in earlier experiments. The example does not require that proxy.
+The examples connect directly to Ollama on `127.0.0.1:11434`.
 
 My OpenCode user configuration in `~/.config/opencode/opencode.json` includes these model settings. The project configuration in the temporary directory supplies the Ollama endpoint, plugin and command permissions.
 

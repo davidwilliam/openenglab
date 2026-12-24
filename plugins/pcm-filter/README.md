@@ -2,7 +2,7 @@
 
 Experimental opt-in OpenCode 2.6.7 plugin that runs only on `ollama/qwen3-coder:30b` context for the agent loop and tool continuations. Leaves titles, compaction, messages, tool definitions and source metadata untouched. No logging.
 
-Only one system part may carry `metadata.experimental.instructions`. All entries require nonempty key and text strings. At least three sources. Exact keys `core/codemode` and `core/skill-guidance` must be first and second, unique, in order. Live part text must equal all source texts joined by two newlines. Otherwise skip the edit. Remove only both source texts and separator between them, retaining following newlines for proxy compatibility. The remaining instructions stay intact.
+Only one system part may carry `metadata.experimental.instructions`. All entries require nonempty key and text strings. At least three sources. Exact keys `core/codemode` and `core/skill-guidance` must be first and second, unique, in order. Live part text must equal all source texts joined by two newlines. Otherwise skip the edit. Remove only both source texts and separator between them, retaining the following newlines. This matches the output of the proxy used in the [earlier research](../../docs/research/002-native-filtering-and-tool-calls.md), which is not part of this repository. The remaining instructions stay intact.
 
 ## Try the filter in a disposable project
 
@@ -20,8 +20,6 @@ When working with a disposable project that sits alongside your `oel` directory,
   }
 }
 ```
-
-For proxy comparison testing, remove the filter entry from your configuration and select the active proxy endpoint at `http://127.0.0.1:11435/v1`. Never stack both filters.
 
 The test must begin with a fresh `opencode --standalone` session to ensure isolation. After testing, restore the original configuration and verify the settings are correctly applied. Removing Code Mode and Skills guidance may affect these features.
 

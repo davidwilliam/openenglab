@@ -2,7 +2,7 @@
 
 This OpenCode context hook monitors the agent loop and tool continuations for the `ollama/qwen3-coder:30b` model. It observes invocations without altering requests or changing the original prompt. The system records one JSON line per matching invocation in `local/observability/pcm-events.jsonl` under the active project root.
 
-The hook tracks invocation counts before proxy filtering occurs. All text lengths use UTF-16 code units. This observer operates separately from title generation and compaction hooks.
+The hook records each request as OpenCode assembles it, before any external filtering. All text lengths use UTF-16 code units. This observer operates separately from title generation and compaction hooks.
 
 ## Log format
 

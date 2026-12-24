@@ -27,7 +27,7 @@ function filteredText(text: string, instructions: unknown): string | undefined {
   const combinedText = texts.join("\n\n");
   if (text !== combinedText) return undefined;
 
-  // slice preserves following newlines for proxy parity
+  // slice keeps the following newlines, matching the earlier proxy output
   return text.slice(texts[0].length + 2 + texts[1].length);
 }
 
