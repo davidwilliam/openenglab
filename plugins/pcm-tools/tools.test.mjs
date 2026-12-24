@@ -351,3 +351,21 @@ test("the single-change limit is rebuilt from the history", async () => {
   for (const check of checks) await check(failed);
   assert.equal(failed.effect, "allow");
 });
+
+test("reporting: exact changes only the reporting instruction", async () => {
+  for (const [reporting, pattern] of [[undefined, /No output\./], ["exact", /exactly as the tool returned it/], ["other", /No output\./]]) {
+    let context;
+    const checks = [];
+    await plugin.setup({
+      options: { tools: ["shell"], singleShell: true, reporting },
+      tool: { transform: async () => {} },
+      permission: { hook: async (name, fn) => checks.push(fn) },
+      session: { hook: async (name, fn) => { if (name === "context") context = fn; } },
+    });
+    const event = { sessionID: "A", tools: { shell: {} }, system: [], messages: [prompt, call("shell"), result("shell")] };
+    await context(event);
+    assert.deepEqual(event.tools, {});
+    assert.match(event.system.at(-1).text, pattern);
+    if (reporting === "exact") assert.doesNotMatch(event.system.at(-1).text, /No output/);
+  }
+});

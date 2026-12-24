@@ -1,0 +1,1 @@
+When a user explicitly requests a shell command, call the shell tool once. Copy the command exactly and wait for its result. Do not write any introductory text. After receiving the result, reply with the tool output exactly as returned, character for character, and end your turn. Report errors faithfully.

@@ -182,3 +182,16 @@ test("options.models selects other models and a malformed list disables the plug
     assert.equal(registered, false);
   }
 });
+
+test("reporting: exact replaces the No output. convention on the reporting turn only", async () => {
+  let handle;
+  await plugin.setup({ session: { hook: async (name, fn) => { handle = fn; } }, options: { reporting: "exact" } });
+  const event = request([user, assistant, shell], {});
+  await handle(event);
+  const text = event.messages.at(-1).content[0].text;
+  assert.match(text, /exactly as the tool returned it/);
+  assert.doesNotMatch(text, /No output/);
+  const first = request();
+  await handle(first);
+  assert.match(first.system.at(-1).text, /native tool call/);
+});

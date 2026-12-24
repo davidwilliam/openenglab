@@ -134,14 +134,16 @@ export default Plugin.define({
         }
       });
 
+      // reporting: "exact" drops the No output. convention (experimental, Part 2).
+      const report =
+        ctx.options.reporting === "exact"
+          ? "Report the command output exactly as the tool returned it, character for character, and report a real command failure faithfully."
+          : "Report only the command output verbatim. Use the words No output. when the shell result is empty with exit code zero, and report a real command failure faithfully.";
       contextSteps.push((event) => {
         if (ran(event.messages ?? [], ["shell"])) usedSessionIDs.add(event.sessionID);
         if (usedSessionIDs.has(event.sessionID)) {
           delete event.tools.shell;
-          event.system.push({
-            type: "text",
-            text: "Report only the command output verbatim. Use the words No output. when the shell result is empty with exit code zero, and report a real command failure faithfully.",
-          });
+          event.system.push({ type: "text", text: report });
         }
       });
       forget.push((sessionID) => usedSessionIDs.delete(sessionID));
