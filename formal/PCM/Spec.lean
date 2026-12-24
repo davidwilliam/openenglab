@@ -13,6 +13,9 @@ The assumptions about OpenCode are the comments in `PCM.step`:
 -/
 namespace PCM
 
+/-- G1. In single-command mode, no request offers a tool other than the shell. -/
+def OnlyShellOffered (d : Design) : Prop := ∀ steps : List Step, ∀ t ∈ (run d steps).offer, t = .shell
+
 /-- G2. In single-command mode, at most one shell call runs per session. -/
 def OneCommand (d : Design) : Prop := ∀ steps : List Step, shellRuns (run d steps).history ≤ 1
 

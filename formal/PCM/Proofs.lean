@@ -72,3 +72,28 @@ theorem fromHistory_OneCommand : OneCommand fromHistory := by
   exact (inv_run steps {} ⟨by simp [shellRuns], fun h => by simp [shellRuns] at h⟩).1
 
 end PCM
+
+namespace PCM
+
+theorem offer_step (d : Design) (w : World) (s : Step) (hw : ∀ t ∈ w.offer, t = .shell) :
+    ∀ t ∈ (step d w s).offer, t = .shell := by
+  cases s with
+  | request => intro t ht; simp [step, offered] at ht; exact ht.2
+  | idle => simp [step]
+  | restart => simp [step]
+  | call t e a o =>
+      intro x hx
+      by_cases h : t ∈ w.offer
+      · simp only [step, h] at hx; simp at hx; exact hw x hx
+      · simp only [step, h] at hx; simp at hx; exact hw x hx
+
+/-- G1 holds for both designs. -/
+theorem OnlyShellOffered_all (d : Design) : OnlyShellOffered d := by
+  intro steps
+  suffices ∀ w : World, (∀ t ∈ w.offer, t = .shell) →
+      ∀ t ∈ (steps.foldl (step d) w).offer, t = .shell from this {} (by simp)
+  induction steps with
+  | nil => intro w hw; exact hw
+  | cons s rest ih => intro w hw; exact ih _ (offer_step d w s hw)
+
+end PCM

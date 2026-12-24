@@ -8,6 +8,7 @@ Lean 4.35.0 models of the PCM plugins and machine-checked proofs of what they gu
 
 | Guarantee | Statement | Status |
 | --- | --- | --- |
+| G1 | In single-command mode, no request offers a tool other than the shell | Proved for both designs (`OnlyShellOffered_all`). |
 | G2 | In single-command mode, at most one shell call runs per session, over every sequence of requests, tool calls, idle events and restarts | Proved for the history-based design (`fromHistory_OneCommand`). The earlier memory-only design fails it after a restart (`memoryOnly_breaks_OneCommand`, a kernel-checked counterexample). |
 
 The proofs depend only on Lean's standard axioms `propext` and `Quot.sound`.
