@@ -137,6 +137,8 @@ I compared a restricted control with a project instruction and a limit of one sh
 
 The initial profile missed the target of 180 strict passes. The retest exceeded it on known commands. The revised profile changed the project instruction, command format, model guidance and sampling temperature together. I tested these changes as a group. The two development commands passed 20/20 on the retest. In all 220 sessions, OpenCode omitted the shell from every request that followed execution, 246 requests in total.
 
+The Part 1 sessions used the plugins and event checker at the tag [`part-1`](https://github.com/davidwilliam/openenglab/tree/part-1). Their SHA-256 digests match those on the [method page](https://openenglab.com/method/). Later commits changed `pcm-shell-guidance` and the event checker. With `pcm-tools` loaded first and the Qwen model, as in Part 1, the current plugin sends the same requests, and the checker change alters the score of no recorded session.
+
 These counts come from a rerun with a `q8_0` attention cache. The first run used a 16-bit cache because the setting had been changed while debugging. The [method](https://openenglab.com/method/#cache) describes the rerun and the rule I used to choose between the two series.
 
 In a separate [exploratory check](https://openenglab.com/results/#examples) on smaller files, all 22 examples passed once with the revised profile. These checks ran with the earlier 16-bit cache and were not repeated. I compared four selected commands in eight more pairs. The original limit and instruction passed 4/8 sessions, and the revised profile passed 8/8. Of the 30 revised sessions on smaller files, 23 had verbatim replies.
