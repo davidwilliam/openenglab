@@ -1,4 +1,5 @@
 import PCM.Model
+import PCM.Pair
 /-!
 # Guarantees (locked)
 
@@ -18,5 +19,12 @@ def OnlyShellOffered (d : Design) : Prop := ∀ steps : List Step, ∀ t ∈ (ru
 
 /-- G2. In single-command mode, at most one shell call runs per session. -/
 def OneCommand (d : Design) : Prop := ∀ steps : List Step, shellRuns (run d steps).history ≤ 1
+
+/-- G3. With a pair of tools, the second tool never runs before the first has run. -/
+def InOrder (p : Pair.Pair) : Prop :=
+  ∀ steps : List Step, Pair.Ordered (Pair.run p steps).history p.first p.second
+
+/-- G4. With a pair of tools, at most one change (write or edit) runs per session. -/
+def OneChange (p : Pair.Pair) : Prop := ∀ steps : List Step, Pair.changes (Pair.run p steps).history ≤ 1
 
 end PCM

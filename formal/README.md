@@ -3,13 +3,16 @@
 Lean 4.35.0 models of the PCM plugins and machine-checked proofs of what they guarantee, whatever the model does.
 
 - [`PCM/Model.lean`](PCM/Model.lean) models `pcm-tools` in single-command mode: the plugin's decisions, and how OpenCode runs requests, tool calls, idle sessions and restarts around them.
+- [`PCM/Pair.lean`](PCM/Pair.lean) models `pcm-tools` with a pair of tools (read then edit, or write then read), including the single-change limit.
 - [`PCM/Spec.lean`](PCM/Spec.lean) states the guarantees and lists the assumptions about OpenCode they rest on.
-- [`PCM/Proofs.lean`](PCM/Proofs.lean) proves them.
+- [`PCM/Proofs.lean`](PCM/Proofs.lean) and [`PCM/PairProofs.lean`](PCM/PairProofs.lean) prove them.
 
 | Guarantee | Statement | Status |
 | --- | --- | --- |
 | G1 | In single-command mode, no request offers a tool other than the shell | Proved for both designs (`OnlyShellOffered_all`). |
 | G2 | In single-command mode, at most one shell call runs per session, over every sequence of requests, tool calls, idle events and restarts | Proved for the history-based design (`fromHistory_OneCommand`). The earlier memory-only design fails it after a restart (`memoryOnly_breaks_OneCommand`, a kernel-checked counterexample). |
+| G3 | With a pair of tools, the second tool never runs before the first has run successfully | Proved for both configurations (`readEdit_guarantees`, `writeRead_guarantees`), from a general theorem for any pair whose tools need different permissions (`inOrder`). |
+| G4 | With a pair of tools, at most one change (write or edit) runs per session | Proved for every pair (`oneChange`). |
 
 The proofs depend only on Lean's standard axioms `propext` and `Quot.sound`.
 
@@ -24,13 +27,16 @@ The model encodes four behaviours of OpenCode 2.6.7 that the proofs rely on. The
 
 ## The model and the plugin
 
-The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/differential.mjs) connects the model to the TypeScript plugin. It enumerates every sequence of up to six steps (requests, idle events, restarts and five kinds of shell call), applies each one to the real `pcm-tools` through simulated hooks that follow the assumptions above, and requires the plugin to make the same decision as the model after every step. The [oracle](Oracle.lean) runs the model on the same sequences.
+The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/differential.mjs) connects the model to the TypeScript plugin. For single-command mode it enumerates every sequence of up to six steps (requests, idle events, restarts and five kinds of shell call); for each pair, every sequence of up to five steps with read, edit and write calls under the same five permission outcomes. It applies each sequence to the real `pcm-tools` through simulated hooks that follow the assumptions above, and requires the plugin to make the same decision as the model after every step. The [oracle](Oracle.lean) runs the model on the same sequences.
 
 | Comparison | Sequences | Mismatches |
 | --- | ---: | ---: |
 | Current `pcm-tools` against `fromHistory` | 299,592 | 0 |
 | Part 1 `pcm-tools` (tag `part-1`) against `memoryOnly` | 299,592 | 0 |
-| Each plugin against the other design (control) | 37,448 | 124 each |
+| Current `pcm-tools`, read then edit | 2,000,718 | 0 |
+| Current `pcm-tools`, write then read | 2,000,718 | 0 |
+| Each single-command plugin against the other design (control) | 37,448 | 124 each |
+| Read-then-edit plugin against the write-then-read model (control) | 6,174 | 955 |
 
 The control shows that the comparison detects a difference in behaviour. Run all of it with `npm run test:formal`, which needs Lean on the `PATH`.
 

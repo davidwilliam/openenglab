@@ -3,9 +3,10 @@
 // OpenCode hooks that follow the model's assumptions, and the plugin must make the same decision
 // as the model after every step. Requires Node.js 24 and a built oracle (lake build oracle).
 //
-//   node scripts/differential.mjs [--length 6] [--design history|memory]
+//   node scripts/differential.mjs [--length 6] [--design history|memory|read-edit|write-read]
 //
 // --design memory compares the Part 1 plugin (tag part-1) with the memory-only model.
+// read-edit and write-read compare the paired-tool modes (default length 5).
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -13,9 +14,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
-const length = Number(option('--length', '6'));
 const design = option('--design', 'history');
-const ALPHABET = 'RIXabcde';
+const paired = design === 'read-edit' || design === 'write-read';
+const length = Number(option('--length', paired ? '5' : '6'));
+const ALPHABET = paired ? 'RIXabcdefghijklmno' : 'RIXabcde';
+const PAIR = { 'read-edit': ['read', 'edit'], 'write-read': ['write', 'read'] }[design];
+const LETTER = { read: 'r', edit: 'e', write: 'w', shell: 's' };
+const EFFECTS = [['allow', false, 'ok'], ['allow', false, 'error'], ['ask', true, 'ok'], ['ask', false, 'ok'], ['deny', false, 'ok']];
 const CALLS = {
   a: ['allow', false, 'ok'], b: ['allow', false, 'error'], c: ['ask', true, 'ok'],
   d: ['ask', false, 'ok'], e: ['deny', false, 'ok'],
@@ -33,10 +38,10 @@ if (design === 'memory') {
 const { default: plugin } = await import(pathToFileURL(source).href);
 
 async function instance() {
-  const hooks = { context: [], idle: [], evaluate: [] };
+  const hooks = { context: [], idle: [], evaluate: [], after: [] };
   await plugin.setup({
-    options: { tools: ['shell'], singleShell: true },
-    tool: { transform: async () => {}, hook: async () => {} },
+    options: paired ? { tools: PAIR } : { tools: ['shell'], singleShell: true },
+    tool: { transform: async () => {}, hook: async (name, fn) => { if (name === 'execute.after') hooks.after.push(fn); } },
     permission: { hook: async (name, fn) => hooks.evaluate.push(fn) },
     session: {
       hook: async (name, fn) => {
@@ -88,6 +93,51 @@ async function run(trace) {
   return worlds.join(' ');
 }
 
+function pairMessages(history) {
+  const out = [{ role: 'user', content: [{ type: 'text', text: 'Make the change.' }] }];
+  history.forEach(([tool, ok], i) => {
+    out.push({ role: 'assistant', content: [{ type: 'tool-call', name: tool, id: String(i) }] });
+    out.push({ role: 'tool', content: [{ type: 'tool-result', name: tool, id: String(i), result: { type: ok ? 'text' : 'error', value: '' } }] });
+  });
+  return out;
+}
+
+async function runPair(trace) {
+  let hooks = await instance();
+  let offer = [];
+  const history = [];
+  const worlds = [];
+  for (const symbol of trace) {
+    if (symbol === 'R') {
+      const tools = Object.fromEntries(PAIR.map((t) => [t, {}]));
+      const event = { sessionID: 'S', tools, system: [], messages: pairMessages(history), options: {} };
+      for (const fn of hooks.context) await fn(event);
+      offer = ['read', 'edit', 'write', 'shell'].filter((t) => t in event.tools);
+    } else if (symbol === 'I') {
+      for (const fn of hooks.idle) await fn({ sessionID: 'S', background: [] });
+      offer = [];
+    } else if (symbol === 'X') {
+      hooks = await instance();
+      offer = [];
+    } else {
+      const n = symbol.charCodeAt(0) - 97;
+      const tool = ['read', 'edit', 'write'][Math.floor(n / 5)];
+      const [effect, approved, outcome] = EFFECTS[n % 5];
+      if (!offer.includes(tool)) history.push([tool, false]);
+      else {
+        const event = { sessionID: 'S', action: tool === 'write' ? 'edit' : tool, effect };
+        for (const fn of hooks.evaluate) await fn(event);
+        const runs = event.effect === 'allow' || (event.effect === 'ask' && approved);
+        const ok = runs && outcome === 'ok';
+        if (runs) for (const fn of hooks.after) await fn({ sessionID: 'S', tool, status: ok ? 'completed' : 'error' });
+        history.push([tool, ok]);
+      }
+    }
+    worlds.push((offer.length ? offer.map((t) => LETTER[t]).join('') : '-') + ':' + history.map(([t, ok]) => LETTER[t] + (ok ? '+' : '!')).join(''));
+  }
+  return worlds.join(' ');
+}
+
 const traces = [];
 let frontier = [''];
 for (let n = 1; n <= length; n++) {
@@ -103,7 +153,7 @@ if (expected.length !== traces.length) throw Error('The oracle returned the wron
 
 let mismatches = 0;
 for (let i = 0; i < traces.length; i++) {
-  const actual = await run(traces[i]);
+  const actual = await (paired ? runPair : run)(traces[i]);
   if (actual !== expected[i]) {
     if (mismatches < 5) console.error(`${traces[i]}: plugin ${actual} | model ${expected[i]}`);
     mismatches++;
