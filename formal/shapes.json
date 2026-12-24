@@ -1,0 +1,2500 @@
+{
+ "rule": "The shape of a guarantee is the set of declarations it uses, directly or through others, following the constants the Lean kernel records in each type and value. Generated declarations are walked through, constructors, recursors and projections count as their type, and Lean’s core library is not a node. A declaration is in the shape when the guarantee depends on it, which is not the same as being logically necessary for it.",
+ "lean": "4.35.0",
+ "guarantees": [
+  {
+   "id": "G1",
+   "root": "PCM.OnlyShellOffered_all",
+   "status": "proved",
+   "statement": "In single-command mode, no request offers a tool other than the shell.",
+   "size": 24,
+   "depth": 7,
+   "width": [
+    8,
+    6,
+    4,
+    2,
+    1,
+    2,
+    1
+   ],
+   "assumptions": [
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeFullHistory",
+    "PCM.assumeRefused",
+    "PCM.assumeRestart"
+   ],
+   "holes": [],
+   "kinds": {
+    "structure": 4,
+    "inductive": 4,
+    "def": 13,
+    "theorem": 3
+   },
+   "members": [
+    "PCM.Design",
+    "PCM.Effect",
+    "PCM.Effect.ofNat",
+    "PCM.Effect.ofNat_ctorIdx",
+    "PCM.History",
+    "PCM.OnlyShellOffered",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.State",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.Tool.ofNat",
+    "PCM.Tool.ofNat_ctorIdx",
+    "PCM.World",
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeFullHistory",
+    "PCM.assumeRefused",
+    "PCM.assumeRestart",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqTool",
+    "PCM.offer_step",
+    "PCM.offered",
+    "PCM.run",
+    "PCM.step"
+   ]
+  },
+  {
+   "id": "G2",
+   "root": "PCM.fromHistory_OneCommand",
+   "status": "proved",
+   "statement": "In single-command mode, at most one shell call runs per session, over every sequence of requests, tool calls, idle events and restarts.",
+   "size": 35,
+   "depth": 8,
+   "width": [
+    8,
+    8,
+    5,
+    3,
+    3,
+    5,
+    2,
+    1
+   ],
+   "assumptions": [
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeFullHistory",
+    "PCM.assumeRefused",
+    "PCM.assumeRestart"
+   ],
+   "holes": [],
+   "kinds": {
+    "structure": 4,
+    "inductive": 4,
+    "def": 20,
+    "theorem": 7
+   },
+   "members": [
+    "PCM.Design",
+    "PCM.Effect",
+    "PCM.Effect.ofNat",
+    "PCM.Effect.ofNat_ctorIdx",
+    "PCM.History",
+    "PCM.Inv",
+    "PCM.OneCommand",
+    "PCM.Outcome",
+    "PCM.Outcome.ofNat",
+    "PCM.Outcome.ofNat_ctorIdx",
+    "PCM.Result",
+    "PCM.State",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.Tool.ofNat",
+    "PCM.Tool.ofNat_ctorIdx",
+    "PCM.World",
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeFullHistory",
+    "PCM.assumeRefused",
+    "PCM.assumeRestart",
+    "PCM.decide",
+    "PCM.fromHistory",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.inv_run",
+    "PCM.inv_step",
+    "PCM.offered",
+    "PCM.ranShell",
+    "PCM.ranShell_of_runs",
+    "PCM.run",
+    "PCM.shellRuns",
+    "PCM.shellRuns_append",
+    "PCM.step"
+   ]
+  },
+  {
+   "id": "G2-counterexample",
+   "root": "PCM.memoryOnly_breaks_OneCommand",
+   "status": "proved",
+   "statement": "The Part 1 memory-only design lets a second shell call run after a restart.",
+   "size": 31,
+   "depth": 7,
+   "width": [
+    8,
+    9,
+    6,
+    3,
+    2,
+    1,
+    2
+   ],
+   "assumptions": [
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeFullHistory",
+    "PCM.assumeRefused",
+    "PCM.assumeRestart"
+   ],
+   "holes": [],
+   "kinds": {
+    "structure": 4,
+    "inductive": 4,
+    "def": 19,
+    "theorem": 4
+   },
+   "members": [
+    "PCM.Design",
+    "PCM.Effect",
+    "PCM.Effect.ofNat",
+    "PCM.Effect.ofNat_ctorIdx",
+    "PCM.History",
+    "PCM.OneCommand",
+    "PCM.Outcome",
+    "PCM.Outcome.ofNat",
+    "PCM.Outcome.ofNat_ctorIdx",
+    "PCM.Result",
+    "PCM.State",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.Tool.ofNat",
+    "PCM.Tool.ofNat_ctorIdx",
+    "PCM.World",
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeFullHistory",
+    "PCM.assumeRefused",
+    "PCM.assumeRestart",
+    "PCM.decide",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.memoryOnly",
+    "PCM.memoryOnly_two_runs",
+    "PCM.offered",
+    "PCM.restartTrace",
+    "PCM.run",
+    "PCM.shellRuns",
+    "PCM.step"
+   ]
+  },
+  {
+   "id": "G3 and G4, read then edit",
+   "root": "PCM.readEdit_guarantees",
+   "status": "proved",
+   "statement": "Edit never runs before a successful read, and at most one change runs per session.",
+   "size": 66,
+   "depth": 11,
+   "width": [
+    9,
+    10,
+    7,
+    4,
+    6,
+    12,
+    6,
+    3,
+    3,
+    4,
+    2
+   ],
+   "assumptions": [
+    "PCM.Pair.assumeRestart",
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeFullHistory",
+    "PCM.assumeRefused"
+   ],
+   "holes": [],
+   "kinds": {
+    "inductive": 5,
+    "def": 31,
+    "theorem": 26,
+    "structure": 4
+   },
+   "members": [
+    "PCM.Effect",
+    "PCM.Effect.ofNat",
+    "PCM.Effect.ofNat_ctorIdx",
+    "PCM.History",
+    "PCM.InOrder",
+    "PCM.OneChange",
+    "PCM.Outcome",
+    "PCM.Outcome.ofNat",
+    "PCM.Outcome.ofNat_ctorIdx",
+    "PCM.Pair.InvC",
+    "PCM.Pair.InvO",
+    "PCM.Pair.Ordered",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.Stage.ofNat",
+    "PCM.Pair.Stage.ofNat_ctorIdx",
+    "PCM.Pair.State",
+    "PCM.Pair.World",
+    "PCM.Pair.action",
+    "PCM.Pair.afterRun",
+    "PCM.Pair.assumeRestart",
+    "PCM.Pair.changedIn",
+    "PCM.Pair.changedIn_of_changes",
+    "PCM.Pair.changed_afterRun",
+    "PCM.Pair.changed_mono",
+    "PCM.Pair.changed_onRequest",
+    "PCM.Pair.changes",
+    "PCM.Pair.changes_append",
+    "PCM.Pair.edit_tool",
+    "PCM.Pair.expected",
+    "PCM.Pair.instDecidableEqStage",
+    "PCM.Pair.invC_run",
+    "PCM.Pair.invC_step",
+    "PCM.Pair.invO_run",
+    "PCM.Pair.invO_step",
+    "PCM.Pair.offered",
+    "PCM.Pair.onPermission",
+    "PCM.Pair.onRequest",
+    "PCM.Pair.order_check",
+    "PCM.Pair.ordered_append",
+    "PCM.Pair.permission_change",
+    "PCM.Pair.permission_same",
+    "PCM.Pair.ran",
+    "PCM.Pair.ranAfter",
+    "PCM.Pair.ran_append",
+    "PCM.Pair.ran_mono",
+    "PCM.Pair.readEdit",
+    "PCM.Pair.run",
+    "PCM.Pair.second_needs_stage",
+    "PCM.Pair.stage_afterRun",
+    "PCM.Pair.stage_onPermission",
+    "PCM.Pair.stage_onRequest",
+    "PCM.Pair.step",
+    "PCM.Result",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.Tool.ofNat",
+    "PCM.Tool.ofNat_ctorIdx",
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeFullHistory",
+    "PCM.assumeRefused",
+    "PCM.inOrder",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.oneChange"
+   ]
+  },
+  {
+   "id": "G3 and G4, write then read",
+   "root": "PCM.writeRead_guarantees",
+   "status": "proved",
+   "statement": "Read never runs before a successful write, and at most one change runs per session.",
+   "size": 66,
+   "depth": 11,
+   "width": [
+    9,
+    10,
+    7,
+    4,
+    6,
+    12,
+    6,
+    3,
+    3,
+    4,
+    2
+   ],
+   "assumptions": [
+    "PCM.Pair.assumeRestart",
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeFullHistory",
+    "PCM.assumeRefused"
+   ],
+   "holes": [],
+   "kinds": {
+    "inductive": 5,
+    "def": 31,
+    "theorem": 26,
+    "structure": 4
+   },
+   "members": [
+    "PCM.Effect",
+    "PCM.Effect.ofNat",
+    "PCM.Effect.ofNat_ctorIdx",
+    "PCM.History",
+    "PCM.InOrder",
+    "PCM.OneChange",
+    "PCM.Outcome",
+    "PCM.Outcome.ofNat",
+    "PCM.Outcome.ofNat_ctorIdx",
+    "PCM.Pair.InvC",
+    "PCM.Pair.InvO",
+    "PCM.Pair.Ordered",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.Stage.ofNat",
+    "PCM.Pair.Stage.ofNat_ctorIdx",
+    "PCM.Pair.State",
+    "PCM.Pair.World",
+    "PCM.Pair.action",
+    "PCM.Pair.afterRun",
+    "PCM.Pair.assumeRestart",
+    "PCM.Pair.changedIn",
+    "PCM.Pair.changedIn_of_changes",
+    "PCM.Pair.changed_afterRun",
+    "PCM.Pair.changed_mono",
+    "PCM.Pair.changed_onRequest",
+    "PCM.Pair.changes",
+    "PCM.Pair.changes_append",
+    "PCM.Pair.edit_tool",
+    "PCM.Pair.expected",
+    "PCM.Pair.instDecidableEqStage",
+    "PCM.Pair.invC_run",
+    "PCM.Pair.invC_step",
+    "PCM.Pair.invO_run",
+    "PCM.Pair.invO_step",
+    "PCM.Pair.offered",
+    "PCM.Pair.onPermission",
+    "PCM.Pair.onRequest",
+    "PCM.Pair.order_check",
+    "PCM.Pair.ordered_append",
+    "PCM.Pair.permission_change",
+    "PCM.Pair.permission_same",
+    "PCM.Pair.ran",
+    "PCM.Pair.ranAfter",
+    "PCM.Pair.ran_append",
+    "PCM.Pair.ran_mono",
+    "PCM.Pair.run",
+    "PCM.Pair.second_needs_stage",
+    "PCM.Pair.stage_afterRun",
+    "PCM.Pair.stage_onPermission",
+    "PCM.Pair.stage_onRequest",
+    "PCM.Pair.step",
+    "PCM.Pair.writeRead",
+    "PCM.Result",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.Tool.ofNat",
+    "PCM.Tool.ofNat_ctorIdx",
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeFullHistory",
+    "PCM.assumeRefused",
+    "PCM.inOrder",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.oneChange"
+   ]
+  },
+  {
+   "id": "G5",
+   "root": "PCM.Checker.valid",
+   "status": "checked",
+   "statement": "The runs the event checker accepts.",
+   "size": 22,
+   "depth": 6,
+   "width": [
+    5,
+    8,
+    4,
+    3,
+    1,
+    1
+   ],
+   "assumptions": [],
+   "holes": [],
+   "kinds": {
+    "structure": 1,
+    "inductive": 4,
+    "def": 14,
+    "theorem": 3
+   },
+   "members": [
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Kind.ctorElimType",
+    "PCM.Checker.Reason",
+    "PCM.Checker.Reason.ofNat",
+    "PCM.Checker.Reason.ofNat_ctorIdx",
+    "PCM.Checker.Sess",
+    "PCM.Checker.Sess.ofNat",
+    "PCM.Checker.Sess.ofNat_ctorIdx",
+    "PCM.Checker.instDecidableEqKind",
+    "PCM.Checker.instDecidableEqKind.decEq",
+    "PCM.Checker.instDecidableEqReason",
+    "PCM.Checker.instDecidableEqSess",
+    "PCM.Checker.instInhabitedEvent",
+    "PCM.Checker.instInhabitedEvent.default",
+    "PCM.Checker.isFinish",
+    "PCM.Checker.isTool",
+    "PCM.Checker.toolName",
+    "PCM.Tool",
+    "PCM.Tool.ofNat",
+    "PCM.Tool.ofNat_ctorIdx",
+    "PCM.instDecidableEqTool"
+   ]
+  },
+  {
+   "id": "G6",
+   "root": "PCM.Reader.read",
+   "status": "checked",
+   "statement": "What the result reader returns.",
+   "size": 29,
+   "depth": 7,
+   "width": [
+    7,
+    9,
+    5,
+    4,
+    2,
+    1,
+    1
+   ],
+   "assumptions": [],
+   "holes": [],
+   "kinds": {
+    "structure": 1,
+    "inductive": 6,
+    "def": 18,
+    "theorem": 4
+   },
+   "members": [
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Kind.ctorElimType",
+    "PCM.Checker.Reason",
+    "PCM.Checker.Reason.ofNat",
+    "PCM.Checker.Reason.ofNat_ctorIdx",
+    "PCM.Checker.Sess",
+    "PCM.Checker.Sess.ofNat",
+    "PCM.Checker.Sess.ofNat_ctorIdx",
+    "PCM.Checker.instDecidableEqKind",
+    "PCM.Checker.instDecidableEqKind.decEq",
+    "PCM.Checker.instDecidableEqReason",
+    "PCM.Checker.instDecidableEqSess",
+    "PCM.Checker.instInhabitedEvent",
+    "PCM.Checker.instInhabitedEvent.default",
+    "PCM.Checker.isFinish",
+    "PCM.Checker.isTool",
+    "PCM.Checker.toolName",
+    "PCM.Checker.valid",
+    "PCM.Reader.Sym",
+    "PCM.Reader.Text",
+    "PCM.Reader.Text.ofNat",
+    "PCM.Reader.Text.ofNat_ctorIdx",
+    "PCM.Reader.instDecidableEqText",
+    "PCM.Reader.kind",
+    "PCM.Tool",
+    "PCM.Tool.ofNat",
+    "PCM.Tool.ofNat_ctorIdx",
+    "PCM.instDecidableEqTool"
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "PCM.Reader.read",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    92,
+    102
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Event",
+    "PCM.Checker.Reason",
+    "PCM.Checker.Sess",
+    "PCM.Checker.valid",
+    "PCM.Reader.Sym",
+    "PCM.Reader.Text",
+    "PCM.Reader.instDecidableEqText",
+    "PCM.Reader.kind"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Reader.kind",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    86,
+    90
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason",
+    "PCM.Reader.Sym",
+    "PCM.Reader.Text",
+    "PCM.Reader.instDecidableEqText"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Reader.instDecidableEqText",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    77,
+    77
+   ],
+   "deps": [
+    "PCM.Reader.Text",
+    "PCM.Reader.Text.ofNat",
+    "PCM.Reader.Text.ofNat_ctorIdx"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Reader.Text.ofNat_ctorIdx",
+   "kind": "theorem",
+   "module": "PCM.Checker",
+   "lines": null,
+   "deps": [
+    "PCM.Reader.Text",
+    "PCM.Reader.Text.ofNat"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Reader.Text.ofNat",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": null,
+   "deps": [
+    "PCM.Reader.Text"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Reader.Text",
+   "kind": "inductive",
+   "module": "PCM.Checker",
+   "lines": [
+    76,
+    77
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Reader.Sym",
+   "kind": "inductive",
+   "module": "PCM.Checker",
+   "lines": [
+    79,
+    84
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.Reason",
+   "kind": "inductive",
+   "module": "PCM.Checker",
+   "lines": [
+    15,
+    16
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.Kind",
+   "kind": "inductive",
+   "module": "PCM.Checker",
+   "lines": [
+    18,
+    27
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Tool",
+   "kind": "inductive",
+   "module": "PCM.Model",
+   "lines": [
+    10,
+    11
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.valid",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    38,
+    58
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.instDecidableEqTool",
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason",
+    "PCM.Checker.Sess",
+    "PCM.Checker.instDecidableEqKind",
+    "PCM.Checker.instDecidableEqReason",
+    "PCM.Checker.instDecidableEqSess",
+    "PCM.Checker.instInhabitedEvent",
+    "PCM.Checker.isFinish",
+    "PCM.Checker.isTool",
+    "PCM.Checker.toolName"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.toolName",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    36,
+    36
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.isTool",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    34,
+    34
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.isFinish",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    35,
+    35
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.instInhabitedEvent",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    32,
+    32
+   ],
+   "deps": [
+    "PCM.Checker.Event",
+    "PCM.Checker.instInhabitedEvent.default"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.instInhabitedEvent.default",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": null,
+   "deps": [
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Sess"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.Sess",
+   "kind": "inductive",
+   "module": "PCM.Checker",
+   "lines": [
+    12,
+    13
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.Event",
+   "kind": "structure",
+   "module": "PCM.Checker",
+   "lines": [
+    29,
+    32
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.instDecidableEqSess",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    13,
+    13
+   ],
+   "deps": [
+    "PCM.Checker.Sess",
+    "PCM.Checker.Sess.ofNat",
+    "PCM.Checker.Sess.ofNat_ctorIdx"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.Sess.ofNat_ctorIdx",
+   "kind": "theorem",
+   "module": "PCM.Checker",
+   "lines": null,
+   "deps": [
+    "PCM.Checker.Sess",
+    "PCM.Checker.Sess.ofNat"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.Sess.ofNat",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": null,
+   "deps": [
+    "PCM.Checker.Sess"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.instDecidableEqReason",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    16,
+    16
+   ],
+   "deps": [
+    "PCM.Checker.Reason",
+    "PCM.Checker.Reason.ofNat",
+    "PCM.Checker.Reason.ofNat_ctorIdx"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.Reason.ofNat_ctorIdx",
+   "kind": "theorem",
+   "module": "PCM.Checker",
+   "lines": null,
+   "deps": [
+    "PCM.Checker.Reason",
+    "PCM.Checker.Reason.ofNat"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.Reason.ofNat",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": null,
+   "deps": [
+    "PCM.Checker.Reason"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.instDecidableEqKind",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    27,
+    27
+   ],
+   "deps": [
+    "PCM.Checker.Kind",
+    "PCM.Checker.instDecidableEqKind.decEq"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.instDecidableEqKind.decEq",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    27,
+    27
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.instDecidableEqTool",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason",
+    "PCM.Checker.instDecidableEqReason",
+    "PCM.Checker.Kind.ctorElimType"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.Kind.ctorElimType",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": null,
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.instDecidableEqTool",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    11,
+    11
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Tool.ofNat",
+    "PCM.Tool.ofNat_ctorIdx"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Tool.ofNat_ctorIdx",
+   "kind": "theorem",
+   "module": "PCM.Model",
+   "lines": null,
+   "deps": [
+    "PCM.Tool",
+    "PCM.Tool.ofNat"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Tool.ofNat",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": null,
+   "deps": [
+    "PCM.Tool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.writeRead_guarantees",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    231,
+    232
+   ],
+   "deps": [
+    "PCM.InOrder",
+    "PCM.OneChange",
+    "PCM.Tool",
+    "PCM.inOrder",
+    "PCM.instDecidableEqTool",
+    "PCM.oneChange",
+    "PCM.Pair.Pair",
+    "PCM.Pair.action",
+    "PCM.Pair.writeRead"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.writeRead",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    31,
+    31
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Pair.Pair"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.Pair",
+   "kind": "structure",
+   "module": "PCM.Pair",
+   "lines": [
+    25,
+    28
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.action",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    12,
+    15
+   ],
+   "deps": [
+    "PCM.Tool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.oneChange",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    215,
+    218
+   ],
+   "deps": [
+    "PCM.OneChange",
+    "PCM.Result",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State",
+    "PCM.Pair.World",
+    "PCM.Pair.action",
+    "PCM.Pair.changes",
+    "PCM.Pair.invC_run",
+    "PCM.Pair.step"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.step",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    85,
+    97
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeFullHistory",
+    "PCM.assumeRefused",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State",
+    "PCM.Pair.World",
+    "PCM.Pair.afterRun",
+    "PCM.Pair.assumeRestart",
+    "PCM.Pair.offered",
+    "PCM.Pair.onPermission",
+    "PCM.Pair.onRequest"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.onRequest",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    51,
+    56
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State",
+    "PCM.Pair.changedIn",
+    "PCM.Pair.instDecidableEqStage",
+    "PCM.Pair.ran",
+    "PCM.Pair.ranAfter"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.ranAfter",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    35,
+    40
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Tool",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.instDecidableEqOutcome",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    14,
+    14
+   ],
+   "deps": [
+    "PCM.Outcome",
+    "PCM.Outcome.ofNat",
+    "PCM.Outcome.ofNat_ctorIdx"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Outcome.ofNat_ctorIdx",
+   "kind": "theorem",
+   "module": "PCM.Model",
+   "lines": null,
+   "deps": [
+    "PCM.Outcome",
+    "PCM.Outcome.ofNat"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Outcome.ofNat",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": null,
+   "deps": [
+    "PCM.Outcome"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Outcome",
+   "kind": "inductive",
+   "module": "PCM.Model",
+   "lines": [
+    13,
+    14
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Result",
+   "kind": "structure",
+   "module": "PCM.Model",
+   "lines": [
+    16,
+    20
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.History",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    22,
+    22
+   ],
+   "deps": [
+    "PCM.Result"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.ran",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    33,
+    33
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Tool",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.instDecidableEqStage",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    18,
+    18
+   ],
+   "deps": [
+    "PCM.Pair.Stage",
+    "PCM.Pair.Stage.ofNat",
+    "PCM.Pair.Stage.ofNat_ctorIdx"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.Stage.ofNat_ctorIdx",
+   "kind": "theorem",
+   "module": "PCM.Pair",
+   "lines": null,
+   "deps": [
+    "PCM.Pair.Stage",
+    "PCM.Pair.Stage.ofNat"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.Stage.ofNat",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": null,
+   "deps": [
+    "PCM.Pair.Stage"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.Stage",
+   "kind": "inductive",
+   "module": "PCM.Pair",
+   "lines": [
+    17,
+    18
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.changedIn",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    42,
+    42
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Tool",
+    "PCM.Pair.ran"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.State",
+   "kind": "structure",
+   "module": "PCM.Pair",
+   "lines": [
+    20,
+    23
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.onPermission",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    60,
+    67
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.Tool",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.State",
+    "PCM.Pair.action",
+    "PCM.Pair.expected"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.expected",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    44,
+    49
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.instDecidableEqEffect",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    26,
+    26
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.Effect.ofNat",
+    "PCM.Effect.ofNat_ctorIdx"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Effect.ofNat_ctorIdx",
+   "kind": "theorem",
+   "module": "PCM.Model",
+   "lines": null,
+   "deps": [
+    "PCM.Effect",
+    "PCM.Effect.ofNat"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Effect.ofNat",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": null,
+   "deps": [
+    "PCM.Effect"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Effect",
+   "kind": "inductive",
+   "module": "PCM.Model",
+   "lines": [
+    24,
+    26
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.offered",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    58,
+    58
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.State",
+    "PCM.Pair.expected"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.assumeRestart",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    76,
+    77
+   ],
+   "deps": [
+    "PCM.Pair.Stage",
+    "PCM.Pair.State"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.afterRun",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    69,
+    74
+   ],
+   "deps": [
+    "PCM.Outcome",
+    "PCM.Tool",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State",
+    "PCM.Pair.instDecidableEqStage"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.World",
+   "kind": "structure",
+   "module": "PCM.Pair",
+   "lines": [
+    79,
+    83
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.assumeRefused",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    82,
+    84
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Tool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.assumeFullHistory",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    86,
+    88
+   ],
+   "deps": [
+    "PCM.History"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.assumeDeniedIsError",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    90,
+    91
+   ],
+   "deps": [
+    "PCM.Outcome"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Step",
+   "kind": "inductive",
+   "module": "PCM.Model",
+   "lines": [
+    28,
+    39
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.invC_run",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    137,
+    140
+   ],
+   "deps": [
+    "PCM.Step",
+    "PCM.Pair.InvC",
+    "PCM.Pair.Pair",
+    "PCM.Pair.World",
+    "PCM.Pair.invC_step",
+    "PCM.Pair.step"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.invC_step",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    84,
+    135
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeRefused",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.InvC",
+    "PCM.Pair.Pair",
+    "PCM.Pair.State",
+    "PCM.Pair.World",
+    "PCM.Pair.action",
+    "PCM.Pair.afterRun",
+    "PCM.Pair.changedIn",
+    "PCM.Pair.changedIn_of_changes",
+    "PCM.Pair.changed_afterRun",
+    "PCM.Pair.changed_mono",
+    "PCM.Pair.changed_onRequest",
+    "PCM.Pair.changes",
+    "PCM.Pair.changes_append",
+    "PCM.Pair.edit_tool",
+    "PCM.Pair.onPermission",
+    "PCM.Pair.onRequest",
+    "PCM.Pair.permission_change",
+    "PCM.Pair.permission_same",
+    "PCM.Pair.step"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.permission_same",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    68,
+    71
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.Tool",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.State",
+    "PCM.Pair.action",
+    "PCM.Pair.expected",
+    "PCM.Pair.onPermission"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.permission_change",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    62,
+    66
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.Tool",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.State",
+    "PCM.Pair.action",
+    "PCM.Pair.expected",
+    "PCM.Pair.onPermission"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.edit_tool",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    81,
+    82
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.action"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.changes_append",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    43,
+    46
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Tool",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.changes"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.changes",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    101,
+    102
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Tool",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.changed_onRequest",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    57,
+    60
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State",
+    "PCM.Pair.changedIn",
+    "PCM.Pair.instDecidableEqStage",
+    "PCM.Pair.onRequest",
+    "PCM.Pair.ran",
+    "PCM.Pair.ranAfter"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.changed_mono",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    73,
+    76
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.Tool",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.State",
+    "PCM.Pair.action",
+    "PCM.Pair.expected",
+    "PCM.Pair.onPermission"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.changed_afterRun",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    25,
+    28
+   ],
+   "deps": [
+    "PCM.Outcome",
+    "PCM.Tool",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State",
+    "PCM.Pair.afterRun",
+    "PCM.Pair.instDecidableEqStage"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.changedIn_of_changes",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    48,
+    55
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Tool",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.changedIn",
+    "PCM.Pair.changes"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.InvC",
+   "kind": "def",
+   "module": "PCM.PairProofs",
+   "lines": [
+    78,
+    79
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Pair.State",
+    "PCM.Pair.World",
+    "PCM.Pair.action",
+    "PCM.Pair.changes"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.OneChange",
+   "kind": "def",
+   "module": "PCM.Spec",
+   "lines": [
+    27,
+    28
+   ],
+   "deps": [
+    "PCM.Step",
+    "PCM.Pair.Pair",
+    "PCM.Pair.World",
+    "PCM.Pair.changes",
+    "PCM.Pair.run"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.run",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    99,
+    99
+   ],
+   "deps": [
+    "PCM.Result",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State",
+    "PCM.Pair.World",
+    "PCM.Pair.step"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.inOrder",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    220,
+    225
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.InOrder",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.Pair.Ordered",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State",
+    "PCM.Pair.World",
+    "PCM.Pair.action",
+    "PCM.Pair.invO_run",
+    "PCM.Pair.ran",
+    "PCM.Pair.step"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.invO_run",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    204,
+    209
+   ],
+   "deps": [
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.Pair.InvO",
+    "PCM.Pair.Pair",
+    "PCM.Pair.World",
+    "PCM.Pair.action",
+    "PCM.Pair.invO_step",
+    "PCM.Pair.step"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.invO_step",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    171,
+    202
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeRefused",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.InvO",
+    "PCM.Pair.Ordered",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State",
+    "PCM.Pair.World",
+    "PCM.Pair.action",
+    "PCM.Pair.afterRun",
+    "PCM.Pair.onPermission",
+    "PCM.Pair.ordered_append",
+    "PCM.Pair.ran",
+    "PCM.Pair.ran_append",
+    "PCM.Pair.ran_mono",
+    "PCM.Pair.second_needs_stage",
+    "PCM.Pair.stage_afterRun",
+    "PCM.Pair.stage_onPermission",
+    "PCM.Pair.stage_onRequest",
+    "PCM.Pair.step"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.stage_onRequest",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    149,
+    152
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State",
+    "PCM.Pair.changedIn",
+    "PCM.Pair.instDecidableEqStage",
+    "PCM.Pair.onRequest",
+    "PCM.Pair.ran",
+    "PCM.Pair.ranAfter"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.stage_onPermission",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    20,
+    23
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.Tool",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State",
+    "PCM.Pair.action",
+    "PCM.Pair.expected",
+    "PCM.Pair.onPermission"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.stage_afterRun",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    154,
+    157
+   ],
+   "deps": [
+    "PCM.Outcome",
+    "PCM.Tool",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State",
+    "PCM.Pair.afterRun",
+    "PCM.Pair.instDecidableEqStage"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.second_needs_stage",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    159,
+    166
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.Tool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State",
+    "PCM.Pair.action",
+    "PCM.Pair.expected",
+    "PCM.Pair.onPermission",
+    "PCM.Pair.order_check"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.order_check",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    30,
+    41
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.Tool",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.Pair",
+    "PCM.Pair.State",
+    "PCM.Pair.action",
+    "PCM.Pair.expected",
+    "PCM.Pair.onPermission"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.ran_mono",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    146,
+    147
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Tool",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.ran",
+    "PCM.Pair.ran_append"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.ran_append",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    4,
+    6
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Tool",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.Pair.ran"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.ordered_append",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    8,
+    18
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Tool",
+    "PCM.Pair.Ordered",
+    "PCM.Pair.ran"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.Ordered",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    104,
+    106
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Tool",
+    "PCM.Pair.ran"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.InvO",
+   "kind": "def",
+   "module": "PCM.PairProofs",
+   "lines": [
+    168,
+    169
+   ],
+   "deps": [
+    "PCM.Pair.Ordered",
+    "PCM.Pair.Pair",
+    "PCM.Pair.Stage",
+    "PCM.Pair.State",
+    "PCM.Pair.World",
+    "PCM.Pair.ran"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.InOrder",
+   "kind": "def",
+   "module": "PCM.Spec",
+   "lines": [
+    23,
+    25
+   ],
+   "deps": [
+    "PCM.Step",
+    "PCM.Pair.Ordered",
+    "PCM.Pair.Pair",
+    "PCM.Pair.World",
+    "PCM.Pair.run"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.readEdit_guarantees",
+   "kind": "theorem",
+   "module": "PCM.PairProofs",
+   "lines": [
+    227,
+    229
+   ],
+   "deps": [
+    "PCM.InOrder",
+    "PCM.OneChange",
+    "PCM.Tool",
+    "PCM.inOrder",
+    "PCM.instDecidableEqTool",
+    "PCM.oneChange",
+    "PCM.Pair.Pair",
+    "PCM.Pair.action",
+    "PCM.Pair.readEdit"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Pair.readEdit",
+   "kind": "def",
+   "module": "PCM.Pair",
+   "lines": [
+    30,
+    30
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Pair.Pair"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.memoryOnly_breaks_OneCommand",
+   "kind": "theorem",
+   "module": "PCM.Proofs",
+   "lines": [
+    10,
+    14
+   ],
+   "deps": [
+    "PCM.OneCommand",
+    "PCM.World",
+    "PCM.memoryOnly",
+    "PCM.memoryOnly_two_runs",
+    "PCM.restartTrace",
+    "PCM.run",
+    "PCM.shellRuns"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.shellRuns",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    119,
+    120
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Tool",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.run",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    117,
+    117
+   ],
+   "deps": [
+    "PCM.Design",
+    "PCM.Result",
+    "PCM.State",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.World",
+    "PCM.step"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.step",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    104,
+    115
+   ],
+   "deps": [
+    "PCM.Design",
+    "PCM.Effect",
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.State",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.World",
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeFullHistory",
+    "PCM.assumeRefused",
+    "PCM.assumeRestart",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqTool",
+    "PCM.offered"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.offered",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    75,
+    76
+   ],
+   "deps": [
+    "PCM.State",
+    "PCM.Tool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.State",
+   "kind": "structure",
+   "module": "PCM.Model",
+   "lines": [
+    41,
+    44
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.assumeRestart",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    93,
+    95
+   ],
+   "deps": [
+    "PCM.State"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.World",
+   "kind": "structure",
+   "module": "PCM.Model",
+   "lines": [
+    97,
+    102
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Design",
+   "kind": "structure",
+   "module": "PCM.Model",
+   "lines": [
+    46,
+    51
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.restartTrace",
+   "kind": "def",
+   "module": "PCM.Proofs",
+   "lines": [
+    4,
+    6
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.Outcome",
+    "PCM.Step",
+    "PCM.Tool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.memoryOnly_two_runs",
+   "kind": "theorem",
+   "module": "PCM.Proofs",
+   "lines": [
+    8,
+    8
+   ],
+   "deps": [
+    "PCM.World",
+    "PCM.memoryOnly",
+    "PCM.restartTrace",
+    "PCM.run",
+    "PCM.shellRuns"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.memoryOnly",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    63,
+    67
+   ],
+   "deps": [
+    "PCM.Design",
+    "PCM.History",
+    "PCM.State",
+    "PCM.decide"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.decide",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    57,
+    61
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.State",
+    "PCM.Tool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.OneCommand",
+   "kind": "def",
+   "module": "PCM.Spec",
+   "lines": [
+    20,
+    21
+   ],
+   "deps": [
+    "PCM.Design",
+    "PCM.Step",
+    "PCM.World",
+    "PCM.run",
+    "PCM.shellRuns"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.fromHistory_OneCommand",
+   "kind": "theorem",
+   "module": "PCM.Proofs",
+   "lines": [
+    69,
+    72
+   ],
+   "deps": [
+    "PCM.OneCommand",
+    "PCM.Result",
+    "PCM.State",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.World",
+    "PCM.fromHistory",
+    "PCM.inv_run",
+    "PCM.shellRuns",
+    "PCM.step"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.inv_run",
+   "kind": "theorem",
+   "module": "PCM.Proofs",
+   "lines": [
+    64,
+    67
+   ],
+   "deps": [
+    "PCM.Inv",
+    "PCM.Step",
+    "PCM.World",
+    "PCM.fromHistory",
+    "PCM.inv_step",
+    "PCM.step"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.inv_step",
+   "kind": "theorem",
+   "module": "PCM.Proofs",
+   "lines": [
+    36,
+    62
+   ],
+   "deps": [
+    "PCM.Design",
+    "PCM.Effect",
+    "PCM.History",
+    "PCM.Inv",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.State",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.World",
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeFullHistory",
+    "PCM.assumeRefused",
+    "PCM.decide",
+    "PCM.fromHistory",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.offered",
+    "PCM.ranShell",
+    "PCM.ranShell_of_runs",
+    "PCM.shellRuns",
+    "PCM.shellRuns_append",
+    "PCM.step"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.shellRuns_append",
+   "kind": "theorem",
+   "module": "PCM.Proofs",
+   "lines": [
+    25,
+    27
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Tool",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.shellRuns"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.ranShell_of_runs",
+   "kind": "theorem",
+   "module": "PCM.Proofs",
+   "lines": [
+    29,
+    34
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Tool",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool",
+    "PCM.ranShell",
+    "PCM.shellRuns"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.ranShell",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    53,
+    55
+   ],
+   "deps": [
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.Tool",
+    "PCM.instDecidableEqOutcome",
+    "PCM.instDecidableEqTool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.fromHistory",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    69,
+    73
+   ],
+   "deps": [
+    "PCM.Design",
+    "PCM.History",
+    "PCM.State",
+    "PCM.decide",
+    "PCM.ranShell"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Inv",
+   "kind": "def",
+   "module": "PCM.Proofs",
+   "lines": [
+    20,
+    23
+   ],
+   "deps": [
+    "PCM.State",
+    "PCM.Tool",
+    "PCM.World",
+    "PCM.shellRuns"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.OnlyShellOffered_all",
+   "kind": "theorem",
+   "module": "PCM.Proofs",
+   "lines": [
+    90,
+    97
+   ],
+   "deps": [
+    "PCM.Design",
+    "PCM.OnlyShellOffered",
+    "PCM.Result",
+    "PCM.State",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.World",
+    "PCM.offer_step",
+    "PCM.step"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.offer_step",
+   "kind": "theorem",
+   "module": "PCM.Proofs",
+   "lines": [
+    78,
+    88
+   ],
+   "deps": [
+    "PCM.Design",
+    "PCM.Effect",
+    "PCM.History",
+    "PCM.Outcome",
+    "PCM.Result",
+    "PCM.State",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.World",
+    "PCM.assumeDeniedIsError",
+    "PCM.assumeFullHistory",
+    "PCM.assumeRefused",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqTool",
+    "PCM.step"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.OnlyShellOffered",
+   "kind": "def",
+   "module": "PCM.Spec",
+   "lines": [
+    17,
+    18
+   ],
+   "deps": [
+    "PCM.Design",
+    "PCM.Step",
+    "PCM.Tool",
+    "PCM.World",
+    "PCM.run"
+   ],
+   "hole": null
+  }
+ ]
+}

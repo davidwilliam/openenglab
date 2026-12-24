@@ -75,6 +75,25 @@ def fromHistory : Design where
 /-- The tools a request offers: the shell unless the slot is used. -/
 def offered (s : State) : List Tool := if s.used then [] else [.shell]
 
+/-! ## Assumptions about OpenCode
+
+Each assumption is a named definition so that every guarantee's shape shows which ones it uses. -/
+
+/-- A1. A tool missing from the latest request is refused, and the refusal is recorded as an
+error result. -/
+@[simp] def assumeRefused (h : History) (t : Tool) : History := h ++ [⟨t, .error⟩]
+
+/-- A2. Every request carries the whole history, which only grows, also after a restart or in a
+fork. -/
+@[simp] def assumeFullHistory (h : History) : History := h
+
+/-- A3. A denied call, or an ask the user rejects, does not run and returns an error result. -/
+@[simp] def assumeDeniedIsError (runs : Bool) (o : Outcome) : Outcome := if runs then o else .error
+
+/-- A4. A restart clears the plugin's memory and happens between model steps, never between the
+permission checks of one step. -/
+@[simp] def assumeRestart : State := {}
+
 /-- The world: the history, the plugin's memory and the tools of the latest request. -/
 structure World where
   history : History := []
@@ -85,17 +104,15 @@ structure World where
 /-- How OpenCode runs one step around the plugin's decisions. -/
 def step (d : Design) (w : World) : Step → World
   | .request =>
-      let s := d.onRequest w.state w.history
+      let s := d.onRequest w.state (assumeFullHistory w.history)
       { w with state := s, offer := offered s }
   | .call t e approved o =>
-      -- Assumption: a tool missing from the latest request is refused with an error result.
-      if t ∉ w.offer then { w with history := w.history ++ [⟨t, .error⟩] } else
+      if t ∉ w.offer then { w with history := assumeRefused w.history t } else
       let (s, e') := d.onPermission w.state t e
-      -- Assumption: a denied call, or an ask the user rejects, returns an error result.
       let runs := e' == .allow || (e' == .ask && approved)
-      { w with state := s, history := w.history ++ [⟨t, if runs then o else .error⟩] }
+      { w with state := s, history := w.history ++ [⟨t, assumeDeniedIsError runs o⟩] }
   | .idle => { w with state := d.onIdle w.state, offer := [] }
-  | .restart => { w with state := {}, offer := [] }
+  | .restart => { w with state := assumeRestart, offer := [] }
 
 def run (d : Design) (steps : List Step) : World := steps.foldl (step d) {}
 

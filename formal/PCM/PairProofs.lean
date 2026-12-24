@@ -95,7 +95,7 @@ theorem invC_step (p : Pair) (w : World) (s : Step) (hw : InvC w) : InvC (step p
       · rcases hperm : onPermission p w.state t e with ⟨s', e'⟩
         have hstate : (onPermission p w.state t e).1 = s' := by rw [hperm]
         have heff : (onPermission p w.state t e).2 = e' := by rw [hperm]
-        simp only [step, hoff, not_true_eq_false, ite_false, hperm]
+        simp only [step, hoff, not_true_eq_false, ite_false, hperm, assumeDeniedIsError]
         by_cases hrun : (e' == .allow || (e' == .ask && a)) = true
         · have hnd : e' ≠ .deny := by intro h; subst h; simp at hrun
           by_cases hed : action t = .edit
@@ -130,7 +130,7 @@ theorem invC_step (p : Pair) (w : World) (s : Step) (hw : InvC w) : InvC (step p
           rcases hone h1 with h | h
           · left; rw [← hstate]; exact changed_mono h
           · right; exact h
-      · simp only [step, hoff, not_false_eq_true, ite_true]
+      · simp only [step, hoff, not_false_eq_true, ite_true, assumeRefused]
         have : changes (w.history ++ [⟨t, .error⟩]) = changes w.history := by simp [changes_append]
         exact ⟨by rw [this]; exact hle, fun h1 => by rw [this] at h1; exact hone h1⟩
 
@@ -186,7 +186,7 @@ theorem invO_step (p : Pair) (hd : action p.first ≠ action p.second)
         have hstate : (onPermission p w.state t e).1 = s' := by rw [hperm]
         have heff : (onPermission p w.state t e).2 = e' := by rw [hperm]
         have hstage : s'.stage = w.state.stage := by rw [← hstate]; exact stage_onPermission p w.state t e
-        simp only [step, hoff, not_true_eq_false, ite_false, hperm]
+        simp only [step, hoff, not_true_eq_false, ite_false, hperm, assumeDeniedIsError]
         by_cases hrun : (e' == .allow || (e' == .ask && a)) = true
         · have hnd : e' ≠ .deny := by intro h; subst h; simp at hrun
           simp only [hrun, ite_true]
@@ -198,7 +198,7 @@ theorem invO_step (p : Pair) (hd : action p.first ≠ action p.second)
             · simp [ran_append, ht, ho]
         · simp only [hrun, ite_false, Bool.false_eq_true]
           refine ⟨ordered_append hord fun _ ho => by simp at ho, fun h1 => ran_mono _ (hst (hstage ▸ h1))⟩
-      · simp only [step, hoff, not_false_eq_true, ite_true]
+      · simp only [step, hoff, not_false_eq_true, ite_true, assumeRefused]
         exact ⟨ordered_append hord fun _ ho => by simp at ho, fun h1 => ran_mono _ (hst h1)⟩
 
 theorem invO_run (p : Pair) (hd : action p.first ≠ action p.second)

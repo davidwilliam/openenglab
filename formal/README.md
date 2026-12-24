@@ -23,7 +23,7 @@ The proofs depend only on Lean's standard axioms `propext` and `Quot.sound`.
 
 ## Assumptions about OpenCode
 
-The model encodes four behaviours of OpenCode 2.6.7 that the proofs rely on. They were observed in live sessions but are not proved.
+The model encodes four behaviours of OpenCode 2.6.7 that the proofs rely on, each as a named definition (`assumeRefused`, `assumeFullHistory`, `assumeDeniedIsError`, `assumeRestart`). They were observed in live sessions but are not proved.
 
 1. A tool missing from the latest request is refused with an error result.
 2. The history is append-only and every request carries all of it, including after a restart or in a fork.
@@ -48,6 +48,22 @@ The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/dif
 | Result reader with empty and non-empty output crossed (control) | 30,940 | 86 |
 
 The control shows that the comparison detects a difference in behaviour. Run all of it with `npm run test:formal`, which needs Lean on the `PATH`.
+
+## The shape of each guarantee
+
+The idea and the extraction come from [ProofForge](https://proofforge.dev/), by the same author. The shape of a guarantee is the set of declarations it uses, directly or through others, following the constants the Lean kernel records in each type and value. [`Shapes.lean`](Shapes.lean) walks those constants, and `npm run shapes` writes [`shapes.json`](shapes.json) with each guarantee's declarations, size, depth, width, the assumptions it reaches and any holes (a `sorry` the kernel sees).
+
+| Guarantee | Status | Size | Depth | Assumptions | Holes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| G1 | proved | 24 | 7 | 4 | 0 |
+| G2 | proved | 35 | 8 | 4 | 0 |
+| G2-counterexample | proved | 31 | 7 | 4 | 0 |
+| G3 and G4, read then edit | proved | 66 | 11 | 4 | 0 |
+| G3 and G4, write then read | proved | 66 | 11 | 4 | 0 |
+| G5 | checked | 22 | 6 | 0 | 0 |
+| G6 | checked | 29 | 7 | 0 | 0 |
+
+Every proved guarantee reaches all four assumptions because each one runs through the model's `step`, which uses all of them. A declaration in a shape is one the guarantee depends on, not necessarily one it logically needs. G5 and G6 are specifications, so their shapes contain only the definitions they are stated in.
 
 ## Build
 

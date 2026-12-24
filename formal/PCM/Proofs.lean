@@ -78,7 +78,7 @@ namespace PCM
 theorem offer_step (d : Design) (w : World) (s : Step) (hw : ∀ t ∈ w.offer, t = .shell) :
     ∀ t ∈ (step d w s).offer, t = .shell := by
   cases s with
-  | request => intro t ht; simp [step, offered] at ht; exact ht.2
+  | request => intro t ht; simp only [step, offered] at ht; split at ht <;> simp_all
   | idle => simp [step]
   | restart => simp [step]
   | call t e a o =>

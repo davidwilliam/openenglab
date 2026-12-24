@@ -73,6 +73,9 @@ def afterRun (p : Pair) (s : State) (t : Tool) (o : Outcome) : State :=
   else if s.stage == .next && t == p.second then { s with stage := .done }
   else s
 
+/-- A4 for this model: a restart clears the plugin's memory between model steps. -/
+@[simp] def assumeRestart : State := {}
+
 structure World where
   history : History := []
   state : State := {}
@@ -81,17 +84,17 @@ structure World where
 
 def step (p : Pair) (w : World) : Step → World
   | .request =>
-      let s := onRequest p w.state w.history
+      let s := onRequest p w.state (assumeFullHistory w.history)
       { w with state := s, offer := offered p s }
   | .call t e approved o =>
-      if t ∉ w.offer then { w with history := w.history ++ [⟨t, .error⟩] } else
+      if t ∉ w.offer then { w with history := assumeRefused w.history t } else
       let (s, e') := onPermission p w.state t e
       let runs := e' == .allow || (e' == .ask && approved)
-      let o := if runs then o else .error
+      let o := assumeDeniedIsError runs o
       let s := if runs then afterRun p s t o else s
       { w with state := s, history := w.history ++ [⟨t, o⟩] }
   | .idle => { w with state := {}, offer := [] }
-  | .restart => { w with state := {}, offer := [] }
+  | .restart => { w with state := assumeRestart, offer := [] }
 
 def run (p : Pair) (steps : List Step) : World := steps.foldl (step p) {}
 
