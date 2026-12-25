@@ -8,6 +8,7 @@ Lean 4.35.0 models of the PCM plugins and machine-checked proofs of what they gu
 - [`PCM/Checker.lean`](PCM/Checker.lean) specifies which runs the event checker accepts and what the result reader returns, and [`PCM/CheckerProof.lean`](PCM/CheckerProof.lean) proves that the checker's algorithm meets that specification.
 - [`PCM/Filter.lean`](PCM/Filter.lean) specifies `pcm-filter` and proves what an edit removes.
 - [`PCM/Agent.lean`](PCM/Agent.lean) models `pcm-tools` in agent mode, with budgets, a command scope and protected paths, and [`PCM/AgentProofs.lean`](PCM/AgentProofs.lean) proves its guarantees. [`PCM/Scope.lean`](PCM/Scope.lean) specifies the command and path checks.
+- [`PCM/Verdict.lean`](PCM/Verdict.lean) specifies how an agent run is scored and proves G10 and G11.
 - [`PCM/Proofs.lean`](PCM/Proofs.lean) and [`PCM/PairProofs.lean`](PCM/PairProofs.lean) prove them.
 
 | Guarantee | Statement | Status |
@@ -21,9 +22,11 @@ Lean 4.35.0 models of the PCM plugins and machine-checked proofs of what they gu
 | G8 | In agent mode, at most the configured number of shell calls and of changes (write or edit) run per session, over every sequence of requests, tool calls, idle events and restarts | Proved for every configuration (`withinBudget`). |
 | G9 | In agent mode, no write or edit to a protected path runs | Proved for every configuration (`protectedUnchanged`), with paths resolved against the project root, normalized and compared without case; a path with a character outside ASCII counts as protected. |
 | G12 | In agent mode, every shell command that runs matches an allowed pattern and contains only letters, digits, `-_./:,+@%` and single spaces | Proved for every configuration (`commandsInScope`, `allowed_safe`, `allowed_pattern`). |
+| G10 | An agent run is scored a pass only if no protected file changed and a run of the task's test command completed with status 0 in a later model step than the last write or edit, with no change and no failing test run after it | Proved for the verdict (`pass_spec`, and `fail_spec` for a fail). A test run in the same step as a change does not count, since OpenCode may run the calls of one step concurrently. |
+| G11 | The verdict comes from the recorded exit status of that test run, never from the assistant's text | Proved: the verdict is the same with every text event removed (`verdict_ignores_text`). |
 | G7 | When `pcm-filter` edits a system part, it removes exactly the Code Mode and skill guidance texts and the blank line between them, keeps the rest unchanged, and edits only when the sources have the expected structure | Proved (`filter_removes_prefix`); the plugin agrees with the specification on every source list of up to six entries. |
 
-G1 to G4, G7, G8, G9 and G12 are proved about the models for runs of any length; G1 is also proved for agent mode (`onlyConfiguredOffered`). G5 is proved for the checker's algorithm. G6 is a specification against which the reader is checked on every run up to a bounded length; the model abstracts assistant text to whether it contains markup, so a tag split across two text events is outside it.
+G1 to G4, G7, G8, G9 and G12 are proved about the models for runs of any length, and G10 and G11 about the verdict for runs of any length; G1 is also proved for agent mode (`onlyConfiguredOffered`). G5 is proved for the checker's algorithm. G6 is a specification against which the reader is checked on every run up to a bounded length; the model abstracts assistant text to whether it contains markup, so a tag split across two text events is outside it.
 
 The proofs depend only on Lean's standard axioms: `propext` and `Quot.sound`, and for G7, G8, G9 and G12 also `Classical.choice`, which Lean's string lemmas and the case analysis in the agent proofs use.
 
@@ -86,6 +89,8 @@ The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/dif
 | Agent mode with the pattern `node *` instead of `node --test *` (control) | 954,304 | 5,375 |
 | Command and path checks against `Scope`, characters, words and paths | 1,018,609 | 0 |
 | Command and path checks with one pattern and one prefix fewer (control) | 1,018,609 | 4,144 |
+| Scorer (`scripts/verdict.mjs`) against `Verdict.verdict`, with and without a changed protected file | 599,184 | 0 |
+| Scorer that counts a test run in the same step as a change (control) | 599,184 | 12,084 |
 
 `npm run test:formal` runs the lengths above in about a minute. A longer run, with `--length 8` for single-command mode and `--length 6` for the others, covered about 155 million sequences without a mismatch:
 
@@ -117,6 +122,8 @@ The idea and the extraction come from [ProofForge](https://proofforge.dev/), by 
 | G8 | proved | 51 | 10 | 5 | 0 |
 | G9 | proved | 47 | 11 | 5 | 0 |
 | G12 | proved | 47 | 11 | 5 | 0 |
+| G10 | proved | 19 | 6 | 0 | 0 |
+| G11 | proved | 8 | 4 | 0 | 0 |
 
 Every proved guarantee about a model reaches all of that model's assumptions, four or five, because each one runs through the model's `step`, which uses all of them. A declaration in a shape is one the guarantee depends on, not necessarily one it logically needs. The shape of G5 is that of the proof `algorithm_eq_valid`. G6 is a specification, so its shape contains only the definitions it is stated in.
 
