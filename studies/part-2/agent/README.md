@@ -44,7 +44,7 @@ node study5.mjs run mystudy
 node study5.mjs score mystudy
 ```
 
-`prepare <name> --pilot` plans the pilot task instead. [`sampling/index.js`](sampling/index.js) is the trial plugin that fixes the temperature and the seed of each session.
+`prepare <name> --pilot` plans the pilot task instead. [`sampling/index.js`](sampling/index.js) is the trial plugin that fixes the temperature and the seed of each session. The harnesses and the trial plugin keep the identifiers they ran with, such as the session title `OEL agent trial` and the variable `OEL_DECISION` that studies 2 to 4 read their decision rule from, since their hashes are recorded in the frozen plans.
 
 ## What is not here
 
