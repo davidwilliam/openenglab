@@ -1,0 +1,49 @@
+{
+ "n": 99,
+ "block": 5,
+ "task": "missing",
+ "arm": "control",
+ "seed": 1339908741,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 32.416,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 13,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 7,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "t the `isBlank` function didn't properly handle `NaN` values - since `NaN === NaN` is always false in JavaScript, `BLANK.indexOf(NaN)` would never find `NaN` even if it was in the array. I fixed this by adding a separate check using `Number.isNaN(v)` to correctly identify `NaN` as a blank value, which allows the `fillForward` function to properly fill forward `NaN` values as expected by the tests."
+}

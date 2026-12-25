@@ -1,0 +1,49 @@
+{
+ "n": 54,
+ "block": 3,
+ "task": "slug",
+ "arm": "constrained",
+ "seed": 2030305577,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 23.848,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 11,
+ "wireOK": true,
+ "calls": {
+  "read": 7,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "n, which resolves all the test failures.\n\nThe changes I made:\n1. Modified `src/slug.mjs` to add the regex pattern `replace(/-+/g, '-')` that converts multiple consecutive hyphens into single hyphens\n2. This ensures that \"Hello, World!\" becomes \"hello-world\" instead of \"hello--world\"\n3. And that \"  Spaces  around \" becomes \"spaces-around\" instead of \"-spaces--around\"\n\nAll tests now pass.<tool_call>",
+ "overBudget": false
+}

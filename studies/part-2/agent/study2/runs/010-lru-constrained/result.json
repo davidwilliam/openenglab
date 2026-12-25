@@ -1,0 +1,58 @@
+{
+ "n": 10,
+ "block": 1,
+ "task": "lru",
+ "arm": "constrained",
+ "seed": 1781239808,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 26.581,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 9,
+ "wireOK": true,
+ "calls": {
+  "shell": 5,
+  "read": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "git status",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "et` method wasn't updating the usage order when accessing keys\n2. The capacity check was incorrect (`> this.capacity + 1` instead of `> this.capacity`)\n3. The eviction logic was removing the wrong element\n\nThe fix ensures that:\n- Accessing a key via `get` moves it to the most recent position\n- Setting a key beyond capacity properly evicts the least recently used item\n- All tests now pass correctly"
+}

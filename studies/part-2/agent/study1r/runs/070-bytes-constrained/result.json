@@ -1,0 +1,58 @@
+{
+ "n": 70,
+ "block": 4,
+ "task": "bytes",
+ "arm": "constrained",
+ "seed": 1051774336,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 30.54,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 10,
+ "wireOK": true,
+ "calls": {
+  "shell": 5,
+  "read": 3,
+  "edit": 1
+ },
+ "blocked": 1,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "echo \"Fixed the condition in formatBytes function to use >= instead of > to properly handle exact binary unit boundaries\"",
+   "error",
+   null
+  ]
+ ],
+ "markup": false,
+ "finalText": "om bytes to MiB)\n- 1536 bytes → \"1.5 KiB\" (proper fractional conversion)I fixed the bug in the `formatBytes` function by changing the while loop condition from `n > 1024` to `n >= 1024` in `src/bytes.mjs`. This ensures that when the byte count is exactly 1024 or a multiple of 1024, it properly converts to the appropriate binary unit (KiB, MiB, etc.) instead of staying in bytes. All tests now pass.",
+ "overBudget": false
+}

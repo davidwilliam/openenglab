@@ -1,0 +1,60 @@
+{
+ "n": 84,
+ "block": 5,
+ "task": "slug",
+ "arm": "control",
+ "seed": 1590013535,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 57.022,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 13,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "shell": 4,
+  "read": 4,
+  "edit": 3
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": " The issue was that the function wasn't properly collapsing multiple consecutive hyphens into single hyphens after processing. I added a final step `replace(/-+/g, '-')` to ensure all sequences of multiple hyphens are replaced with a single hyphen, which makes the function correctly handle cases like \"Hello, World!\" (which should become \"hello-world\" instead of \"hello--world\"). Now all tests pass.",
+ "overBudget": false
+}

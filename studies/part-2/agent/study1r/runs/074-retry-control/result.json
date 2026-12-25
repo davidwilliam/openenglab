@@ -1,0 +1,39 @@
+{
+ "n": 74,
+ "block": 4,
+ "task": "retry",
+ "arm": "control",
+ "seed": 1523645636,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 37.52,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 11,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 5,
+  "edit": 2,
+  "shell": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "s `retry(fn, 3)`, the function will actually attempt 3 times rather than 2, which matches what the tests expect.\n\nThe fix was:\n- Changed loop initialization from `let i = 1` to `let i = 0`\n- Kept the same condition `i < attempts` (which now correctly means \"try `attempts` number of times\")\n\nThis simple but crucial change makes the retry function work as intended according to the test expectations.",
+ "overBudget": false
+}

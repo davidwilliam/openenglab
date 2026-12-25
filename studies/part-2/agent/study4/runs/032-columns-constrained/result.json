@@ -1,0 +1,63 @@
+{
+ "n": 32,
+ "block": 2,
+ "task": "columns",
+ "arm": "constrained",
+ "seed": 318234294,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 27.004,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 10,
+ "wireOK": true,
+ "calls": {
+  "shell": 5,
+  "read": 3,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "he `names` parameter, which is what the tests expect.I've fixed the bug in the src/table.mjs file. The issue was that the csv function wasn't preserving the column order specified in the names parameter. I changed the implementation to use the names array directly for both the header and data rows, ensuring the output maintains the correct column order as expected by the tests. All tests now pass."
+}

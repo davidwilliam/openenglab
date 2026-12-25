@@ -1,0 +1,44 @@
+{
+ "n": 95,
+ "block": 5,
+ "task": "toposort",
+ "arm": "control",
+ "seed": 236430176,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 34.867,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 11,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 5,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "finalText": "rd approach for topological sorting with cycle detection. A node is only considered part of a cycle if it's encountered again while it's still in the \"visiting\" set, which means we're in the middle of processing its dependencies.\n\nThe change ensures that when we encounter a shared dependency like 'core' in both 'ui' and 'api', it's properly handled without incorrectly detecting a cycle.<tool_call>"
+}

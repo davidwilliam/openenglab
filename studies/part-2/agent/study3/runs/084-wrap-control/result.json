@@ -1,0 +1,56 @@
+{
+ "n": 84,
+ "block": 4,
+ "task": "wrap",
+ "arm": "control",
+ "seed": 510942084,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 48.075,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 11,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 3,
+  "shell": 4,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "s of at most the specified width, breaking at single spaces, and ensuring no empty lines are returned.I've fixed the bug in the `wrap` function in `src/wrap.mjs`. The issue was with handling empty lines when processing words longer than the specified width. I modified the logic to properly check for empty lines before pushing them and only push the final line if it's not empty. All tests now pass."
+}

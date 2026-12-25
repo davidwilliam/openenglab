@@ -1,0 +1,43 @@
+{
+ "n": 22,
+ "block": 2,
+ "task": "retry",
+ "arm": "control",
+ "seed": 1185690748,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 29.66,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 7,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 2,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "finalText": "d 2), which matches the test expectations.\n\nThe fix ensures that:\n1. In the first test, the function is called 3 times (as expected) - failing twice then succeeding on the third attempt\n2. In the second test, the function is called 2 times (as expected) - failing twice and then throwing the error\n\nThis matches exactly what the tests require and makes the retry function work as intended.<tool_call>"
+}

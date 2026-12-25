@@ -1,0 +1,46 @@
+{
+ "n": 37,
+ "block": 2,
+ "task": "unique",
+ "arm": "control",
+ "seed": 366088315,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 43.82,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 14,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 6,
+  "shell": 2,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "ue was in the `unique.mjs` file where the implementation used a plain object as a set, causing type coercion problems (treating `1` and `'1'` as the same value) and filtering out built-in object properties like `'constructor'`. I changed it to use a proper `Set` object which correctly handles different types and maintains exact values while preserving order of first occurrence. All tests now pass."
+}

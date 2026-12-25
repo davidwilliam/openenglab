@@ -1,0 +1,43 @@
+{
+ "n": 33,
+ "block": 2,
+ "task": "slug",
+ "arm": "control",
+ "seed": 261396014,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 28.243,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 11,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 5,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "s that the function properly handles:\n- Consecutive separators (like \"Hello,  World!\" becomes \"hello-world\" instead of \"hello---world\")\n- Leading and trailing dashes (like \"  --Node 24--  \" becomes \"node-24\" instead of \"---node-24---\")\n\nThe implementation now correctly follows the requirements for creating slugs that are lower-case words joined by single dashes, without leading or trailing dashes."
+}

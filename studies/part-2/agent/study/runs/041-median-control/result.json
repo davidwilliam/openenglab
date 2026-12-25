@@ -1,0 +1,43 @@
+{
+ "n": 41,
+ "block": 3,
+ "task": "median",
+ "arm": "control",
+ "seed": 1304474965,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 27.461,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "glob": 3,
+  "read": 5,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "orted in ascending order.\n\nI changed:\n```javascript\nexport function sortNumbers(values) {\n  return [...values].sort();\n}\n```\n\nto:\n```javascript\nexport function sortNumbers(values) {\n  return [...values].sort((a, b) => a - b);\n}\n```\n\nThis fix ensures that when we have an array like `[10, 9, 100]`, it gets properly sorted to `[9, 10, 100]` instead of the incorrect lexicographic order `[10, 100, 9]`."
+}

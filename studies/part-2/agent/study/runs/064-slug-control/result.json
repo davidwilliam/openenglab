@@ -1,0 +1,43 @@
+{
+ "n": 64,
+ "block": 4,
+ "task": "slug",
+ "arm": "control",
+ "seed": 763398261,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 28.376,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 11,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 5,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "finalText": " `/-^-|-$` to `/-+|-+$/` to remove one or more leading/trailing dashes\n\nThis ensures that:\n- Multiple consecutive separators are replaced with a single dash\n- Leading and trailing dashes are properly removed regardless of how many there are\n\nThe fix makes the function correctly produce the expected slug format: lowercase words joined by single dashes, without leading or trailing dashes.<tool_call>"
+}

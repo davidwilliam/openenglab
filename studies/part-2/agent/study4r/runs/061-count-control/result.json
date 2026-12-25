@@ -1,0 +1,50 @@
+{
+ "n": 61,
+ "block": 3,
+ "task": "count",
+ "arm": "control",
+ "seed": 1820682330,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 30.735,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 6,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "ated as literal characters in the pattern.\n\nThe fix:\n1. Modified `src/pattern.mjs` to escape special regex characters using `text.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')`\n2. This ensures that when we search for \"v1.2\", it matches only literal \"v1.2\" instead of \"v1 followed by any character followed by 2\"\n3. The same applies to parentheses and other special characters\n\nNow all tests pass.<tool_call>",
+ "overBudget": false
+}

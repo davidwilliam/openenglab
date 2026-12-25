@@ -1,0 +1,64 @@
+{
+ "n": 44,
+ "block": 3,
+ "task": "intervals",
+ "arm": "control",
+ "seed": 1030413828,
+ "status": 1,
+ "timedOut": false,
+ "seconds": 196.667,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 23,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 3,
+  "shell": 6,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node -e \"console.log([[10, 12], [2, 3], [11, 15]].sort())\"",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"console.log([[1, 2], [2, 3]].sort((a, b) => a[0] - b[0]))\"",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nimport { merge } from './src/intervals.mjs';\nconsole.log('Touching test result:', merge([[1, 2], [2, 3]]));\nconsole.log('Unsorted test result:', merge([[10, 12], [2, 3], [11, 15]]));\n\"",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nconst intervals = [[1, 2], [2, 3]];\nconsole.log('Intervals sorted:', intervals.sort((a, b) => a[0] - b[0]));\nconst last = intervals[0];\nconsole.log('Last interval:', last);\nconsole.log('Current start:', intervals[1][0]);\nconsole.log('Condition check (s <= last[1]):', intervals[1][0] <= last[1]);\n\"",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "art time instead of lexicographically\n2. Fixed the merge condition in `src/intervals.mjs` to properly handle touching intervals (changed `s < last[1]` to `s <= last[1]`)\n\nThese changes ensure that:\n- Intervals are properly sorted numerically \n- Touching intervals (like [1,2] and [2,3]) are correctly merged into [1,3]\n- Overlapping intervals are properly merged\n- Unsorted input is handled correctly"
+}

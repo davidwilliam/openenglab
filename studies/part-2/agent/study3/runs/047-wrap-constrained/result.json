@@ -1,0 +1,76 @@
+{
+ "n": 47,
+ "block": 3,
+ "task": "wrap",
+ "arm": "constrained",
+ "seed": 232608827,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 53.509,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 14,
+ "wireOK": true,
+ "calls": {
+  "shell": 8,
+  "read": 2,
+  "edit": 2,
+  "write": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "git diff",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 1,
+ "scratchRuns": 2,
+ "finalText": "push the final line if it's not emptyI've fixed the bug in the `wrap` function in `src/wrap.mjs`. The issue was with how the function handled words that were exactly as wide as the line width or longer than the line width. I modified the logic to properly handle these edge cases and ensure no empty lines are created in the output, which was causing the tests to fail. Now all acceptance tests pass."
+}

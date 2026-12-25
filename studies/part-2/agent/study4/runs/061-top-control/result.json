@@ -1,0 +1,65 @@
+{
+ "n": 61,
+ "block": 3,
+ "task": "top",
+ "arm": "control",
+ "seed": 1522164362,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 55.796,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 19,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 7,
+  "shell": 5,
+  "write": 2,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug2.js",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 2,
+ "scratchRuns": 3,
+ "finalText": "eat them as strings and produce `[100, 40, 5, 7]` rather than the correct numeric order `[5, 7, 40, 100]`. This broke the entire `top` function logic which relies on proper numeric sorting.\n\nI updated the `ascending` function to use a proper numeric sort comparator `(a, b) => a - b`, which ensures that numbers are sorted in ascending numerical order as intended by the function's comment and usage."
+}

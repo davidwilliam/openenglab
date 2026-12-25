@@ -1,0 +1,48 @@
+{
+ "n": 47,
+ "block": 3,
+ "task": "lru",
+ "arm": "constrained",
+ "seed": 1080006464,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 31.2,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 10,
+ "wireOK": true,
+ "calls": {
+  "read": 5,
+  "shell": 3,
+  "edit": 1
+ },
+ "blocked": 1,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "echo \"Fixed LRU implementation to properly handle get and set operations with correct LRU eviction policy\"",
+   "error",
+   null
+  ]
+ ],
+ "markup": false,
+ "finalText": "apacity check in `set` was incorrectly using `> this.capacity + 1` instead of `> this.capacity`\n3. The logic for removing the least recently used item needed to be corrected\n\nThe fix ensures that:\n- Keys accessed via `get()` become most recently used\n- When setting a new key, if capacity is exceeded, the least recently used item (first in the map) is properly removed\n- All tests now pass correctly"
+}

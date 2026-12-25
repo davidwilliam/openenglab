@@ -1,0 +1,44 @@
+{
+ "n": 50,
+ "block": 3,
+ "task": "duration",
+ "arm": "control",
+ "seed": 46005512,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 28.423,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 7,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 2,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "ls hours in seconds) instead of 60 (which equals minutes in seconds). This caused incorrect calculations when parsing durations like \"1h30m\" or \"2m5s\".\n\nWith this fix, all tests now pass:\n- \"1h30m\" correctly calculates to 5400 seconds (3600 + 1800)\n- \"2m5s\" correctly calculates to 125 seconds (120 + 5)\n- The other test cases also work properly\n- Invalid input still throws a SyntaxError as expected",
+ "overBudget": false
+}

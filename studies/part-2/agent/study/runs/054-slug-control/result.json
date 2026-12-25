@@ -1,0 +1,44 @@
+{
+ "n": 54,
+ "block": 3,
+ "task": "slug",
+ "arm": "control",
+ "seed": 2112229089,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 30.334,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 8,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 2,
+  "shell": 2,
+  "edit": 1,
+  "question": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "ing dashes once, but didn't normalize internal sequences of dashes.\n\nMy fix modifies the `slugify` function in `src/slug.mjs` to:\n1. Convert text to lowercase\n2. Replace all non-alphanumeric characters with dashes\n3. Remove leading and trailing dashes (handling multiple dashes)\n4. Replace any remaining sequences of multiple dashes with single dashes\n\nThis ensures all test cases now pass correctly."
+}

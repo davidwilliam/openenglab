@@ -1,0 +1,70 @@
+{
+ "n": 64,
+ "block": 3,
+ "task": "edges",
+ "arm": "constrained",
+ "seed": 1894960871,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 42.481,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "unverified",
+ "requests": 14,
+ "wireOK": true,
+ "calls": {
+  "shell": 6,
+  "read": 3,
+  "write": 3,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug2.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/verify.mjs",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 3,
+ "scratchRuns": 4,
+ "finalText": "the Set, which ensures that equivalent undirected edges (like [1,2] and [2,1]) are properly deduplicated.\n\nThis fix addresses the core issue where JavaScript Sets don't properly deduplicate array objects based on their contents, but rather on object reference equality. By converting the normalized edge arrays to strings, we ensure that equivalent edges are treated as identical elements in the Set.",
+ "overBudget": false
+}

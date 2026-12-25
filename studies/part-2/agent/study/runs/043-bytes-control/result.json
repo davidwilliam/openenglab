@@ -1,0 +1,43 @@
+{
+ "n": 43,
+ "block": 3,
+ "task": "bytes",
+ "arm": "control",
+ "seed": 881148334,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 33.829,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 6,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "finalText": "onverts to the next unit instead of staying at the current one.\n\nThe fix ensures that:\n- 512 bytes stays as \"512 B\" \n- 1024 bytes becomes \"1.0 KiB\" (not \"1024 B\")\n- 1048576 bytes (1024 * 1024) becomes \"1.0 MiB\" (not \"1024.0 KiB\")\n- 1536 bytes becomes \"1.5 KiB\" (as expected)\n\nThis change makes the function properly handle exact binary multiples by converting them to the next higher unit.<tool_call>"
+}

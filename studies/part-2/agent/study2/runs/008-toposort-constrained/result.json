@@ -1,0 +1,58 @@
+{
+ "n": 8,
+ "block": 1,
+ "task": "toposort",
+ "arm": "constrained",
+ "seed": 594663629,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 29.813,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 10,
+ "wireOK": true,
+ "calls": {
+  "shell": 5,
+  "read": 3,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "git status",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "finalText": "distinguish between nodes that have been completely processed versus nodes currently in the DFS traversal path.\n\nThis change ensures that:\n- Shared dependencies are properly handled (like 'core' being depended on by both 'ui' and 'api')\n- Actual cycles are still correctly detected\n- All tests now pass\n\nThe fix makes the topological sort algorithm work correctly for the given test cases.<tool_call>"
+}

@@ -1,0 +1,38 @@
+{
+ "n": 90,
+ "block": 5,
+ "task": "duration",
+ "arm": "constrained",
+ "seed": 1502545831,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 15.397,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 7,
+ "wireOK": true,
+ "calls": {
+  "read": 4,
+  "edit": 1,
+  "shell": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "ts to verify our fix works:I've fixed the bug in the src/duration.mjs file. The issue was in the UNITS definition where minutes were incorrectly mapped to 3600 seconds (the same as hours) instead of 60 seconds. I changed `m: 3600` to `m: 60`, which makes the duration parsing work correctly for all test cases including \"1h30m\" (which should be 5400 seconds) and \"2m5s\" (which should be 125 seconds).",
+ "overBudget": false
+}

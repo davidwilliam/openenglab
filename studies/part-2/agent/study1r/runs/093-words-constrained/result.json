@@ -1,0 +1,43 @@
+{
+ "n": 93,
+ "block": 5,
+ "task": "words",
+ "arm": "constrained",
+ "seed": 338742124,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 20.785,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 9,
+ "wireOK": true,
+ "calls": {
+  "read": 5,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "finalText": "ch word to lowercase before counting it. This ensures that case differences don't affect the word frequency counts, and that punctuation doesn't create separate entries for the same word.\n\nThe fix was simple but essential: I added `.toLowerCase()` to each token before using it as a key in the Map, which makes the word counting case-insensitive and properly handles the test requirements.<tool_call>",
+ "overBudget": false
+}

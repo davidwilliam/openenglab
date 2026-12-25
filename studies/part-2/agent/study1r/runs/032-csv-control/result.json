@@ -1,0 +1,66 @@
+{
+ "n": 32,
+ "block": 2,
+ "task": "csv",
+ "arm": "control",
+ "seed": 419054945,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 93.377,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 16,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 3,
+  "shell": 6,
+  "execute": 1,
+  "write": 2,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node -e \"\nimport { parseLine } from './src/csv.mjs';\nconsole.log('Result:', parseLine('\\\\\"a,b\\\\\",c'));\nconsole.log('Expected: [\\\"a,b\\\", \\\"c\\\"]');\n\"",
+   "completed",
+   0
+  ],
+  [
+   "node debug.js",
+   "completed",
+   1
+  ],
+  [
+   "node debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nimport { parseLine } from './src/csv.mjs';\nconsole.log('Test \\\"a,b\\\",c:', parseLine('\\\"a,b\\\",c'));\nconsole.log('Expected: [\\\"a,b\\\", \\\"c\\\"]');\n\"",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "lds.push(field); field = ''; }\n```\nto:\n```javascript\nelse if (c === ',' && !quoted) { fields.push(field); field = ''; }\n```\n\nThis ensures that commas inside quoted fields (where `quoted` is true) are treated as regular characters rather than field separators, which makes the CSV parser correctly handle cases like `\"a,b\",c` returning `['a,b', 'c']` instead of `['a', 'b', 'c']`.\n\nAll tests now pass.",
+ "overBudget": false
+}

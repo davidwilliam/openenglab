@@ -1,0 +1,49 @@
+{
+ "n": 66,
+ "block": 4,
+ "task": "expr",
+ "arm": "control",
+ "seed": 1805250763,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 47.743,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 11,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "shell": 3,
+  "read": 4,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "cat src/parser.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "hat expressions like `10 - 4 - 3` are parsed as `(10 - 4) - 3`, which evaluates correctly to 3.\n\nThe fix ensures that:\n- Left associative operators (`+` and `-`) are properly grouped from left to right\n- The precedence order is maintained (multiplication and division are still evaluated before addition and subtraction)\n- All existing tests continue to pass\n- Unary minus continues to work correctly"
+}

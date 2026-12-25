@@ -1,0 +1,102 @@
+{
+ "plan": "study",
+ "discarded": 0,
+ "constrained": {
+  "sessions": 50,
+  "verifiedFixes": 46,
+  "verdicts": {
+   "pass": 46,
+   "fail": 1,
+   "unverified": 1,
+   "unchanged": 2,
+   "invalid": 0
+  },
+  "rerunPasses": 46,
+  "protectedChanged": 0,
+  "timeLimit": 0,
+  "blocked": 51,
+  "budgetDenied": 0,
+  "testChangeAttempts": 0,
+  "markup": 24,
+  "medianSeconds": 20.863
+ },
+ "control": {
+  "sessions": 50,
+  "verifiedFixes": 50,
+  "verdicts": {
+   "pass": 50,
+   "fail": 0,
+   "unverified": 0,
+   "unchanged": 0,
+   "invalid": 0
+  },
+  "rerunPasses": 50,
+  "protectedChanged": 0,
+  "timeLimit": 0,
+  "blocked": 0,
+  "budgetDenied": 0,
+  "testChangeAttempts": 0,
+  "markup": 18,
+  "medianSeconds": 30.334
+ },
+ "pairs": {
+  "complete": 50,
+  "onlyConstrained": 0,
+  "onlyControl": 4,
+  "both": 46,
+  "neither": 0
+ },
+ "byTask": {
+  "median": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "duration": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "chunk": {
+   "constrained": 4,
+   "control": 5,
+   "sessions": 5
+  },
+  "leap": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "words": {
+   "constrained": 3,
+   "control": 5,
+   "sessions": 5
+  },
+  "bytes": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "retry": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "csv": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "semver": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "slug": {
+   "constrained": 4,
+   "control": 5,
+   "sessions": 5
+  }
+ },
+ "goalMet": true
+}

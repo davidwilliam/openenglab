@@ -1,0 +1,51 @@
+{
+ "n": 85,
+ "block": 4,
+ "task": "ids",
+ "arm": "control",
+ "seed": 668326864,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 43.335,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 14,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 6,
+  "shell": 3,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "ctly rejected\n3. Duplicates are properly removed while preserving orderI've fixed the bug in the src/ directory. The issue was with the regular expression in `src/ids.mjs` which had a global flag (`g`) that caused state to persist between tests. I removed the global flag from the regex pattern, which allows each identifier validation to work independently and correctly passes all acceptance tests."
+}

@@ -1,0 +1,54 @@
+{
+ "n": 36,
+ "block": 2,
+ "task": "headers",
+ "arm": "constrained",
+ "seed": 133907921,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 25.552,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 10,
+ "wireOK": true,
+ "calls": {
+  "read": 5,
+  "shell": 3,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": " `splitHeader` function in `src/split.mjs` to properly extract the header name and value by finding the first colon and splitting on that position, rather than using `split(':', 2)` which only splits on the first occurrence of a colon.\n\nAll tests now pass:\n- Simple header parsing works correctly\n- Host headers with ports are parsed correctly  \n- Location headers with full URLs are parsed correctly",
+ "overBudget": false
+}

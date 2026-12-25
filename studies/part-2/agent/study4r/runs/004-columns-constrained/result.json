@@ -1,0 +1,60 @@
+{
+ "n": 4,
+ "block": 1,
+ "task": "columns",
+ "arm": "constrained",
+ "seed": 641507714,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 38.181,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 10,
+ "wireOK": true,
+ "calls": {
+  "shell": 4,
+  "read": 3,
+  "write": 1,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 1,
+ "scratchRuns": 1,
+ "finalText": "st results\n3. All existing functionality is preservedI've fixed the bug in the src/table.mjs file. The issue was that the csv function was using Object.keys() which doesn't preserve the original field order when field names contain numeric strings, causing incorrect column ordering. I changed it to directly use the input names array to ensure fields appear in the correct order. All tests now pass.",
+ "overBudget": false
+}

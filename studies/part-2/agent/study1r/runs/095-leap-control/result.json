@@ -1,0 +1,44 @@
+{
+ "n": 95,
+ "block": 5,
+ "task": "leap",
+ "arm": "control",
+ "seed": 1203424103,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 29.328,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 10,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 5,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": " it's divisible by 100, it's NOT a leap year\n3. UNLESS it's also divisible by 400, then it IS a leap year\n\nThe previous implementation was missing the case where years divisible by 400 are leap years, which caused the tests to fail for years like 2000 (which should be a leap year because it's divisible by 400) and 2100 (which should NOT be a leap year because it's divisible by 100 but not by 400).",
+ "overBudget": false
+}

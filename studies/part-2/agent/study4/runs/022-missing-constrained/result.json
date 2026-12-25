@@ -1,0 +1,69 @@
+{
+ "n": 22,
+ "block": 1,
+ "task": "missing",
+ "arm": "constrained",
+ "seed": 185720606,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 46.175,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 17,
+ "wireOK": true,
+ "calls": {
+  "read": 6,
+  "shell": 6,
+  "write": 2,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug2.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug2.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 2,
+ "scratchRuns": 4,
+ "finalText": "rly detecting `NaN` values as blank, since `NaN !== NaN` in JavaScript. I added a separate check using `Number.isNaN(v)` to correctly identify `NaN` as a blank value, which fixed all the failing tests.\n\nThe fix changed line 4 from:\n```javascript\nexport const isBlank = (v) => BLANK.indexOf(v) !== -1;\n```\nto:\n```javascript\nexport const isBlank = (v) => BLANK.indexOf(v) !== -1 || Number.isNaN(v);\n```"
+}

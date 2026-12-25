@@ -1,0 +1,46 @@
+{
+ "n": 63,
+ "block": 3,
+ "task": "save",
+ "arm": "control",
+ "seed": 808336179,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 27.499,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 6,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "ing the `forEach` loop with a `for...of` loop that properly awaits each asynchronous operation. The issue was that `forEach` with an async callback doesn't wait for the promises to resolve, so the function would return immediately without waiting for all saves to complete. With the new implementation using a `for...of` loop, each save operation is properly awaited before moving to the next record."
+}

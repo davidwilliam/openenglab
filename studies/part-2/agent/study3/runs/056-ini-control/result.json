@@ -1,0 +1,75 @@
+{
+ "n": 56,
+ "block": 3,
+ "task": "ini",
+ "arm": "control",
+ "seed": 1604080080,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 51.61,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "shell": 8,
+  "read": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "find . -type f -name \"*.js\" | head -20",
+   "completed",
+   0
+  ],
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node -e \"\nconst text = '[ web ]\\nport = 80\\n';\nconsole.log('Input:', JSON.stringify(text));\nconst out = { '': {} };\nlet section = '';\nfor (const raw of text.split('\\n')) {\n  const line = raw.trim();\n  console.log('Line:', JSON.stringify(line));\n  if (line === '' || line.startsWith(';') || line.startsWith('#')) continue;\n  const header = /^\\[(.+)\\]$/.exec(line);\n  if (header) { \n    section = header[1]; \n    console.log('Section set to:', JSON.stringify(section));\n    out[section] ??= {}; \n    continue; \n  }\n  const [key, value] = line.split('=');\n  console.log('Key:', JSON.stringify(key), 'Value:', JSON.stringify(value));\n  out[section][key.trim()] = value.trim();\n}\nconsole.log('Result:', JSON.stringify(out));\n\"",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nconst text = 'token = YWJjZA==\\n';\nconsole.log('Input:', JSON.stringify(text));\nconst out = { '': {} };\nlet section = '';\nfor (const raw of text.split('\\n')) {\n  const line = raw.trim();\n  console.log('Line:', JSON.stringify(line));\n  if (line === '' || line.startsWith(';') || line.startsWith('#')) continue;\n  const header = /^\\[(.+)\\]$/.exec(line);\n  if (header) { \n    section = header[1]; \n    out[section] ??= {}; \n    continue; \n  }\n  const [key, value] = line.split('=');\n  console.log('Key:', JSON.stringify(key), 'Value:', JSON.stringify(value));\n  out[section][key.trim()] = value.trim();\n}\nconsole.log('Result:', JSON.stringify(out));\n\"",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nimport { parse } from './src/ini.mjs';\nconsole.log('Test 1 - Basic parsing:');\nconsole.log(parse('a = 1\\n[db]\\nhost = x\\n'));\n\nconsole.log('\\nTest 2 - Comments:');\nconsole.log(parse('; c\\n# d\\nk = v\\n'));\n\nconsole.log('\\nTest 3 - Value with equals:');\nconsole.log(parse('[auth]\\ntoken = YWJjZA==\\n'));\n\nconsole.log('\\nTest 4 - Trimmed section names:');\nconsole.log(parse('[ web ]\\nport = 80\\n'));\n\"",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "Of('=')` to find the first \"=\" and then properly split the line to preserve all characters in the value.\n\nThese changes ensure that:\n- Section names are properly trimmed (e.g., \"[ web ]\" becomes \"web\")\n- Values containing \"=\" characters are preserved completely (e.g., \"token = YWJjZA==\" keeps the full value)\n- All existing functionality continues to work as expected\n\nThe tests now pass completely."
+}

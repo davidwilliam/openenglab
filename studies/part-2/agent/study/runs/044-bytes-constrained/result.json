@@ -1,0 +1,42 @@
+{
+ "n": 44,
+ "block": 3,
+ "task": "bytes",
+ "arm": "constrained",
+ "seed": 881148334,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 34.895,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 8,
+ "wireOK": true,
+ "calls": {
+  "read": 4,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": ".\n\nWith the fix, when `n = 1024`, the condition `n >= 1024` is true, so the loop executes once:\n- First iteration: `n = 1024 / 1024 = 1`, `i = 1`\n- Loop condition fails (`1 >= 1024` is false)\n- Returns `\"1.0 KiB\"` as expected\n\nThis change ensures that all byte values that are exactly at a unit boundary (1024, 1024², 1024³, etc.) properly advance to the next unit and display with one decimal place."
+}

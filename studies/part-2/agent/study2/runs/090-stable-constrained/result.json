@@ -1,0 +1,53 @@
+{
+ "n": 90,
+ "block": 5,
+ "task": "stable",
+ "arm": "constrained",
+ "seed": 553639689,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 28.087,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 8,
+ "wireOK": true,
+ "calls": {
+  "shell": 4,
+  "read": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "nstable selection sort. This ensures that when records have equal keys, their original order is preserved, which is exactly what the test expects.\n\nThe key change was replacing the selection sort implementation with a merge sort implementation that maintains stability - specifically, using `<=` in the comparison instead of `<` so that elements from the left array are preferred when keys are equal."
+}

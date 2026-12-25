@@ -1,0 +1,44 @@
+{
+ "n": 55,
+ "block": 3,
+ "task": "slug",
+ "arm": "control",
+ "seed": 101107973,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 36.915,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "glob": 3,
+  "read": 5,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "re replaced with a single dash, which is the expected behavior for slugification.\n\nThe key change was from:\n```javascript\n.replace(/[^a-z0-9]/g, '-')\n```\n\nto:\n```javascript\n.replace(/[^a-z0-9]+/g, '-')\n```\n\nThis ensures that consecutive separators like `\",  \"` become a single dash instead of multiple dashes, and the subsequent removal of leading/trailing dashes properly cleans up the final result.",
+ "overBudget": false
+}

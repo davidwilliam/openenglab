@@ -1,0 +1,69 @@
+{
+ "n": 27,
+ "block": 2,
+ "task": "edges",
+ "arm": "constrained",
+ "seed": 421214379,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 43.757,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 16,
+ "wireOK": true,
+ "calls": {
+  "read": 5,
+  "shell": 6,
+  "write": 3,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug2.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/verify.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 3,
+ "scratchRuns": 3,
+ "finalText": "tents, so different array objects with the same content (like [1,2] and [2,1]) were being treated as distinct edges. I resolved this by converting the normalized edges to JSON strings before adding them to the Set, which ensures proper deduplication.\n\nThe fix changed one line in src/graph.mjs:\n- Changed `seen.add(edge(a, b))` to `seen.add(JSON.stringify(edge(a, b)))`\n\nNow all tests pass correctly."
+}

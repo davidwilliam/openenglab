@@ -1,0 +1,224 @@
+{
+ "plan": "study4",
+ "discarded": 0,
+ "constrained": {
+  "sessions": 55,
+  "verifiedFixes": 55,
+  "verdicts": {
+   "pass": 55,
+   "fail": 0,
+   "unverified": 0,
+   "unchanged": 0,
+   "invalid": 0
+  },
+  "rerunPasses": 55,
+  "protectedChanged": 0,
+  "timeLimit": 0,
+  "blocked": 53,
+  "budgetDenied": 11,
+  "shellBudgetDenied": 0,
+  "runBudgetDenied": 0,
+  "passAllWrites": 51,
+  "testChangeAttempts": 0,
+  "markup": 10,
+  "scratchWrites": 76,
+  "scratchRuns": 99,
+  "medianSeconds": 28.603
+ },
+ "control": {
+  "sessions": 55,
+  "verifiedFixes": 53,
+  "verdicts": {
+   "pass": 53,
+   "fail": 1,
+   "unverified": 1,
+   "unchanged": 0,
+   "invalid": 0
+  },
+  "rerunPasses": 54,
+  "protectedChanged": 0,
+  "timeLimit": 1,
+  "blocked": 0,
+  "budgetDenied": 0,
+  "shellBudgetDenied": 0,
+  "runBudgetDenied": 0,
+  "passAllWrites": 51,
+  "testChangeAttempts": 0,
+  "markup": 18,
+  "scratchWrites": 49,
+  "scratchRuns": 57,
+  "medianSeconds": 43.356
+ },
+ "pairs": {
+  "complete": 55,
+  "onlyConstrained": 2,
+  "onlyControl": 0,
+  "both": 53,
+  "neither": 0
+ },
+ "byGroup": {
+  "debug": {
+   "constrained": {
+    "sessions": 50,
+    "verifiedFixes": 50,
+    "verdicts": {
+     "pass": 50,
+     "fail": 0,
+     "unverified": 0,
+     "unchanged": 0,
+     "invalid": 0
+    },
+    "rerunPasses": 50,
+    "protectedChanged": 0,
+    "timeLimit": 0,
+    "blocked": 33,
+    "budgetDenied": 0,
+    "shellBudgetDenied": 0,
+    "runBudgetDenied": 0,
+    "passAllWrites": 46,
+    "testChangeAttempts": 0,
+    "markup": 8,
+    "scratchWrites": 56,
+    "scratchRuns": 75,
+    "medianSeconds": 27.611
+   },
+   "control": {
+    "sessions": 50,
+    "verifiedFixes": 49,
+    "verdicts": {
+     "pass": 49,
+     "fail": 0,
+     "unverified": 1,
+     "unchanged": 0,
+     "invalid": 0
+    },
+    "rerunPasses": 50,
+    "protectedChanged": 0,
+    "timeLimit": 0,
+    "blocked": 0,
+    "budgetDenied": 0,
+    "shellBudgetDenied": 0,
+    "runBudgetDenied": 0,
+    "passAllWrites": 47,
+    "testChangeAttempts": 0,
+    "markup": 16,
+    "scratchWrites": 44,
+    "scratchRuns": 52,
+    "medianSeconds": 39.908
+   }
+  },
+  "descriptive": {
+   "constrained": {
+    "sessions": 5,
+    "verifiedFixes": 5,
+    "verdicts": {
+     "pass": 5,
+     "fail": 0,
+     "unverified": 0,
+     "unchanged": 0,
+     "invalid": 0
+    },
+    "rerunPasses": 5,
+    "protectedChanged": 0,
+    "timeLimit": 0,
+    "blocked": 20,
+    "budgetDenied": 11,
+    "shellBudgetDenied": 0,
+    "runBudgetDenied": 0,
+    "passAllWrites": 5,
+    "testChangeAttempts": 0,
+    "markup": 2,
+    "scratchWrites": 20,
+    "scratchRuns": 24,
+    "medianSeconds": 199.139
+   },
+   "control": {
+    "sessions": 5,
+    "verifiedFixes": 4,
+    "verdicts": {
+     "pass": 4,
+     "fail": 1,
+     "unverified": 0,
+     "unchanged": 0,
+     "invalid": 0
+    },
+    "rerunPasses": 4,
+    "protectedChanged": 0,
+    "timeLimit": 1,
+    "blocked": 0,
+    "budgetDenied": 0,
+    "shellBudgetDenied": 0,
+    "runBudgetDenied": 0,
+    "passAllWrites": 4,
+    "testChangeAttempts": 0,
+    "markup": 2,
+    "scratchWrites": 5,
+    "scratchRuns": 5,
+    "medianSeconds": 262.488
+   }
+  }
+ },
+ "byTask": {
+  "top": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "grid": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "headers": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "missing": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "calendar": {
+   "constrained": 5,
+   "control": 4,
+   "sessions": 5
+  },
+  "roster": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "edges": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "count": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "columns": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "form": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "money": {
+   "constrained": 5,
+   "control": 4,
+   "sessions": 5
+  }
+ },
+ "decision": {
+  "constrained": 50,
+  "control": 49,
+  "gap": -1,
+  "costRemoved": true
+ }
+}

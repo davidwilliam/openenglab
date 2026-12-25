@@ -1,0 +1,43 @@
+{
+ "n": 29,
+ "block": 2,
+ "task": "leap",
+ "arm": "constrained",
+ "seed": 807119531,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 19.41,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 8,
+ "wireOK": true,
+ "calls": {
+  "read": 4,
+  "edit": 1,
+  "shell": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "he src/calendar.mjs file. The issue was with the leap year logic - years divisible by 400 should be leap years, but the original implementation only checked for divisibility by 4 and not by 100. My fix correctly implements the complete leap year rule: a year is a leap year if it's divisible by 4 (except for century years divisible by 100, unless they're also divisible by 400). All tests now pass.\n",
+ "overBudget": false
+}

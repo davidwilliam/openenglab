@@ -1,0 +1,74 @@
+{
+ "n": 33,
+ "block": 2,
+ "task": "headers",
+ "arm": "constrained",
+ "seed": 16307365,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 30.132,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 14,
+ "wireOK": true,
+ "calls": {
+  "shell": 7,
+  "read": 3,
+  "write": 1,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 2,
+ "scratchRuns": 3,
+ "finalText": "he fix is working correctly. Now let me run the full test suite to make sure everything passes:Perfect! All tests are now passing. The issue was in the `splitHeader` function which was incorrectly splitting on all colons instead of just the first one. I've fixed it to properly split only at the first colon, preserving any additional colons that might be present in the header values (like in URLs)."
+}

@@ -1,0 +1,57 @@
+{
+ "n": 1,
+ "block": 1,
+ "task": "wrap",
+ "arm": "control",
+ "seed": 1494693373,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 65.761,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 16,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 5,
+  "shell": 4,
+  "edit": 2,
+  "execute": 3
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": " longer than the width limit, they get their own line without creating unwanted empty entries in the output array.\n\nThe implementation now correctly handles all test cases:\n- Breaking at spaces: `wrap('the quick brown fox', 10)` → `['the quick', 'brown fox']`\n- Words exactly at width: `wrap('hello', 5)` → `['hello']`  \n- Long first words: `wrap('extraordinary day', 6)` → `['extraordinary', 'day']`"
+}

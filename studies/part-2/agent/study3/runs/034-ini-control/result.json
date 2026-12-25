@@ -1,0 +1,46 @@
+{
+ "n": 34,
+ "block": 2,
+ "task": "ini",
+ "arm": "control",
+ "seed": 751855155,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 30.289,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 7,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 2,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "indexOf('=')` and splits the line properly, so values can contain '=' characters.\n\nThese changes ensure that:\n- Section names are properly trimmed of whitespace\n- Values containing '=' characters are handled correctly \n- All existing functionality continues to work as expected\n\nThe fix ensures that the INI parser now correctly handles both edge cases that were causing the tests to fail.<tool_call>"
+}

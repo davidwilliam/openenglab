@@ -1,0 +1,44 @@
+{
+ "n": 55,
+ "block": 3,
+ "task": "expr",
+ "arm": "control",
+ "seed": 1479222832,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 70.358,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 14,
+ "wireOK": true,
+ "calls": {
+  "glob": 4,
+  "read": 5,
+  "shell": 2,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "- 3 = 3)\n- mixed: ✓ (8 - 2 + 1 = 7)\n- unary minus: ✓ (-2 * 3 = -6)\n\nThe fix ensures that operations like `10 - 4 - 3` are correctly evaluated as `(10 - 4) - 3 = 3` instead of `10 - (4 - 3) = 9`.\n\nI changed the parser to properly handle left associativity for addition and subtraction operations by using `term()` instead of `expr()` in the while loop, which maintains the correct order of evaluation."
+}

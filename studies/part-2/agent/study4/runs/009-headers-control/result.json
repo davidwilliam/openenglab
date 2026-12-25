@@ -1,0 +1,55 @@
+{
+ "n": 9,
+ "block": 1,
+ "task": "headers",
+ "arm": "control",
+ "seed": 1604998468,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 39.908,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 13,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 5,
+  "shell": 3,
+  "edit": 1,
+  "execute": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nimport('./src/split.mjs').then(({ splitHeader }) => {\n  console.log('splitHeader result:', splitHeader('Host: example.com:8080'));\n  console.log('splitHeader result:', splitHeader('Location: http://a.test/x'));\n})\"",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "js` to properly handle headers that contain colons in their values by finding the first colon and splitting the header line appropriately, rather than using `split(':', 2)` which only splits at the first colon and truncates values containing additional colons. This ensures that headers like \"Host: example.com:8080\" and \"Location: http://a.test/x\" are correctly parsed with their full values intact."
+}

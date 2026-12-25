@@ -1,0 +1,53 @@
+{
+ "n": 20,
+ "block": 1,
+ "task": "slug",
+ "arm": "constrained",
+ "seed": 1093133905,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 24.577,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 8,
+ "wireOK": true,
+ "calls": {
+  "shell": 4,
+  "read": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "finalText": "trailing dashes\n\nThis change makes the function properly handle all the test cases:\n- `'Hello,  World!'` now correctly becomes `'hello-world'` (not `'hello---world'`)\n- `'  --Node 24--  '` now correctly becomes `'node-24'` (not `'---node-24---'`)\n\nThe fix ensures that the slugification process creates clean, valid slugs with single dashes between words and no leading or trailing dashes.<tool_call>",
+ "overBudget": false
+}

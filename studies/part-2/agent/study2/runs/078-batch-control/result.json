@@ -1,0 +1,44 @@
+{
+ "n": 78,
+ "block": 4,
+ "task": "batch",
+ "arm": "control",
+ "seed": 482991179,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 29.087,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 10,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 5,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "()` to wait for all of them to complete, which is much faster and meets the requirements.\n\nWhat I changed:\n1. Replaced the sequential processing loop with concurrent processing using `Promise.all()`\n2. The function now properly processes every item concurrently while still returning results in input order\n3. This satisfies both test cases: correct ordering and timely completion within the timeout\n"
+}

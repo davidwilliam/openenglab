@@ -1,0 +1,38 @@
+{
+ "n": 39,
+ "block": 2,
+ "task": "semver",
+ "arm": "constrained",
+ "seed": 664750228,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 20.351,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 6,
+ "wireOK": true,
+ "calls": {
+  "read": 3,
+  "edit": 1,
+  "shell": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "raphically. The issue was that strings like \"10\" and \"9\" were being compared as text, where \"10\" comes before \"9\" alphabetically, but numerically \"10\" is greater than \"9\". By converting the components to numbers using `Number()`, we now get the correct numeric comparison behavior.\n\nI changed the compare function in src/semver.mjs to convert each version component to a number before comparing them.",
+ "overBudget": false
+}

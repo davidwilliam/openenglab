@@ -1,0 +1,50 @@
+{
+ "n": 53,
+ "block": 3,
+ "task": "slug",
+ "arm": "control",
+ "seed": 2030305577,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 30.4,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 8,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 3,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "ello-world\", and \"  Spaces  around \" was producing \"-spaces--around\" (with leading and double internal hyphens) instead of \"spaces-around\".\n\nThe fix ensures that:\n1. Multiple consecutive non-alphanumeric characters are collapsed into a single hyphen\n2. Leading and trailing hyphens are properly removed\n3. All alphanumeric characters remain unchanged\n4. The slug neither starts nor ends with a hyphen",
+ "overBudget": false
+}

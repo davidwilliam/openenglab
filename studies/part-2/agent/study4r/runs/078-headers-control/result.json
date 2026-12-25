@@ -1,0 +1,55 @@
+{
+ "n": 78,
+ "block": 4,
+ "task": "headers",
+ "arm": "control",
+ "seed": 1336262059,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 40.011,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 13,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 6,
+  "shell": 3,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "fixed the bug in the headers parsing functionality. The issue was in the `splitHeader` function in `src/split.mjs`, which was incorrectly splitting header lines on only the first colon instead of properly handling values that contain colons (like URLs). I modified the function to find the first colon and split the line at that position, ensuring the complete value is preserved. All tests now pass.",
+ "overBudget": false
+}

@@ -1,0 +1,85 @@
+{
+ "n": 34,
+ "block": 2,
+ "task": "headers",
+ "arm": "control",
+ "seed": 16307365,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 84.326,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 19,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "shell": 9,
+  "read": 4,
+  "write": 2,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node -e \"\nimport { splitHeader } from './src/split.mjs';\nconsole.log('splitHeader result for Host: example.com:8080:', splitHeader('Host: example.com:8080'));\n\"",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nconst line = 'Host: example.com:8080';\nconsole.log('line.split(\\\":\\\", 2):', line.split(':', 2));\n\"",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug2.js",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug2.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 2,
+ "scratchRuns": 4,
+ "finalText": "position using `indexOf()` and then extract both the header name and value correctly, ensuring that values like \"example.com:8080\" and \"http://a.test/x\" are preserved completely.\n\nAll tests now pass:\n- a simple header\n- a host with a port  \n- a location\n\nThe fix ensures that HTTP headers with colons in their values are parsed correctly while maintaining backward compatibility for standard headers."
+}

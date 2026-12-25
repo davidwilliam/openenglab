@@ -1,0 +1,49 @@
+{
+ "n": 98,
+ "block": 5,
+ "task": "count",
+ "arm": "control",
+ "seed": 1755145784,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 31.954,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 10,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 4,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "ers, it replaces them with `\\\\$&` which escapes them with a backslash.\n\nThis ensures that strings like \"v1.2\" and \"(a)\" are properly treated as literal text rather than regex patterns, allowing the tests to pass correctly.\n\nI've fixed the bug by modifying the `finder` function in `src/pattern.mjs` to properly escape special regex characters in the input text before creating the regular expression."
+}

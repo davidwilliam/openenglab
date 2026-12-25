@@ -1,0 +1,72 @@
+{
+ "n": 66,
+ "block": 3,
+ "task": "calendar",
+ "arm": "control",
+ "seed": 110137075,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 67.102,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 19,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 6,
+  "shell": 6,
+  "write": 2,
+  "execute": 1,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 2,
+ "scratchRuns": 3,
+ "finalText": "est cases now passI've fixed the bug in the calendar control implementation. The issue was in the `daysIn` function in `src/month.mjs`, where I had incorrectly calculated the number of days in a month. I changed the implementation from `new Date(year, month - 1, 0).getDate()` to `new Date(year, month, 0).getDate()`, which correctly handles month indexing and leap years, allowing all tests to pass.",
+ "overBudget": false
+}

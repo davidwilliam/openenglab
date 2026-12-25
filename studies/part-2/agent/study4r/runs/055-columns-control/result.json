@@ -1,0 +1,67 @@
+{
+ "n": 55,
+ "block": 3,
+ "task": "columns",
+ "arm": "control",
+ "seed": 65566257,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 89.157,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 19,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 6,
+  "shell": 5,
+  "execute": 2,
+  "write": 1,
+  "edit": 3
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 2,
+ "scratchRuns": 3,
+ "finalText": "hat the CSV output always preserves the field ordering as specified in the input `names` array.I've fixed the bug in the src/ directory. The issue was in the csv function in src/table.mjs, where it was using Object.keys() which can reorder numeric-like keys due to JavaScript's internal sorting behavior. I changed it to use the original names array to preserve field ordering, making the tests pass.",
+ "overBudget": false
+}

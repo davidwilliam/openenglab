@@ -1,0 +1,55 @@
+{
+ "n": 37,
+ "block": 2,
+ "task": "table",
+ "arm": "control",
+ "seed": 1600303561,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 44.523,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 13,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 6,
+  "shell": 3,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "er length rather than just the data.\n\nLet me verify this change one more time by running the tests again:I've fixed the bug in the src/table.mjs file. The issue was with how column widths were calculated - I needed to ensure that header lengths were considered when determining column width, so that the separator line would have the correct number of dashes for proper alignment. The tests now pass.",
+ "overBudget": false
+}

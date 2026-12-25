@@ -1,0 +1,44 @@
+{
+ "n": 19,
+ "block": 1,
+ "task": "slug",
+ "arm": "control",
+ "seed": 1093133905,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 34.156,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 10,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 5,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "finalText": "ingle dash). This ensures that multiple consecutive separators are collapsed into a single dash, which matches the expected behavior of the tests.\n\nThe fix handles:\n1. Consecutive separators being replaced with single dashes\n2. Leading and trailing dashes being removed properly\n\nThis change makes the function correctly produce the expected slug format as tested in `tests/slug.test.mjs`.<tool_call>",
+ "overBudget": false
+}

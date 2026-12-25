@@ -1,0 +1,76 @@
+{
+ "n": 39,
+ "block": 2,
+ "task": "ids",
+ "arm": "constrained",
+ "seed": 1778625053,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 47.924,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 17,
+ "wireOK": true,
+ "calls": {
+  "read": 5,
+  "shell": 8,
+  "write": 2,
+  "edit": 1
+ },
+ "blocked": 1,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node -e \"\nconst ID = /^[a-z][a-z0-9-]*[a-z0-9]$|^[a-z]$/g;\nconsole.log('beta-2:', ID.test('beta-2'));\nconsole.log('ok:', ID.test('ok'));\nconsole.log('Bad:', ID.test('Bad'));\nconsole.log('end-:', ID.test('end-'));\nconsole.log('9x:', ID.test('9x'));\nconsole.log('x:', ID.test('x'));\nconsole.log('a:', ID.test('a'));\nconsole.log('alpha:', ID.test('alpha'));\nconsole.log('gamma:', ID.test('gamma'));\n\"",
+   "error",
+   null
+  ],
+  [
+   "node scratch/debug-regex.js",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug-regex.js",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug-regex2.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test tests/registry.test.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 2,
+ "scratchRuns": 3,
+ "finalText": "moving the global flag that was causing incorrect test behavior.I've fixed the bug in the src/ directory. The issue was that the regex pattern in `src/ids.mjs` had a global flag (`g`) which caused incorrect behavior when testing multiple identifiers. I removed the global flag from the regex, which allows the `isId()` function to properly validate all test cases and make all acceptance tests pass.\n"
+}

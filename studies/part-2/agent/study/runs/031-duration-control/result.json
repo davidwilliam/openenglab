@@ -1,0 +1,38 @@
+{
+ "n": 31,
+ "block": 2,
+ "task": "duration",
+ "arm": "control",
+ "seed": 620939351,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 20.302,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 8,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 3,
+  "edit": 1,
+  "shell": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "as in the UNITS constant where 'm' (minutes) was incorrectly set to 3600 seconds instead of 60 seconds. This caused all duration parsing tests to fail because minutes were being calculated as hours instead of minutes.\n\nThe fix changed line 1 from `const UNITS = { h: 3600, m: 3600, s: 1 };` to `const UNITS = { h: 3600, m: 60, s: 1 };`, which correctly maps minutes to 60 seconds. Now all tests pass."
+}

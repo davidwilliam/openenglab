@@ -1,0 +1,47 @@
+{
+ "n": 76,
+ "block": 4,
+ "task": "ini",
+ "arm": "control",
+ "seed": 1836878611,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 40.384,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 8,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 2,
+  "shell": 2,
+  "edit": 1,
+  "question": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "YWJjZA`). I fixed this by finding the first `=` position and splitting only at that point.\n\n2. **Section name trimming**: The original code didn't trim section names when creating new sections, so `[ web ]` would create a section named with leading/trailing spaces instead of just `web`.\n\nBoth fixes ensure that all tests now pass while maintaining backward compatibility with existing functionality."
+}

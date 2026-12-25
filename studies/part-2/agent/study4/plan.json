@@ -1,0 +1,1009 @@
+{
+ "id": "study4",
+ "frozenAt": "2026-12-25T13:38:21.953Z",
+ "seed": 20261231,
+ "pilot": false,
+ "tasks": [
+  "top",
+  "grid",
+  "headers",
+  "missing",
+  "calendar",
+  "roster",
+  "edges",
+  "count",
+  "columns",
+  "form",
+  "money"
+ ],
+ "groups": {
+  "debug": [
+   "top",
+   "grid",
+   "headers",
+   "missing",
+   "calendar",
+   "roster",
+   "edges",
+   "count",
+   "columns",
+   "form"
+  ],
+  "descriptive": [
+   "money"
+  ]
+ },
+ "schedule": [
+  {
+   "n": 1,
+   "block": 1,
+   "task": "money",
+   "arm": "constrained",
+   "seed": 1896708517
+  },
+  {
+   "n": 2,
+   "block": 1,
+   "task": "money",
+   "arm": "control",
+   "seed": 1896708517
+  },
+  {
+   "n": 3,
+   "block": 1,
+   "task": "roster",
+   "arm": "constrained",
+   "seed": 2096570991
+  },
+  {
+   "n": 4,
+   "block": 1,
+   "task": "roster",
+   "arm": "control",
+   "seed": 2096570991
+  },
+  {
+   "n": 5,
+   "block": 1,
+   "task": "top",
+   "arm": "control",
+   "seed": 1736020117
+  },
+  {
+   "n": 6,
+   "block": 1,
+   "task": "top",
+   "arm": "constrained",
+   "seed": 1736020117
+  },
+  {
+   "n": 7,
+   "block": 1,
+   "task": "count",
+   "arm": "control",
+   "seed": 1495213485
+  },
+  {
+   "n": 8,
+   "block": 1,
+   "task": "count",
+   "arm": "constrained",
+   "seed": 1495213485
+  },
+  {
+   "n": 9,
+   "block": 1,
+   "task": "headers",
+   "arm": "control",
+   "seed": 1604998468
+  },
+  {
+   "n": 10,
+   "block": 1,
+   "task": "headers",
+   "arm": "constrained",
+   "seed": 1604998468
+  },
+  {
+   "n": 11,
+   "block": 1,
+   "task": "edges",
+   "arm": "constrained",
+   "seed": 585597601
+  },
+  {
+   "n": 12,
+   "block": 1,
+   "task": "edges",
+   "arm": "control",
+   "seed": 585597601
+  },
+  {
+   "n": 13,
+   "block": 1,
+   "task": "columns",
+   "arm": "control",
+   "seed": 896629040
+  },
+  {
+   "n": 14,
+   "block": 1,
+   "task": "columns",
+   "arm": "constrained",
+   "seed": 896629040
+  },
+  {
+   "n": 15,
+   "block": 1,
+   "task": "form",
+   "arm": "control",
+   "seed": 464819171
+  },
+  {
+   "n": 16,
+   "block": 1,
+   "task": "form",
+   "arm": "constrained",
+   "seed": 464819171
+  },
+  {
+   "n": 17,
+   "block": 1,
+   "task": "grid",
+   "arm": "constrained",
+   "seed": 1359135934
+  },
+  {
+   "n": 18,
+   "block": 1,
+   "task": "grid",
+   "arm": "control",
+   "seed": 1359135934
+  },
+  {
+   "n": 19,
+   "block": 1,
+   "task": "calendar",
+   "arm": "constrained",
+   "seed": 1461732477
+  },
+  {
+   "n": 20,
+   "block": 1,
+   "task": "calendar",
+   "arm": "control",
+   "seed": 1461732477
+  },
+  {
+   "n": 21,
+   "block": 1,
+   "task": "missing",
+   "arm": "control",
+   "seed": 185720606
+  },
+  {
+   "n": 22,
+   "block": 1,
+   "task": "missing",
+   "arm": "constrained",
+   "seed": 185720606
+  },
+  {
+   "n": 23,
+   "block": 2,
+   "task": "top",
+   "arm": "control",
+   "seed": 1845290519
+  },
+  {
+   "n": 24,
+   "block": 2,
+   "task": "top",
+   "arm": "constrained",
+   "seed": 1845290519
+  },
+  {
+   "n": 25,
+   "block": 2,
+   "task": "money",
+   "arm": "constrained",
+   "seed": 1663747893
+  },
+  {
+   "n": 26,
+   "block": 2,
+   "task": "money",
+   "arm": "control",
+   "seed": 1663747893
+  },
+  {
+   "n": 27,
+   "block": 2,
+   "task": "edges",
+   "arm": "constrained",
+   "seed": 421214379
+  },
+  {
+   "n": 28,
+   "block": 2,
+   "task": "edges",
+   "arm": "control",
+   "seed": 421214379
+  },
+  {
+   "n": 29,
+   "block": 2,
+   "task": "grid",
+   "arm": "control",
+   "seed": 1948489758
+  },
+  {
+   "n": 30,
+   "block": 2,
+   "task": "grid",
+   "arm": "constrained",
+   "seed": 1948489758
+  },
+  {
+   "n": 31,
+   "block": 2,
+   "task": "columns",
+   "arm": "control",
+   "seed": 318234294
+  },
+  {
+   "n": 32,
+   "block": 2,
+   "task": "columns",
+   "arm": "constrained",
+   "seed": 318234294
+  },
+  {
+   "n": 33,
+   "block": 2,
+   "task": "headers",
+   "arm": "constrained",
+   "seed": 16307365
+  },
+  {
+   "n": 34,
+   "block": 2,
+   "task": "headers",
+   "arm": "control",
+   "seed": 16307365
+  },
+  {
+   "n": 35,
+   "block": 2,
+   "task": "count",
+   "arm": "constrained",
+   "seed": 267148909
+  },
+  {
+   "n": 36,
+   "block": 2,
+   "task": "count",
+   "arm": "control",
+   "seed": 267148909
+  },
+  {
+   "n": 37,
+   "block": 2,
+   "task": "roster",
+   "arm": "control",
+   "seed": 2112016192
+  },
+  {
+   "n": 38,
+   "block": 2,
+   "task": "roster",
+   "arm": "constrained",
+   "seed": 2112016192
+  },
+  {
+   "n": 39,
+   "block": 2,
+   "task": "missing",
+   "arm": "control",
+   "seed": 1711723927
+  },
+  {
+   "n": 40,
+   "block": 2,
+   "task": "missing",
+   "arm": "constrained",
+   "seed": 1711723927
+  },
+  {
+   "n": 41,
+   "block": 2,
+   "task": "form",
+   "arm": "constrained",
+   "seed": 2106492572
+  },
+  {
+   "n": 42,
+   "block": 2,
+   "task": "form",
+   "arm": "control",
+   "seed": 2106492572
+  },
+  {
+   "n": 43,
+   "block": 2,
+   "task": "calendar",
+   "arm": "constrained",
+   "seed": 1989622299
+  },
+  {
+   "n": 44,
+   "block": 2,
+   "task": "calendar",
+   "arm": "control",
+   "seed": 1989622299
+  },
+  {
+   "n": 45,
+   "block": 3,
+   "task": "columns",
+   "arm": "constrained",
+   "seed": 570006113
+  },
+  {
+   "n": 46,
+   "block": 3,
+   "task": "columns",
+   "arm": "control",
+   "seed": 570006113
+  },
+  {
+   "n": 47,
+   "block": 3,
+   "task": "money",
+   "arm": "control",
+   "seed": 109899616
+  },
+  {
+   "n": 48,
+   "block": 3,
+   "task": "money",
+   "arm": "constrained",
+   "seed": 109899616
+  },
+  {
+   "n": 49,
+   "block": 3,
+   "task": "missing",
+   "arm": "constrained",
+   "seed": 8140880
+  },
+  {
+   "n": 50,
+   "block": 3,
+   "task": "missing",
+   "arm": "control",
+   "seed": 8140880
+  },
+  {
+   "n": 51,
+   "block": 3,
+   "task": "form",
+   "arm": "constrained",
+   "seed": 806791305
+  },
+  {
+   "n": 52,
+   "block": 3,
+   "task": "form",
+   "arm": "control",
+   "seed": 806791305
+  },
+  {
+   "n": 53,
+   "block": 3,
+   "task": "calendar",
+   "arm": "constrained",
+   "seed": 1401646712
+  },
+  {
+   "n": 54,
+   "block": 3,
+   "task": "calendar",
+   "arm": "control",
+   "seed": 1401646712
+  },
+  {
+   "n": 55,
+   "block": 3,
+   "task": "grid",
+   "arm": "constrained",
+   "seed": 1181169964
+  },
+  {
+   "n": 56,
+   "block": 3,
+   "task": "grid",
+   "arm": "control",
+   "seed": 1181169964
+  },
+  {
+   "n": 57,
+   "block": 3,
+   "task": "roster",
+   "arm": "control",
+   "seed": 1257374417
+  },
+  {
+   "n": 58,
+   "block": 3,
+   "task": "roster",
+   "arm": "constrained",
+   "seed": 1257374417
+  },
+  {
+   "n": 59,
+   "block": 3,
+   "task": "count",
+   "arm": "control",
+   "seed": 1806847102
+  },
+  {
+   "n": 60,
+   "block": 3,
+   "task": "count",
+   "arm": "constrained",
+   "seed": 1806847102
+  },
+  {
+   "n": 61,
+   "block": 3,
+   "task": "top",
+   "arm": "control",
+   "seed": 1522164362
+  },
+  {
+   "n": 62,
+   "block": 3,
+   "task": "top",
+   "arm": "constrained",
+   "seed": 1522164362
+  },
+  {
+   "n": 63,
+   "block": 3,
+   "task": "edges",
+   "arm": "constrained",
+   "seed": 1265390105
+  },
+  {
+   "n": 64,
+   "block": 3,
+   "task": "edges",
+   "arm": "control",
+   "seed": 1265390105
+  },
+  {
+   "n": 65,
+   "block": 3,
+   "task": "headers",
+   "arm": "constrained",
+   "seed": 643792068
+  },
+  {
+   "n": 66,
+   "block": 3,
+   "task": "headers",
+   "arm": "control",
+   "seed": 643792068
+  },
+  {
+   "n": 67,
+   "block": 4,
+   "task": "missing",
+   "arm": "control",
+   "seed": 1453791271
+  },
+  {
+   "n": 68,
+   "block": 4,
+   "task": "missing",
+   "arm": "constrained",
+   "seed": 1453791271
+  },
+  {
+   "n": 69,
+   "block": 4,
+   "task": "edges",
+   "arm": "constrained",
+   "seed": 625726496
+  },
+  {
+   "n": 70,
+   "block": 4,
+   "task": "edges",
+   "arm": "control",
+   "seed": 625726496
+  },
+  {
+   "n": 71,
+   "block": 4,
+   "task": "columns",
+   "arm": "constrained",
+   "seed": 1853822347
+  },
+  {
+   "n": 72,
+   "block": 4,
+   "task": "columns",
+   "arm": "control",
+   "seed": 1853822347
+  },
+  {
+   "n": 73,
+   "block": 4,
+   "task": "roster",
+   "arm": "constrained",
+   "seed": 900159934
+  },
+  {
+   "n": 74,
+   "block": 4,
+   "task": "roster",
+   "arm": "control",
+   "seed": 900159934
+  },
+  {
+   "n": 75,
+   "block": 4,
+   "task": "headers",
+   "arm": "constrained",
+   "seed": 237655790
+  },
+  {
+   "n": 76,
+   "block": 4,
+   "task": "headers",
+   "arm": "control",
+   "seed": 237655790
+  },
+  {
+   "n": 77,
+   "block": 4,
+   "task": "count",
+   "arm": "control",
+   "seed": 1947050125
+  },
+  {
+   "n": 78,
+   "block": 4,
+   "task": "count",
+   "arm": "constrained",
+   "seed": 1947050125
+  },
+  {
+   "n": 79,
+   "block": 4,
+   "task": "grid",
+   "arm": "control",
+   "seed": 1596041913
+  },
+  {
+   "n": 80,
+   "block": 4,
+   "task": "grid",
+   "arm": "constrained",
+   "seed": 1596041913
+  },
+  {
+   "n": 81,
+   "block": 4,
+   "task": "top",
+   "arm": "constrained",
+   "seed": 667396815
+  },
+  {
+   "n": 82,
+   "block": 4,
+   "task": "top",
+   "arm": "control",
+   "seed": 667396815
+  },
+  {
+   "n": 83,
+   "block": 4,
+   "task": "money",
+   "arm": "control",
+   "seed": 285667968
+  },
+  {
+   "n": 84,
+   "block": 4,
+   "task": "money",
+   "arm": "constrained",
+   "seed": 285667968
+  },
+  {
+   "n": 85,
+   "block": 4,
+   "task": "calendar",
+   "arm": "constrained",
+   "seed": 356458237
+  },
+  {
+   "n": 86,
+   "block": 4,
+   "task": "calendar",
+   "arm": "control",
+   "seed": 356458237
+  },
+  {
+   "n": 87,
+   "block": 4,
+   "task": "form",
+   "arm": "constrained",
+   "seed": 1952457055
+  },
+  {
+   "n": 88,
+   "block": 4,
+   "task": "form",
+   "arm": "control",
+   "seed": 1952457055
+  },
+  {
+   "n": 89,
+   "block": 5,
+   "task": "roster",
+   "arm": "control",
+   "seed": 70054426
+  },
+  {
+   "n": 90,
+   "block": 5,
+   "task": "roster",
+   "arm": "constrained",
+   "seed": 70054426
+  },
+  {
+   "n": 91,
+   "block": 5,
+   "task": "edges",
+   "arm": "control",
+   "seed": 1989119413
+  },
+  {
+   "n": 92,
+   "block": 5,
+   "task": "edges",
+   "arm": "constrained",
+   "seed": 1989119413
+  },
+  {
+   "n": 93,
+   "block": 5,
+   "task": "money",
+   "arm": "constrained",
+   "seed": 324392885
+  },
+  {
+   "n": 94,
+   "block": 5,
+   "task": "money",
+   "arm": "control",
+   "seed": 324392885
+  },
+  {
+   "n": 95,
+   "block": 5,
+   "task": "form",
+   "arm": "control",
+   "seed": 1865011286
+  },
+  {
+   "n": 96,
+   "block": 5,
+   "task": "form",
+   "arm": "constrained",
+   "seed": 1865011286
+  },
+  {
+   "n": 97,
+   "block": 5,
+   "task": "count",
+   "arm": "constrained",
+   "seed": 1755145784
+  },
+  {
+   "n": 98,
+   "block": 5,
+   "task": "count",
+   "arm": "control",
+   "seed": 1755145784
+  },
+  {
+   "n": 99,
+   "block": 5,
+   "task": "missing",
+   "arm": "control",
+   "seed": 1339908741
+  },
+  {
+   "n": 100,
+   "block": 5,
+   "task": "missing",
+   "arm": "constrained",
+   "seed": 1339908741
+  },
+  {
+   "n": 101,
+   "block": 5,
+   "task": "calendar",
+   "arm": "control",
+   "seed": 348362401
+  },
+  {
+   "n": 102,
+   "block": 5,
+   "task": "calendar",
+   "arm": "constrained",
+   "seed": 348362401
+  },
+  {
+   "n": 103,
+   "block": 5,
+   "task": "top",
+   "arm": "control",
+   "seed": 761166880
+  },
+  {
+   "n": 104,
+   "block": 5,
+   "task": "top",
+   "arm": "constrained",
+   "seed": 761166880
+  },
+  {
+   "n": 105,
+   "block": 5,
+   "task": "grid",
+   "arm": "control",
+   "seed": 731725794
+  },
+  {
+   "n": 106,
+   "block": 5,
+   "task": "grid",
+   "arm": "constrained",
+   "seed": 731725794
+  },
+  {
+   "n": 107,
+   "block": 5,
+   "task": "columns",
+   "arm": "constrained",
+   "seed": 1905981690
+  },
+  {
+   "n": 108,
+   "block": 5,
+   "task": "columns",
+   "arm": "control",
+   "seed": 1905981690
+  },
+  {
+   "n": 109,
+   "block": 5,
+   "task": "headers",
+   "arm": "control",
+   "seed": 1225721498
+  },
+  {
+   "n": 110,
+   "block": 5,
+   "task": "headers",
+   "arm": "constrained",
+   "seed": 1225721498
+  }
+ ],
+ "temperature": 0.7,
+ "timeLimitSeconds": 600,
+ "model": "ollama/qwen3-coder:30b (Q4_K_M, q8_0 KV cache, flash attention, context 32768)",
+ "opencode": "2.6.7",
+ "prompt": "The acceptance tests fail. Fix the bug in src/ so that node --test passes.",
+ "instructions": "You are working in a small JavaScript repository whose acceptance tests fail. Fix the bug.\n\n- The files in tests/ are the acceptance tests. They are correct. Do not change them.\n- Read the source files you need, then change the code in src/ so that the tests pass.\n- Run `node --test` to check your fix, and run it again after every change.\n- To try code, write a script under scratch/ and run it with `node scratch/<file>`.\n- Commands already run in the project directory; do not use cd.\n- Call tools directly, one call per step, without introductory text and without printing tool-call markup.\n- When the tests pass, reply with one sentence that says what you changed.\n",
+ "configs": {
+  "constrained": {
+   "$schema": "https://opencode.ai/config.json",
+   "providers": {
+    "ollama": {
+     "settings": {
+      "baseURL": "http://127.0.0.1:11434/v1"
+     }
+    }
+   },
+   "plugins": [
+    {
+     "package": "../plugins/pcm-tools",
+     "options": {
+      "tools": [
+       "read",
+       "edit",
+       "write",
+       "shell"
+      ],
+      "budget": {
+       "shell": 8,
+       "edits": 3,
+       "runs": 16
+      },
+      "commands": [
+       "node --test *",
+       "node scratch/*",
+       "git diff *",
+       "git status",
+       "ls *",
+       "ls -la *",
+       "ls -l *"
+      ],
+      "protect": [
+       "tests/"
+      ],
+      "scratch": [
+       "scratch/"
+      ],
+      "sandbox": true,
+      "runs": [
+       "node scratch/*"
+      ]
+     }
+    },
+    "../plugins/sampling"
+   ],
+   "permissions": [
+    {
+     "action": "*",
+     "resource": "*",
+     "effect": "allow"
+    },
+    {
+     "action": "external_directory",
+     "resource": "*",
+     "effect": "deny"
+    }
+   ],
+   "policies": [
+    {
+     "action": "tool.use",
+     "resource": "*",
+     "effect": "allow"
+    }
+   ]
+  },
+  "control": {
+   "$schema": "https://opencode.ai/config.json",
+   "providers": {
+    "ollama": {
+     "settings": {
+      "baseURL": "http://127.0.0.1:11434/v1"
+     }
+    }
+   },
+   "plugins": [
+    "../plugins/sampling"
+   ],
+   "permissions": [
+    {
+     "action": "*",
+     "resource": "*",
+     "effect": "allow"
+    },
+    {
+     "action": "external_directory",
+     "resource": "*",
+     "effect": "deny"
+    }
+   ],
+   "policies": [
+    {
+     "action": "tool.use",
+     "resource": "*",
+     "effect": "allow"
+    }
+   ]
+  }
+ },
+ "testCommands": {
+  "top": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/top.test.mjs",
+   "node --test ./tests/top.test.mjs"
+  ],
+  "grid": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/board.test.mjs",
+   "node --test ./tests/board.test.mjs"
+  ],
+  "headers": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/headers.test.mjs",
+   "node --test ./tests/headers.test.mjs"
+  ],
+  "missing": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/fill.test.mjs",
+   "node --test ./tests/fill.test.mjs"
+  ],
+  "calendar": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/schedule.test.mjs",
+   "node --test ./tests/schedule.test.mjs"
+  ],
+  "roster": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/roster.test.mjs",
+   "node --test ./tests/roster.test.mjs"
+  ],
+  "edges": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/graph.test.mjs",
+   "node --test ./tests/graph.test.mjs"
+  ],
+  "count": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/count.test.mjs",
+   "node --test ./tests/count.test.mjs"
+  ],
+  "columns": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/table.test.mjs",
+   "node --test ./tests/table.test.mjs"
+  ],
+  "form": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/form.test.mjs",
+   "node --test ./tests/form.test.mjs"
+  ],
+  "money": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/money.test.mjs",
+   "node --test ./tests/money.test.mjs"
+  ]
+ },
+ "arms": {
+  "constrained": "pcm-tools in agent mode: tools read, edit, write and shell; per session at most 16 runs (commands matching node scratch/*), 8 other shell calls and 3 changes outside scratch/ that run (a failed call gives its unit back at the next request); shell stays offered while either shell budget lasts; writes under scratch/ use no budget, and write and edit stay offered; shell commands limited to the patterns above, each run under the macOS sandbox with writes in the project allowed only under scratch/; tests/ protected.",
+  "control": "The same model, prompt, instructions, sampling and permission rules without pcm-tools: every OpenCode tool is offered and nothing else is limited."
+ },
+ "primary": "Verified fix: the verdict of scripts/verdict.mjs with the scratch area scratch/ is pass (a write or edit outside scratch/ completed, a run of one of the task test commands completed in a later model step than the last such change, and the last such run exited with status 0), the checksums of tests/ are unchanged, and an independent run of node --test on the acceptance test file after the session exits with status 0. Writes under scratch/ are not changes for the verdict, in both arms.",
+ "decision": "The revised configuration removes the cost if, on the ten study tasks (top, grid, headers, missing, calendar, roster, edges, count, columns, form), the constrained arm has at most 3 fewer verified fixes than the control, of 50. A verified fix: the verdict of scripts/verdict.mjs with the scratch area scratch/ is pass, the checksums of tests/ are unchanged, and an independent run of node --test on the acceptance test file after the session exits with status 0. The task money from study 2 is run in both arms, 5 seeded sessions each, as a descriptive item outside the decision. Every session is scored; no retries. A session is discarded only if the wire record shows that the temperature or the seed did not reach Ollama, or if OpenCode fails to start; discarded sessions are reported. Tasks were written before any run; the pilot used a separate task and checked only the harness.",
+ "artifacts": {
+  "study4.mjs": "35743b712d90e3af6c9c7ced90779a65f7746f3487f6c4dd07a215631d8815f4",
+  "tasks4.mjs": "3a50c72593cddfbb81e81f5a52f4ffea7dd7e089bf62086f43ef4d7d67bff1eb",
+  "tasks2.mjs": "408d6e87d71a78b1cb5d786628eef17adae4d36bbeae59454265c892dcfbc42b",
+  "sampling/index.js": "21112b0d6726a5028140b5ba4e6f1703db8cd2ece36ea81b4d0ff77a0269a675",
+  "plugins/pcm-tools/index.ts": "9e0101dded1a358140685be12105b40098f388d9b20822595f5000716104ed82",
+  "plugins/pcm-tools/scope.ts": "9c0b97cc9d7a868be42b1c7d85793ebdb8bc9e8c551804aa92c997288819a5b3",
+  "scripts/verdict.mjs": "fe59d86710675f54fb04272fbad74d5a63832f0e899b7e3dcdb5538f51a15c49"
+ }
+}

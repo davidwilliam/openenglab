@@ -1,0 +1,71 @@
+{
+ "n": 93,
+ "block": 5,
+ "task": "missing",
+ "arm": "control",
+ "seed": 929988154,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 74.175,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 15,
+ "wireOK": true,
+ "calls": {
+  "shell": 6,
+  "read": 4,
+  "edit": 2,
+  "write": 1,
+  "execute": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nconst BLANK = [null, undefined, NaN, ''];\nconsole.log('BLANK array:', BLANK);\nconsole.log('BLANK.indexOf(null):', BLANK.indexOf(null));\nconsole.log('BLANK.indexOf(undefined):', BLANK.indexOf(undefined));\nconsole.log('BLANK.indexOf(NaN):', BLANK.indexOf(NaN));\nconsole.log('BLANK.indexOf(\\\"\\\"):', BLANK.indexOf(''));\nconsole.log('NaN === NaN:', NaN === NaN);\nconsole.log('Number.isNaN(NaN):', Number.isNaN(NaN));\n\"",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 1,
+ "scratchRuns": 2,
+ "finalText": "ue.\n\nThe fix ensures that:\n- When we encounter a `NaN` at the beginning of an array, it correctly uses the `start` value (0) instead of returning `NaN`\n- When we encounter a `NaN` after a valid value, it returns the last valid value instead of `NaN`\n\nThis resolves all test failures and makes the implementation work correctly for all types of missing values (null, undefined, NaN, and empty string).",
+ "overBudget": false
+}

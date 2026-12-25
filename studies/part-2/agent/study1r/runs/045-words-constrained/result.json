@@ -1,0 +1,48 @@
+{
+ "n": 45,
+ "block": 3,
+ "task": "words",
+ "arm": "constrained",
+ "seed": 1051258067,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 28.274,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 10,
+ "wireOK": true,
+ "calls": {
+  "read": 5,
+  "shell": 3,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": " `'The cat and the hat'` now correctly returns `{ the: 2, cat: 1, and: 1, hat: 1 }`\n- `'Yes, yes!'` now correctly returns `{ yes: 2 }`\n\nAll tests are now passing.I've fixed the bug in the src/ directory. The issue was that the wordFrequencies function wasn't handling case insensitivity properly. I modified src/words.mjs to convert each word to lowercase before counting, which makes all tests pass.",
+ "overBudget": false
+}

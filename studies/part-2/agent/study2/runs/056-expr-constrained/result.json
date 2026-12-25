@@ -1,0 +1,63 @@
+{
+ "n": 56,
+ "block": 3,
+ "task": "expr",
+ "arm": "constrained",
+ "seed": 1479222832,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 37.174,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "shell": 6,
+  "read": 4,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "git diff",
+   "completed",
+   0
+  ],
+  [
+   "git status",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "ciative behavior instead of left-associative behavior for these operators, which caused expressions like `10 - 4 - 3` to be evaluated as `10 - (4 - 3) = 10 - 1 = 9` instead of `(10 - 4) - 3 = 6 - 3 = 3`. I changed the parser implementation to use iterative descent instead of recursive descent for the addition and subtraction operations, which ensures proper left-associativity. All tests now pass.\n"
+}

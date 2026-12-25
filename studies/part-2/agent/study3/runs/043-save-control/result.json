@@ -1,0 +1,41 @@
+{
+ "n": 43,
+ "block": 2,
+ "task": "save",
+ "arm": "control",
+ "seed": 1745134195,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 22.929,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 7,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 3,
+  "edit": 1,
+  "shell": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "loop, each record is processed sequentially and we properly await each `store.put()` operation, ensuring that the function returns the correct count of saved records.\n\nThis fix ensures that:\n1. Records are saved in order\n2. Only records with an `id` field are saved\n3. The function returns the correct count of saved records\n4. All records are actually stored in the store before the function returns"
+}

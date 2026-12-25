@@ -1,0 +1,60 @@
+{
+ "n": 89,
+ "block": 5,
+ "task": "columns",
+ "arm": "constrained",
+ "seed": 794417652,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 45.973,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "shell": 4,
+  "read": 4,
+  "write": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug2.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 2,
+ "scratchRuns": 2,
+ "finalText": "records[0] ?? {});\nreturn [keys.join(','), ...records.map((r) => keys.map((k) => r[k]).join(','))].join('\\n');\n```\n\nto:\n```javascript\nreturn [names.join(','), ...records.map((r) => names.map((k) => r[k]).join(','))].join('\\n');\n```\n\nThis ensures that the column order in the CSV output matches exactly the order specified in the `names` parameter, regardless of how JavaScript might sort object keys.",
+ "overBudget": false
+}

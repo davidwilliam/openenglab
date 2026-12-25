@@ -1,0 +1,81 @@
+{
+ "n": 96,
+ "block": 5,
+ "task": "unique",
+ "arm": "control",
+ "seed": 542838772,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 78.749,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 18,
+ "wireOK": true,
+ "calls": {
+  "shell": 9,
+  "read": 3,
+  "write": 3,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug2.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug3.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 3,
+ "scratchRuns": 4,
+ "finalText": "rc/ directory so that `node --test` passes. The issue was in the `unique` function in `src/unique.mjs`, which used an object as a set with string keys, causing problems with type coercion (where `1` and `'1'` were treated as the same value) and special object properties like `constructor`. I replaced the object-based approach with a `Set`-based one that properly handles strict equality comparison."
+}

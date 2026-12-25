@@ -1,0 +1,43 @@
+{
+ "n": 100,
+ "block": 5,
+ "task": "retry",
+ "arm": "constrained",
+ "seed": 268050222,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 21.347,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 9,
+ "wireOK": true,
+ "calls": {
+  "read": 5,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "finalText": "ensures that:\n1. The function will attempt to call `fn` exactly `attempts` times (as specified)\n2. In the first test case, when `attempts` is 3, it will try 3 times and succeed on the third attempt\n3. In the second test case, when `attempts` is 2, it will try 2 times and fail on the second attempt\n\nThe original code was missing one iteration of the loop, which caused both tests to fail.<tool_call>",
+ "overBudget": false
+}

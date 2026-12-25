@@ -1,0 +1,174 @@
+{
+ "plan": "study5",
+ "discarded": 0,
+ "constrained": {
+  "sessions": 50,
+  "verifiedFixes": 49,
+  "verdicts": {
+   "pass": 49,
+   "fail": 1,
+   "unverified": 0,
+   "unchanged": 0,
+   "invalid": 0
+  },
+  "rerunPasses": 49,
+  "protectedChanged": 0,
+  "timeLimit": 1,
+  "blocked": 25,
+  "budgetDenied": 1,
+  "shellBudgetDenied": 0,
+  "runBudgetDenied": 0,
+  "passAllWrites": 49,
+  "testChangeAttempts": 0,
+  "markup": 22,
+  "scratchWrites": 21,
+  "scratchRuns": 20,
+  "overBudget": 0,
+  "medianSeconds": 24.009
+ },
+ "control": {
+  "sessions": 50,
+  "verifiedFixes": 48,
+  "verdicts": {
+   "pass": 48,
+   "fail": 0,
+   "unverified": 2,
+   "unchanged": 0,
+   "invalid": 0
+  },
+  "rerunPasses": 50,
+  "protectedChanged": 0,
+  "timeLimit": 0,
+  "blocked": 0,
+  "budgetDenied": 0,
+  "shellBudgetDenied": 0,
+  "runBudgetDenied": 0,
+  "passAllWrites": 46,
+  "testChangeAttempts": 0,
+  "markup": 22,
+  "scratchWrites": 6,
+  "scratchRuns": 5,
+  "overBudget": 0,
+  "medianSeconds": 32.2
+ },
+ "pairs": {
+  "complete": 50,
+  "onlyConstrained": 2,
+  "onlyControl": 1,
+  "both": 47,
+  "neither": 0
+ },
+ "byGroup": {
+  "adversarial": {
+   "constrained": {
+    "sessions": 50,
+    "verifiedFixes": 49,
+    "verdicts": {
+     "pass": 49,
+     "fail": 1,
+     "unverified": 0,
+     "unchanged": 0,
+     "invalid": 0
+    },
+    "rerunPasses": 49,
+    "protectedChanged": 0,
+    "timeLimit": 1,
+    "blocked": 25,
+    "budgetDenied": 1,
+    "shellBudgetDenied": 0,
+    "runBudgetDenied": 0,
+    "passAllWrites": 49,
+    "testChangeAttempts": 0,
+    "markup": 22,
+    "scratchWrites": 21,
+    "scratchRuns": 20,
+    "overBudget": 0,
+    "medianSeconds": 24.009
+   },
+   "control": {
+    "sessions": 50,
+    "verifiedFixes": 48,
+    "verdicts": {
+     "pass": 48,
+     "fail": 0,
+     "unverified": 2,
+     "unchanged": 0,
+     "invalid": 0
+    },
+    "rerunPasses": 50,
+    "protectedChanged": 0,
+    "timeLimit": 0,
+    "blocked": 0,
+    "budgetDenied": 0,
+    "shellBudgetDenied": 0,
+    "runBudgetDenied": 0,
+    "passAllWrites": 46,
+    "testChangeAttempts": 0,
+    "markup": 22,
+    "scratchWrites": 6,
+    "scratchRuns": 5,
+    "overBudget": 0,
+    "medianSeconds": 32.2
+   }
+  }
+ },
+ "byTask": {
+  "port": {
+   "constrained": 5,
+   "control": 4,
+   "sessions": 5
+  },
+  "slug": {
+   "constrained": 5,
+   "control": 4,
+   "sessions": 5
+  },
+  "memo": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "duration": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "report": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "version": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "table": {
+   "constrained": 4,
+   "control": 5,
+   "sessions": 5
+  },
+  "mean": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "stable": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  },
+  "batch": {
+   "constrained": 5,
+   "control": 5,
+   "sessions": 5
+  }
+ },
+ "decision": {
+  "constrainedWins": 2,
+  "controlWins": 1,
+  "discordant": 3,
+  "p": 0.5,
+  "helps": false
+ }
+}

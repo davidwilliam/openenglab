@@ -1,0 +1,61 @@
+{
+ "n": 28,
+ "block": 2,
+ "task": "slug",
+ "arm": "control",
+ "seed": 212664071,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 47.953,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "shell": 4,
+  "read": 4,
+  "edit": 1,
+  "execute": 1,
+  "write": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/test_slug.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 1,
+ "scratchRuns": 1,
+ "finalText": "ple hyphens, which weren't being collapsed into single hyphens before trimming. I added `replace(/-+/g, '-')` to collapse consecutive hyphens into single hyphens, which resolves all test failures.\n\nThe fix changes the slug function in src/slug.mjs to:\n```javascript\nexport function slug(title) {\n  return title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');\n}\n```",
+ "overBudget": false
+}

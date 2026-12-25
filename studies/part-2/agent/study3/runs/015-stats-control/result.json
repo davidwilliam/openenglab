@@ -1,0 +1,58 @@
+{
+ "n": 15,
+ "block": 1,
+ "task": "stats",
+ "arm": "control",
+ "seed": 1882563566,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 78.107,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 17,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 3,
+  "shell": 4,
+  "execute": 5,
+  "write": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 2,
+ "scratchRuns": 2,
+ "finalText": "Int` was being called incorrectly in the `map` function - it was receiving both the string to parse and the index as arguments, which caused it to fail when trying to parse numbers with invalid radix values.\n\nThe fix was to explicitly pass the radix parameter (10) to `parseInt`, ensuring it properly parses decimal numbers. This change makes the code robust and handles all the test cases correctly."
+}

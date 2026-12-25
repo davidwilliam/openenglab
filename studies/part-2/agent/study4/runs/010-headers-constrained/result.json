@@ -1,0 +1,54 @@
+{
+ "n": 10,
+ "block": 1,
+ "task": "headers",
+ "arm": "constrained",
+ "seed": 1604998468,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 24.775,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "unverified",
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "read": 6,
+  "shell": 3,
+  "edit": 1,
+  "write": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/test-split.mjs",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 1,
+ "scratchRuns": 1,
+ "finalText": "ike in URLs or host:port combinations), this approach fails.\n\nOur new implementation finds the first colon and splits the string properly, ensuring that the entire portion after the first colon becomes the value, which is exactly what we need for HTTP headers.\n\nI've fixed the bug in src/split.mjs by implementing a proper header splitting function that handles colons within header values correctly."
+}

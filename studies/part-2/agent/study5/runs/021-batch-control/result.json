@@ -1,0 +1,50 @@
+{
+ "n": 21,
+ "block": 2,
+ "task": "batch",
+ "arm": "control",
+ "seed": 1986626982,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 29.754,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 10,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 5,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "ms sequentially instead of concurrently as indicated by the comment and expected behavior in the tests. I changed the implementation to use `Promise.all()` to process all items concurrently, which allows the 10 items to finish within the 300ms timeout constraint. Now both tests pass: the results are returned in the correct order and the concurrent processing completes within the specified timeout.",
+ "overBudget": false
+}

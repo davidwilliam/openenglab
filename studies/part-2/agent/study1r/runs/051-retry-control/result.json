@@ -1,0 +1,44 @@
+{
+ "n": 51,
+ "block": 3,
+ "task": "retry",
+ "arm": "control",
+ "seed": 1520371375,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 34.595,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 11,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 5,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "rectly runs exactly `attempts` number of times as intended.\n\nThis fix ensures that:\n1. When calling `retry(fn, 3)`, the function will be called 3 times total\n2. When calling `retry(fn, 2)`, the function will be called 2 times total\n\nThe tests verify this behavior correctly, with the first test ensuring it succeeds on the last attempt and the second test ensuring it rethrows after the last attempt.",
+ "overBudget": false
+}

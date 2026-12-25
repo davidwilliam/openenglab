@@ -1,0 +1,50 @@
+{
+ "n": 83,
+ "block": 4,
+ "task": "columns",
+ "arm": "control",
+ "seed": 1066707029,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 38.134,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 8,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 3,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "ration, causing the output to be in the wrong order. By using `names.map((k) => r[k])` instead of `keys.map((k) => r[k])`, we ensure that the field values are always output in the same order as specified in the original `names` array.\n\nThis change makes the function correctly preserve the column order as defined by the input field names, regardless of whether they're numeric or string identifiers.",
+ "overBudget": false
+}

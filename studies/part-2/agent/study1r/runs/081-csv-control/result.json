@@ -1,0 +1,45 @@
+{
+ "n": 81,
+ "block": 5,
+ "task": "csv",
+ "arm": "control",
+ "seed": 457136207,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 44.197,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 5,
+  "shell": 2,
+  "execute": 1,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "finalText": "the field content, not as a separator\n3. Only when `quoted` is false should commas act as field separators\n\nThis ensures that quoted fields can contain commas without being incorrectly split.\n\nThe fix makes the logic consistent with standard CSV parsing rules where quotes are used to delimit fields and commas within quoted fields are treated as literal characters rather than separators.<tool_call>",
+ "overBudget": false
+}

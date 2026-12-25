@@ -1,0 +1,56 @@
+{
+ "n": 88,
+ "block": 4,
+ "task": "merge",
+ "arm": "control",
+ "seed": 1584789399,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 45.253,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 15,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 6,
+  "shell": 4,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "replaced) and null values (which caused errors when calling Object.entries). I modified the merge function in src/merge.mjs to correctly handle these cases while preserving all other functionality.\n\nThe tests now pass completely:\n- Nested values are merged recursively\n- Arrays are replaced entirely (as expected by the test)\n- Null values don't cause errors\n- All existing functionality is preserved"
+}

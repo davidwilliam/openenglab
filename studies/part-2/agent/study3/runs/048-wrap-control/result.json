@@ -1,0 +1,63 @@
+{
+ "n": 48,
+ "block": 3,
+ "task": "wrap",
+ "arm": "control",
+ "seed": 232608827,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 49.787,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 13,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "shell": 5,
+  "read": 2,
+  "edit": 2,
+  "execute": 1,
+  "write": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/verify.js",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/verify.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "scratchWrites": 2,
+ "scratchRuns": 2,
+ "finalText": "ncorrectly handling the case where words are exactly at the width limit and causing empty lines to be included in the output.\n\nThe fix I implemented properly handles:\n1. Words that fit on the current line\n2. Words that require starting a new line\n3. Edge cases like single words or very long first words\n4. Proper line length calculations including spaces\n\nAll tests now pass successfully.<tool_call>"
+}

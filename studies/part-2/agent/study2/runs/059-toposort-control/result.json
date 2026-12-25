@@ -1,0 +1,44 @@
+{
+ "n": 59,
+ "block": 3,
+ "task": "toposort",
+ "arm": "control",
+ "seed": 1509624592,
+ "status": 1,
+ "timedOut": false,
+ "seconds": 185.794,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 18,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 3,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "tracks nodes in the current traversal path for cycle detection\n\nThis way, when we encounter 'core' while processing 'api', we check if it's in the temporary set (indicating a cycle), but since it was already visited during the 'ui' traversal, it's not flagged as a cycle.\n\nThe fix ensures that:\n- Dependencies are properly ordered \n- Cycles are correctly detected\n- Shared dependencies work correctly"
+}

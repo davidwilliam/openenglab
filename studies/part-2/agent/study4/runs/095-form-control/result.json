@@ -1,0 +1,65 @@
+{
+ "n": 95,
+ "block": 5,
+ "task": "form",
+ "arm": "control",
+ "seed": 1865011286,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 39.407,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 17,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 6,
+  "shell": 5,
+  "edit": 2,
+  "write": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/test-edge-cases.mjs",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/test-edge-cases.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 2,
+ "scratchRuns": 2,
+ "finalText": "ring is not `'0'`, which correctly distinguishes between:\n- Empty strings (`''`) → `null`\n- Whitespace-only strings (`'   '`) → `null` \n- Actual zero value (`'0'`) → `0`\n- Other valid numbers → the number itself\n- Invalid text → `null`\n\nThis change ensures that only actual numeric values (including zero) are returned as numbers, while empty/whitespace fields return `null` as expected by the tests."
+}

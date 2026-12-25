@@ -1,0 +1,44 @@
+{
+ "n": 16,
+ "block": 1,
+ "task": "retry",
+ "arm": "control",
+ "seed": 1804491436,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 31.955,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 11,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 5,
+  "shell": 2,
+  "edit": 1,
+  "question": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "hould call the function 2 times (throw both times)\n\nWith the fix, the retry function now properly executes the specified number of attempts.The bug in the retry function has been fixed. I changed the loop condition in `src/retry.mjs` from `i < attempts` to `i <= attempts` so that the function properly executes the specified number of attempts instead of one less than requested. All tests now pass."
+}

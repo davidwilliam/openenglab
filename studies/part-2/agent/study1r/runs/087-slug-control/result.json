@@ -1,0 +1,42 @@
+{
+ "n": 87,
+ "block": 5,
+ "task": "slug",
+ "arm": "control",
+ "seed": 1204659620,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 31.152,
+ "verdict": "unverified",
+ "test": null,
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": false,
+ "requests": 9,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 2,
+  "shell": 2,
+  "edit": 1,
+  "write": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": " issue was that the original implementation didn't properly handle multiple consecutive separators or leading/trailing dashes. I updated the function to:\n\n1. Convert text to lowercase\n2. Replace non-alphanumeric characters with dashes\n3. Remove leading and trailing dashes (handling multiple consecutive dashes)\n4. Collapse multiple consecutive internal dashes into single dashes\n\nAll tests now pass.",
+ "overBudget": false
+}

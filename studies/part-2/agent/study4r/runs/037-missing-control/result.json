@@ -1,0 +1,63 @@
+{
+ "n": 37,
+ "block": 2,
+ "task": "missing",
+ "arm": "control",
+ "seed": 1289551234,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 118.963,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 21,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 6,
+  "shell": 4,
+  "execute": 4,
+  "write": 1,
+  "edit": 2,
+  "question": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 2,
+ "scratchRuns": 2,
+ "finalText": "the src/ directory. The issue was in the `isBlank` function in `src/blank.mjs`, which didn't properly identify NaN values as blank. I modified the function to use `Number.isNaN(v)` in addition to the existing array indexOf check, ensuring that all types of missing values (null, undefined, NaN, and empty string) are correctly identified and handled by the `fillForward` function. All tests now pass.",
+ "overBudget": false
+}

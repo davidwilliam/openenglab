@@ -1,0 +1,49 @@
+{
+ "n": 48,
+ "block": 3,
+ "task": "lru",
+ "arm": "control",
+ "seed": 1080006464,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 43.726,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 13,
+ "wireOK": true,
+ "calls": {
+  "glob": 5,
+  "read": 2,
+  "edit": 2,
+  "shell": 3
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": " used position\n- When adding a new item beyond capacity, the least recently used item gets evicted correctly\n- All tests now pass\n\nAll three acceptance tests are passing:\n- `capacity` test: Verifies proper eviction when exceeding capacity\n- `reading refreshes` test: Verifies that accessing keys moves them to most recent position  \n- `missing key` test: Verifies proper handling of non-existent keys"
+}

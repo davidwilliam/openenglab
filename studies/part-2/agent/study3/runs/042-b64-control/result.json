@@ -1,0 +1,78 @@
+{
+ "n": 42,
+ "block": 2,
+ "task": "b64",
+ "arm": "control",
+ "seed": 148378153,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 159.205,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 28,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 7,
+  "shell": 8,
+  "edit": 5,
+  "write": 3,
+  "execute": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug2.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/analyze.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 3,
+ "scratchRuns": 3,
+ "finalText": "rings are processed through the base64url transformation, they can be correctly round-tripped back to their original form.\n\nThe fix changed both functions to use `Buffer.from(text, 'utf8')` instead of `Buffer.from(text, 'latin1')`, which resolves the encoding issues with international characters while maintaining the correct URL-safe base64 transformations (+ → -, / → _, and removal of padding =)."
+}

@@ -1,0 +1,38 @@
+{
+ "n": 38,
+ "block": 2,
+ "task": "median",
+ "arm": "constrained",
+ "seed": 1311260099,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 17.427,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 7,
+ "wireOK": true,
+ "calls": {
+  "read": 4,
+  "edit": 1,
+  "shell": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "mparison function `(a, b) => a - b`, we ensure proper numerical sorting, which fixes the median calculation for test cases with numbers of different digit counts.\n\nI changed the `sortNumbers` function from:\n```javascript\nexport function sortNumbers(values) {\n  return [...values].sort();\n}\n```\n\nto:\n```javascript\nexport function sortNumbers(values) {\n  return [...values].sort((a, b) => a - b);\n}\n```",
+ "overBudget": false
+}

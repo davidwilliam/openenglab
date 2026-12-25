@@ -1,0 +1,60 @@
+{
+ "n": 10,
+ "block": 1,
+ "task": "ini",
+ "arm": "control",
+ "seed": 2062974070,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 36.321,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 10,
+ "wireOK": true,
+ "calls": {
+  "shell": 5,
+  "read": 3,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node -e \"\nconst text = '[ web ]\nport = 80\n';\nconsole.log('Input:', JSON.stringify(text));\nconsole.log('Split by newline:');\ntext.split('\\n').forEach((line, i) => console.log(i + ':', JSON.stringify(line)));\n\"",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "ing parsed correctly - I replaced the simple `line.split('=')` with logic that splits only on the first '=' character using `indexOf()` and `substring()`\n\nThese changes ensure that:\n- Section names are properly trimmed (e.g., \"[ web ]\" becomes \"web\")\n- Values with \"=\" characters are preserved correctly (e.g., \"token = YWJjZA==\" keeps the full value including both equals signs)\n\nAll tests now pass."
+}

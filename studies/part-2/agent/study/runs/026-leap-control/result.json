@@ -1,0 +1,43 @@
+{
+ "n": 26,
+ "block": 2,
+ "task": "leap",
+ "arm": "control",
+ "seed": 1045276501,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 26.815,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 7,
+ "wireOK": true,
+ "calls": {
+  "execute": 1,
+  "read": 2,
+  "edit": 1,
+  "shell": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "y 2100: 28 days (not a leap year)I've fixed the leap year calculation bug in the calendar module. The issue was with the `isLeapYear` function logic - it was missing the rule that century years must be divisible by 400 to be considered leap years. I updated the implementation to properly handle all cases including ordinary years, century years, and leap years divisible by 400. All tests now pass.\n"
+}

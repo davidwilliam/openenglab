@@ -1,0 +1,46 @@
+{
+ "n": 79,
+ "block": 4,
+ "task": "unique",
+ "arm": "control",
+ "seed": 247551850,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 36.268,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 6,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": " switching to a `Set` data structure, we properly handle all types of values including edge cases like \"constructor\" without any special interpretation issues.\n\nI changed the `unique` function in `src/unique.mjs` from using a plain object as a map to using a `Set` for tracking seen values, which correctly handles all value types including special strings that could conflict with object properties."
+}

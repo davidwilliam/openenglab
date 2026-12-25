@@ -1,0 +1,55 @@
+{
+ "n": 21,
+ "block": 1,
+ "task": "missing",
+ "arm": "control",
+ "seed": 185720606,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 49.475,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 13,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 5,
+  "execute": 2,
+  "shell": 3,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "ctly identifies `NaN` as a blank value.\n\nThis fix ensures that all test cases now pass:\n- `fillForward([1, null, 3], 0)` returns `[1, 1, 3]`\n- `fillForward([NaN, 2, NaN], 0)` returns `[0, 2, 2]` \n- `fillForward([5, '', undefined, NaN], 0)` returns `[5, 5, 5, 5]`\n\nThe implementation now correctly handles all types of missing values (null, undefined, NaN, and empty string) as specified in the tests."
+}

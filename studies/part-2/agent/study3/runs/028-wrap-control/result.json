@@ -1,0 +1,62 @@
+{
+ "n": 28,
+ "block": 2,
+ "task": "wrap",
+ "arm": "control",
+ "seed": 983459987,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 54.519,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 13,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 2,
+  "shell": 5,
+  "edit": 3,
+  "write": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 1,
+ "scratchRuns": 2,
+ "finalText": " 6: first word is longer than width so gets its own line, returns `['extraordinary', 'day']`I've successfully fixed the bug in the src/wrap.mjs file. The issue was with how words longer than the specified width were being handled, which caused empty strings to be incorrectly added to the results array. My fix ensures that only non-empty lines are pushed to the results, resolving all test failures."
+}

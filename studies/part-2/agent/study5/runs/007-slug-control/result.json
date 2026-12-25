@@ -1,0 +1,47 @@
+{
+ "n": 7,
+ "block": 1,
+ "task": "slug",
+ "arm": "control",
+ "seed": 2103128441,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 35.874,
+ "verdict": "unverified",
+ "test": null,
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": false,
+ "verdictAllWrites": "unverified",
+ "requests": 9,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 3,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "cd studies/part-2/agent/study5/runs/007-slug-control/trial && node --test",
+   "completed",
+   1
+  ],
+  [
+   "cd studies/part-2/agent/study5/runs/007-slug-control/trial && node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "consecutive non-alphanumeric characters and replaces them all with a single hyphen. This ensures that:\n1. \"Hello, World!\" becomes \"hello-world\" (not \"hello--world\")\n2. \"  Spaces  around \" becomes \"spaces-around\" (not \"-spaces--around\")\n\nThe fix properly handles consecutive separators and maintains the existing behavior for other cases like \"v2.6.7 release\" which correctly becomes \"v2-6-7-release\".",
+ "overBudget": false
+}

@@ -1,0 +1,43 @@
+{
+ "n": 1,
+ "block": 1,
+ "task": "semver",
+ "arm": "control",
+ "seed": 775808380,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 36.192,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 9,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 3,
+  "shell": 2,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "ectly handles cases like \"1.10.0\" vs \"1.9.0\" where 10 > 9 numerically.\n\nAll tests are now passing:\n- `equal` test passes (1.2.3 == 1.2.3)\n- `patch` test passes (1.2.3 < 1.2.4)  \n- `numeric parts` test passes (1.10.0 > 1.9.0 and 2.0.0 < 10.0.0)\n\nThe fix was made to the `compare` function in `src/semver.mjs` by converting version components from strings to numbers using `Number()` before comparison."
+}

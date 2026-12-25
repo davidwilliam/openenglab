@@ -1,0 +1,55 @@
+{
+ "n": 78,
+ "block": 4,
+ "task": "save",
+ "arm": "constrained",
+ "seed": 940009203,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 25.953,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 9,
+ "wireOK": true,
+ "calls": {
+  "shell": 4,
+  "read": 3,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "s returned.\n\nThe fix was to replace:\n```javascript\nrecords.forEach(async (r) => {\n  if (r.id === undefined) return;\n  await store.put(r);\n  saved++;\n});\n```\n\nWith:\n```javascript\nfor (const r of records) {\n  if (r.id === undefined) continue;\n  await store.put(r);\n  saved++;\n}\n```\n\nThis ensures that each record is properly saved and awaited before moving to the next one, which fixes both test cases."
+}

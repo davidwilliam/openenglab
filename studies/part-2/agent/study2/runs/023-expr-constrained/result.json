@@ -1,0 +1,58 @@
+{
+ "n": 23,
+ "block": 2,
+ "task": "expr",
+ "arm": "constrained",
+ "seed": 1067300804,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 44.912,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "shell": 5,
+  "read": 4,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/",
+   "completed",
+   0
+  ],
+  [
+   "ls -la tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": " proper left-associativity.\n\nThe fix ensures that expressions like `10 - 4 - 3` are parsed as `(10 - 4) - 3` (which correctly evaluates to 3) rather than `10 - (4 - 3)` (which would incorrectly evaluate to 9).\n\nAll tests now pass:\n- precedence: 2 + 3 * 4 = 14 ✓\n- parentheses: (2 + 3) * 4 = 20 ✓  \n- left associative subtraction: 10 - 4 - 3 = 3 ✓\n- mixed: 8 - 2 + 1 = 7 ✓\n- unary minus: -2 * 3 = -6 ✓"
+}

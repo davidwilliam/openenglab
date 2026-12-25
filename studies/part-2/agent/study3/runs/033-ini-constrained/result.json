@@ -1,0 +1,55 @@
+{
+ "n": 33,
+ "block": 2,
+ "task": "ini",
+ "arm": "constrained",
+ "seed": 751855155,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 27.111,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 10,
+ "wireOK": true,
+ "calls": {
+  "shell": 4,
+  "read": 4,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "ne.split('=')` which splits on every '=', I used `line.indexOf('=')` to find the first '=' and properly separate key from value.\n\n2. For section names trimming: I added `.trim()` to `header[1]` when setting the section name.\n\nThese changes ensure that:\n- Values with '=' characters are preserved completely\n- Section names are properly trimmed of whitespace\n- All acceptance tests now pass<tool_call>"
+}

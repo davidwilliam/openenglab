@@ -1,0 +1,43 @@
+{
+ "n": 80,
+ "block": 4,
+ "task": "toposort",
+ "arm": "constrained",
+ "seed": 76912300,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 29.757,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 9,
+ "wireOK": true,
+ "calls": {
+  "read": 5,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "all dependencies are processed\n\nThis implements a correct depth-first search topological sort that properly handles shared dependencies and detects actual cycles.\n\nThe fix ensures that:\n- Dependencies are correctly ordered (core comes before ui and api, which come before app)\n- Shared dependencies work properly\n- Cycles are detected accurately\n- The output order respects all dependency constraints"
+}

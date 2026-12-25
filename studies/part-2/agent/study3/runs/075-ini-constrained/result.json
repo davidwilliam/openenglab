@@ -1,0 +1,55 @@
+{
+ "n": 75,
+ "block": 4,
+ "task": "ini",
+ "arm": "constrained",
+ "seed": 1836878611,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 25.716,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 8,
+ "wireOK": true,
+ "calls": {
+  "shell": 4,
+  "read": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "'=')` and splits the line properly so that the entire value (including any `=` characters) is preserved.\n\nThe key changes I made:\n- Changed `section = header[1]` to `section = header[1].trim()` to trim section names\n- Replaced `const [key, value] = line.split('=')` with logic that finds the first `=` and splits properly to preserve values containing `=`\n\nAll tests now pass successfully.<tool_call>"
+}

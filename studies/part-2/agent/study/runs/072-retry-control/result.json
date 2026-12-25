@@ -1,0 +1,43 @@
+{
+ "n": 72,
+ "block": 4,
+ "task": "retry",
+ "arm": "control",
+ "seed": 837587583,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 28.689,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 7,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 2,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "); }, 2)`:\n   - With my fix, it will try 2 times (i=1,2)\n   - Both calls throw errors\n   - The total calls should be 2\n\nThe fix was simply changing the loop condition from `i < attempts` to `i <= attempts` so that we make the full number of attempts as specified.\n\nI've fixed the bug in src/retry.mjs by correcting the loop condition to ensure the retry function makes the correct number of attempts."
+}

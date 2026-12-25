@@ -1,0 +1,49 @@
+{
+ "n": 108,
+ "block": 5,
+ "task": "columns",
+ "arm": "control",
+ "seed": 1905981690,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 29.264,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 8,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 3,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "r `names` instead of `Object.keys()` to ensure column order is preserved\n3. This ensures that the header row and data rows maintain the same field ordering as specified in the input\n\nThe change was simple but crucial - it ensures that when we have fields like ['name', '2024', '2025'], they appear in that exact order in the output, not sorted alphabetically as '2024,2025,name'.\n\nAll tests now pass."
+}

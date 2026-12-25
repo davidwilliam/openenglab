@@ -1,0 +1,59 @@
+{
+ "n": 31,
+ "block": 2,
+ "task": "columns",
+ "arm": "control",
+ "seed": 318234294,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 51.243,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 13,
+ "wireOK": true,
+ "calls": {
+  "read": 5,
+  "shell": 4,
+  "write": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 2,
+ "scratchRuns": 2,
+ "finalText": "eld names are numeric or not.\n\nI changed the implementation to:\n1. Use the original `names` array for header ordering instead of relying on object key ordering\n2. Map each record's values in the exact same order as specified by `names`\n\nThis ensures that field names like '2024', '2025', '10', '9' maintain their intended order rather than being reordered by JavaScript's object key sorting behavior."
+}

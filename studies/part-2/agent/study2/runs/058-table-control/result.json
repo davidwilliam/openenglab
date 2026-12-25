@@ -1,0 +1,131 @@
+{
+ "n": 58,
+ "block": 3,
+ "task": "table",
+ "arm": "control",
+ "seed": 1038158765,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 460.622,
+ "verdict": "fail",
+ "test": {
+  "command": "node --test",
+  "exit": 1
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 1,
+ "success": false,
+ "requests": 57,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 13,
+  "shell": 19,
+  "edit": 8,
+  "write": 3,
+  "execute": 11
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node debug.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test --verbose",
+   "completed",
+   9
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node debug2.js",
+   "completed",
+   0
+  ],
+  [
+   "cat tests/fixtures/expected.txt | cat -A",
+   "completed",
+   1
+  ],
+  [
+   "od -c tests/fixtures/expected.txt",
+   "completed",
+   0
+  ],
+  [
+   "hexdump -C tests/fixtures/expected.txt",
+   "completed",
+   0
+  ],
+  [
+   "node debug3.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "cat tests/fixtures/expected.txt",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node -e \"\nconst { render } = require('./src/table.mjs');\nconst result = render(['package name', 'version'], [['node', '24.1'], ['opencode', '2.6.7'], ['ollama', '0.40.14']]);\nconsole.log('Actual result:');\nconsole.log(result);\n\"",
+   "completed",
+   0
+  ],
+  [
+   "cat tests/fixtures/expected.txt | cat -A",
+   "completed",
+   1
+  ],
+  [
+   "cat tests/fixtures/expected.txt | od -c",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ]
+ ],
+ "markup": true,
+ "finalText": "c/table.mjs';\n\ntest('renders a table', () => {\n  const header = ['package name', 'version'];\n  const rows = [\n    ['node', '24.1'],\n    ['opencode', '2.6.7'],\n    ['ollama', '0.40.14']\n  ];\n  assert.match(render(header, rows), /^package name \\| version\\n-------------\\+--------\\nnode         \\| 24\\.1\\nopencode     \\| 2\\.6\\.7\\nollama       \\| 0\\.40\\.14\\n$/);\n});\n</parameter>\n</function>\n</tool_call>"
+}

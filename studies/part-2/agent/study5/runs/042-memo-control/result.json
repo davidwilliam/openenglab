@@ -1,0 +1,51 @@
+{
+ "n": 42,
+ "block": 3,
+ "task": "memo",
+ "arm": "control",
+ "seed": 1261201491,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 34.056,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 8,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 2,
+  "shell": 2,
+  "edit": 1,
+  "question": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "econd arguments were passed to the same first argument, it would incorrectly return the cached result from the first call rather than making a new call with the different second argument.\n\nBy changing the cache key from `args[0]` to `JSON.stringify(args)`, all arguments are now considered when creating the cache key, which ensures proper memoization behavior for functions with multiple parameters.",
+ "overBudget": false
+}

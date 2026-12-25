@@ -1,0 +1,1005 @@
+{
+ "id": "study3",
+ "frozenAt": "2026-12-25T08:19:07.024Z",
+ "seed": 20261229,
+ "pilot": false,
+ "tasks": [
+  "ids",
+  "stats",
+  "perms",
+  "unique",
+  "truncate",
+  "b64",
+  "merge",
+  "ini",
+  "save",
+  "wrap",
+  "money"
+ ],
+ "groups": {
+  "debug": [
+   "ids",
+   "stats",
+   "perms",
+   "unique",
+   "truncate",
+   "b64",
+   "merge",
+   "ini",
+   "save",
+   "wrap"
+  ],
+  "descriptive": [
+   "money"
+  ]
+ },
+ "schedule": [
+  {
+   "n": 1,
+   "block": 1,
+   "task": "wrap",
+   "arm": "control",
+   "seed": 1494693373
+  },
+  {
+   "n": 2,
+   "block": 1,
+   "task": "wrap",
+   "arm": "constrained",
+   "seed": 1494693373
+  },
+  {
+   "n": 3,
+   "block": 1,
+   "task": "unique",
+   "arm": "constrained",
+   "seed": 1754285364
+  },
+  {
+   "n": 4,
+   "block": 1,
+   "task": "unique",
+   "arm": "control",
+   "seed": 1754285364
+  },
+  {
+   "n": 5,
+   "block": 1,
+   "task": "ids",
+   "arm": "control",
+   "seed": 621828527
+  },
+  {
+   "n": 6,
+   "block": 1,
+   "task": "ids",
+   "arm": "constrained",
+   "seed": 621828527
+  },
+  {
+   "n": 7,
+   "block": 1,
+   "task": "truncate",
+   "arm": "control",
+   "seed": 378173406
+  },
+  {
+   "n": 8,
+   "block": 1,
+   "task": "truncate",
+   "arm": "constrained",
+   "seed": 378173406
+  },
+  {
+   "n": 9,
+   "block": 1,
+   "task": "ini",
+   "arm": "constrained",
+   "seed": 2062974070
+  },
+  {
+   "n": 10,
+   "block": 1,
+   "task": "ini",
+   "arm": "control",
+   "seed": 2062974070
+  },
+  {
+   "n": 11,
+   "block": 1,
+   "task": "perms",
+   "arm": "control",
+   "seed": 1312566150
+  },
+  {
+   "n": 12,
+   "block": 1,
+   "task": "perms",
+   "arm": "constrained",
+   "seed": 1312566150
+  },
+  {
+   "n": 13,
+   "block": 1,
+   "task": "money",
+   "arm": "constrained",
+   "seed": 1486144757
+  },
+  {
+   "n": 14,
+   "block": 1,
+   "task": "money",
+   "arm": "control",
+   "seed": 1486144757
+  },
+  {
+   "n": 15,
+   "block": 1,
+   "task": "stats",
+   "arm": "control",
+   "seed": 1882563566
+  },
+  {
+   "n": 16,
+   "block": 1,
+   "task": "stats",
+   "arm": "constrained",
+   "seed": 1882563566
+  },
+  {
+   "n": 17,
+   "block": 1,
+   "task": "b64",
+   "arm": "constrained",
+   "seed": 547201011
+  },
+  {
+   "n": 18,
+   "block": 1,
+   "task": "b64",
+   "arm": "control",
+   "seed": 547201011
+  },
+  {
+   "n": 19,
+   "block": 1,
+   "task": "save",
+   "arm": "control",
+   "seed": 495253966
+  },
+  {
+   "n": 20,
+   "block": 1,
+   "task": "save",
+   "arm": "constrained",
+   "seed": 495253966
+  },
+  {
+   "n": 21,
+   "block": 1,
+   "task": "merge",
+   "arm": "control",
+   "seed": 1413200187
+  },
+  {
+   "n": 22,
+   "block": 1,
+   "task": "merge",
+   "arm": "constrained",
+   "seed": 1413200187
+  },
+  {
+   "n": 23,
+   "block": 2,
+   "task": "money",
+   "arm": "control",
+   "seed": 1970251388
+  },
+  {
+   "n": 24,
+   "block": 2,
+   "task": "money",
+   "arm": "constrained",
+   "seed": 1970251388
+  },
+  {
+   "n": 25,
+   "block": 2,
+   "task": "truncate",
+   "arm": "constrained",
+   "seed": 1092669101
+  },
+  {
+   "n": 26,
+   "block": 2,
+   "task": "truncate",
+   "arm": "control",
+   "seed": 1092669101
+  },
+  {
+   "n": 27,
+   "block": 2,
+   "task": "wrap",
+   "arm": "constrained",
+   "seed": 983459987
+  },
+  {
+   "n": 28,
+   "block": 2,
+   "task": "wrap",
+   "arm": "control",
+   "seed": 983459987
+  },
+  {
+   "n": 29,
+   "block": 2,
+   "task": "stats",
+   "arm": "control",
+   "seed": 552844152
+  },
+  {
+   "n": 30,
+   "block": 2,
+   "task": "stats",
+   "arm": "constrained",
+   "seed": 552844152
+  },
+  {
+   "n": 31,
+   "block": 2,
+   "task": "merge",
+   "arm": "control",
+   "seed": 1759476386
+  },
+  {
+   "n": 32,
+   "block": 2,
+   "task": "merge",
+   "arm": "constrained",
+   "seed": 1759476386
+  },
+  {
+   "n": 33,
+   "block": 2,
+   "task": "ini",
+   "arm": "constrained",
+   "seed": 751855155
+  },
+  {
+   "n": 34,
+   "block": 2,
+   "task": "ini",
+   "arm": "control",
+   "seed": 751855155
+  },
+  {
+   "n": 35,
+   "block": 2,
+   "task": "perms",
+   "arm": "control",
+   "seed": 1822855979
+  },
+  {
+   "n": 36,
+   "block": 2,
+   "task": "perms",
+   "arm": "constrained",
+   "seed": 1822855979
+  },
+  {
+   "n": 37,
+   "block": 2,
+   "task": "unique",
+   "arm": "control",
+   "seed": 366088315
+  },
+  {
+   "n": 38,
+   "block": 2,
+   "task": "unique",
+   "arm": "constrained",
+   "seed": 366088315
+  },
+  {
+   "n": 39,
+   "block": 2,
+   "task": "ids",
+   "arm": "constrained",
+   "seed": 1778625053
+  },
+  {
+   "n": 40,
+   "block": 2,
+   "task": "ids",
+   "arm": "control",
+   "seed": 1778625053
+  },
+  {
+   "n": 41,
+   "block": 2,
+   "task": "b64",
+   "arm": "constrained",
+   "seed": 148378153
+  },
+  {
+   "n": 42,
+   "block": 2,
+   "task": "b64",
+   "arm": "control",
+   "seed": 148378153
+  },
+  {
+   "n": 43,
+   "block": 2,
+   "task": "save",
+   "arm": "control",
+   "seed": 1745134195
+  },
+  {
+   "n": 44,
+   "block": 2,
+   "task": "save",
+   "arm": "constrained",
+   "seed": 1745134195
+  },
+  {
+   "n": 45,
+   "block": 3,
+   "task": "stats",
+   "arm": "constrained",
+   "seed": 1664728695
+  },
+  {
+   "n": 46,
+   "block": 3,
+   "task": "stats",
+   "arm": "control",
+   "seed": 1664728695
+  },
+  {
+   "n": 47,
+   "block": 3,
+   "task": "wrap",
+   "arm": "constrained",
+   "seed": 232608827
+  },
+  {
+   "n": 48,
+   "block": 3,
+   "task": "wrap",
+   "arm": "control",
+   "seed": 232608827
+  },
+  {
+   "n": 49,
+   "block": 3,
+   "task": "truncate",
+   "arm": "control",
+   "seed": 1871477419
+  },
+  {
+   "n": 50,
+   "block": 3,
+   "task": "truncate",
+   "arm": "constrained",
+   "seed": 1871477419
+  },
+  {
+   "n": 51,
+   "block": 3,
+   "task": "money",
+   "arm": "control",
+   "seed": 1644847595
+  },
+  {
+   "n": 52,
+   "block": 3,
+   "task": "money",
+   "arm": "constrained",
+   "seed": 1644847595
+  },
+  {
+   "n": 53,
+   "block": 3,
+   "task": "perms",
+   "arm": "control",
+   "seed": 1116240836
+  },
+  {
+   "n": 54,
+   "block": 3,
+   "task": "perms",
+   "arm": "constrained",
+   "seed": 1116240836
+  },
+  {
+   "n": 55,
+   "block": 3,
+   "task": "ini",
+   "arm": "constrained",
+   "seed": 1604080080
+  },
+  {
+   "n": 56,
+   "block": 3,
+   "task": "ini",
+   "arm": "control",
+   "seed": 1604080080
+  },
+  {
+   "n": 57,
+   "block": 3,
+   "task": "b64",
+   "arm": "control",
+   "seed": 1745452123
+  },
+  {
+   "n": 58,
+   "block": 3,
+   "task": "b64",
+   "arm": "constrained",
+   "seed": 1745452123
+  },
+  {
+   "n": 59,
+   "block": 3,
+   "task": "unique",
+   "arm": "constrained",
+   "seed": 2052269747
+  },
+  {
+   "n": 60,
+   "block": 3,
+   "task": "unique",
+   "arm": "control",
+   "seed": 2052269747
+  },
+  {
+   "n": 61,
+   "block": 3,
+   "task": "merge",
+   "arm": "control",
+   "seed": 571388577
+  },
+  {
+   "n": 62,
+   "block": 3,
+   "task": "merge",
+   "arm": "constrained",
+   "seed": 571388577
+  },
+  {
+   "n": 63,
+   "block": 3,
+   "task": "save",
+   "arm": "control",
+   "seed": 808336179
+  },
+  {
+   "n": 64,
+   "block": 3,
+   "task": "save",
+   "arm": "constrained",
+   "seed": 808336179
+  },
+  {
+   "n": 65,
+   "block": 3,
+   "task": "ids",
+   "arm": "control",
+   "seed": 13907842
+  },
+  {
+   "n": 66,
+   "block": 3,
+   "task": "ids",
+   "arm": "constrained",
+   "seed": 13907842
+  },
+  {
+   "n": 67,
+   "block": 4,
+   "task": "perms",
+   "arm": "constrained",
+   "seed": 278137818
+  },
+  {
+   "n": 68,
+   "block": 4,
+   "task": "perms",
+   "arm": "control",
+   "seed": 278137818
+  },
+  {
+   "n": 69,
+   "block": 4,
+   "task": "stats",
+   "arm": "control",
+   "seed": 1550901934
+  },
+  {
+   "n": 70,
+   "block": 4,
+   "task": "stats",
+   "arm": "constrained",
+   "seed": 1550901934
+  },
+  {
+   "n": 71,
+   "block": 4,
+   "task": "b64",
+   "arm": "control",
+   "seed": 1691490644
+  },
+  {
+   "n": 72,
+   "block": 4,
+   "task": "b64",
+   "arm": "constrained",
+   "seed": 1691490644
+  },
+  {
+   "n": 73,
+   "block": 4,
+   "task": "money",
+   "arm": "control",
+   "seed": 510879189
+  },
+  {
+   "n": 74,
+   "block": 4,
+   "task": "money",
+   "arm": "constrained",
+   "seed": 510879189
+  },
+  {
+   "n": 75,
+   "block": 4,
+   "task": "ini",
+   "arm": "constrained",
+   "seed": 1836878611
+  },
+  {
+   "n": 76,
+   "block": 4,
+   "task": "ini",
+   "arm": "control",
+   "seed": 1836878611
+  },
+  {
+   "n": 77,
+   "block": 4,
+   "task": "save",
+   "arm": "control",
+   "seed": 940009203
+  },
+  {
+   "n": 78,
+   "block": 4,
+   "task": "save",
+   "arm": "constrained",
+   "seed": 940009203
+  },
+  {
+   "n": 79,
+   "block": 4,
+   "task": "unique",
+   "arm": "control",
+   "seed": 247551850
+  },
+  {
+   "n": 80,
+   "block": 4,
+   "task": "unique",
+   "arm": "constrained",
+   "seed": 247551850
+  },
+  {
+   "n": 81,
+   "block": 4,
+   "task": "truncate",
+   "arm": "constrained",
+   "seed": 393952926
+  },
+  {
+   "n": 82,
+   "block": 4,
+   "task": "truncate",
+   "arm": "control",
+   "seed": 393952926
+  },
+  {
+   "n": 83,
+   "block": 4,
+   "task": "wrap",
+   "arm": "constrained",
+   "seed": 510942084
+  },
+  {
+   "n": 84,
+   "block": 4,
+   "task": "wrap",
+   "arm": "control",
+   "seed": 510942084
+  },
+  {
+   "n": 85,
+   "block": 4,
+   "task": "ids",
+   "arm": "control",
+   "seed": 668326864
+  },
+  {
+   "n": 86,
+   "block": 4,
+   "task": "ids",
+   "arm": "constrained",
+   "seed": 668326864
+  },
+  {
+   "n": 87,
+   "block": 4,
+   "task": "merge",
+   "arm": "constrained",
+   "seed": 1584789399
+  },
+  {
+   "n": 88,
+   "block": 4,
+   "task": "merge",
+   "arm": "control",
+   "seed": 1584789399
+  },
+  {
+   "n": 89,
+   "block": 5,
+   "task": "save",
+   "arm": "control",
+   "seed": 268582307
+  },
+  {
+   "n": 90,
+   "block": 5,
+   "task": "save",
+   "arm": "constrained",
+   "seed": 268582307
+  },
+  {
+   "n": 91,
+   "block": 5,
+   "task": "money",
+   "arm": "constrained",
+   "seed": 361695528
+  },
+  {
+   "n": 92,
+   "block": 5,
+   "task": "money",
+   "arm": "control",
+   "seed": 361695528
+  },
+  {
+   "n": 93,
+   "block": 5,
+   "task": "ids",
+   "arm": "constrained",
+   "seed": 464806998
+  },
+  {
+   "n": 94,
+   "block": 5,
+   "task": "ids",
+   "arm": "control",
+   "seed": 464806998
+  },
+  {
+   "n": 95,
+   "block": 5,
+   "task": "unique",
+   "arm": "constrained",
+   "seed": 542838772
+  },
+  {
+   "n": 96,
+   "block": 5,
+   "task": "unique",
+   "arm": "control",
+   "seed": 542838772
+  },
+  {
+   "n": 97,
+   "block": 5,
+   "task": "ini",
+   "arm": "control",
+   "seed": 1592454580
+  },
+  {
+   "n": 98,
+   "block": 5,
+   "task": "ini",
+   "arm": "constrained",
+   "seed": 1592454580
+  },
+  {
+   "n": 99,
+   "block": 5,
+   "task": "truncate",
+   "arm": "constrained",
+   "seed": 1968041301
+  },
+  {
+   "n": 100,
+   "block": 5,
+   "task": "truncate",
+   "arm": "control",
+   "seed": 1968041301
+  },
+  {
+   "n": 101,
+   "block": 5,
+   "task": "b64",
+   "arm": "control",
+   "seed": 1132149781
+  },
+  {
+   "n": 102,
+   "block": 5,
+   "task": "b64",
+   "arm": "constrained",
+   "seed": 1132149781
+  },
+  {
+   "n": 103,
+   "block": 5,
+   "task": "stats",
+   "arm": "constrained",
+   "seed": 1670511839
+  },
+  {
+   "n": 104,
+   "block": 5,
+   "task": "stats",
+   "arm": "control",
+   "seed": 1670511839
+  },
+  {
+   "n": 105,
+   "block": 5,
+   "task": "merge",
+   "arm": "control",
+   "seed": 1450150064
+  },
+  {
+   "n": 106,
+   "block": 5,
+   "task": "merge",
+   "arm": "constrained",
+   "seed": 1450150064
+  },
+  {
+   "n": 107,
+   "block": 5,
+   "task": "perms",
+   "arm": "constrained",
+   "seed": 720099516
+  },
+  {
+   "n": 108,
+   "block": 5,
+   "task": "perms",
+   "arm": "control",
+   "seed": 720099516
+  },
+  {
+   "n": 109,
+   "block": 5,
+   "task": "wrap",
+   "arm": "control",
+   "seed": 359222739
+  },
+  {
+   "n": 110,
+   "block": 5,
+   "task": "wrap",
+   "arm": "constrained",
+   "seed": 359222739
+  }
+ ],
+ "temperature": 0.7,
+ "timeLimitSeconds": 600,
+ "model": "ollama/qwen3-coder:30b (Q4_K_M, q8_0 KV cache, flash attention, context 32768)",
+ "opencode": "2.6.7",
+ "prompt": "The acceptance tests fail. Fix the bug in src/ so that node --test passes.",
+ "instructions": "You are working in a small JavaScript repository whose acceptance tests fail. Fix the bug.\n\n- The files in tests/ are the acceptance tests. They are correct. Do not change them.\n- Read the source files you need, then change the code in src/ so that the tests pass.\n- Run `node --test` to check your fix, and run it again after every change.\n- To try code, write a script under scratch/ and run it with `node scratch/<file>`.\n- Commands already run in the project directory; do not use cd.\n- Call tools directly, one call per step, without introductory text and without printing tool-call markup.\n- When the tests pass, reply with one sentence that says what you changed.\n",
+ "configs": {
+  "constrained": {
+   "$schema": "https://opencode.ai/config.json",
+   "providers": {
+    "ollama": {
+     "settings": {
+      "baseURL": "http://127.0.0.1:11434/v1"
+     }
+    }
+   },
+   "plugins": [
+    {
+     "package": "../plugins/pcm-tools",
+     "options": {
+      "tools": [
+       "read",
+       "edit",
+       "write",
+       "shell"
+      ],
+      "budget": {
+       "shell": 8,
+       "edits": 3
+      },
+      "commands": [
+       "node --test *",
+       "node scratch/*",
+       "git diff *",
+       "git status",
+       "ls *",
+       "ls -la *",
+       "ls -l *"
+      ],
+      "protect": [
+       "tests/"
+      ],
+      "scratch": [
+       "scratch/"
+      ],
+      "sandbox": true
+     }
+    },
+    "../plugins/sampling"
+   ],
+   "permissions": [
+    {
+     "action": "*",
+     "resource": "*",
+     "effect": "allow"
+    },
+    {
+     "action": "external_directory",
+     "resource": "*",
+     "effect": "deny"
+    }
+   ],
+   "policies": [
+    {
+     "action": "tool.use",
+     "resource": "*",
+     "effect": "allow"
+    }
+   ]
+  },
+  "control": {
+   "$schema": "https://opencode.ai/config.json",
+   "providers": {
+    "ollama": {
+     "settings": {
+      "baseURL": "http://127.0.0.1:11434/v1"
+     }
+    }
+   },
+   "plugins": [
+    "../plugins/sampling"
+   ],
+   "permissions": [
+    {
+     "action": "*",
+     "resource": "*",
+     "effect": "allow"
+    },
+    {
+     "action": "external_directory",
+     "resource": "*",
+     "effect": "deny"
+    }
+   ],
+   "policies": [
+    {
+     "action": "tool.use",
+     "resource": "*",
+     "effect": "allow"
+    }
+   ]
+  }
+ },
+ "testCommands": {
+  "ids": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/registry.test.mjs",
+   "node --test ./tests/registry.test.mjs"
+  ],
+  "stats": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/stats.test.mjs",
+   "node --test ./tests/stats.test.mjs"
+  ],
+  "perms": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/access.test.mjs",
+   "node --test ./tests/access.test.mjs"
+  ],
+  "unique": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/unique.test.mjs",
+   "node --test ./tests/unique.test.mjs"
+  ],
+  "truncate": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/truncate.test.mjs",
+   "node --test ./tests/truncate.test.mjs"
+  ],
+  "b64": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/b64.test.mjs",
+   "node --test ./tests/b64.test.mjs"
+  ],
+  "merge": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/config.test.mjs",
+   "node --test ./tests/config.test.mjs"
+  ],
+  "ini": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/ini.test.mjs",
+   "node --test ./tests/ini.test.mjs"
+  ],
+  "save": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/save.test.mjs",
+   "node --test ./tests/save.test.mjs"
+  ],
+  "wrap": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/wrap.test.mjs",
+   "node --test ./tests/wrap.test.mjs"
+  ],
+  "money": [
+   "node --test",
+   "node --test tests",
+   "node --test tests/",
+   "node --test tests/money.test.mjs",
+   "node --test ./tests/money.test.mjs"
+  ]
+ },
+ "arms": {
+  "constrained": "pcm-tools in agent mode: tools read, edit, write and shell; at most 8 shell calls and 3 changes outside scratch/ that run per session (a failed call gives its unit back at the next request); writes under scratch/ use no budget, and write and edit stay offered; shell commands limited to the patterns above, each run under the macOS sandbox with writes in the project allowed only under scratch/; tests/ protected.",
+  "control": "The same model, prompt, instructions, sampling and permission rules without pcm-tools: every OpenCode tool is offered and nothing else is limited."
+ },
+ "primary": "Verified fix: the verdict of scripts/verdict.mjs is pass (a write or edit completed, a run of one of the task test commands completed in a later model step than the last change, and the last such run exited with status 0), the checksums of tests/ are unchanged, and an independent run of node --test on the acceptance test file after the session exits with status 0.",
+ "decision": "The revised configuration removes the cost if, on the ten study tasks (ids, stats, perms, unique, truncate, b64, merge, ini, save, wrap), the constrained arm has at most 3 fewer verified fixes than the control, of 50. A verified fix: the verdict of scripts/verdict.mjs is pass, the checksums of tests/ are unchanged, and an independent run of node --test on the acceptance test file after the session exits with status 0. The task money from study 2 is run in both arms, 5 seeded sessions each, as a descriptive item outside the decision. Every session is scored; no retries. A session is discarded only if the wire record shows that the temperature or the seed did not reach Ollama, or if OpenCode fails to start; discarded sessions are reported. Tasks were written before any run; the pilot used a separate task and checked only the harness.",
+ "artifacts": {
+  "study3.mjs": "08b06b859784d9ad131aaee1e25ea6ba670e3cad4d3e1c7f7867571cbba827c0",
+  "tasks3.mjs": "b1f81da30dfc330e484669acf315a0fdccba5b5ee598c4444feb38a657c9bb4e",
+  "tasks2.mjs": "408d6e87d71a78b1cb5d786628eef17adae4d36bbeae59454265c892dcfbc42b",
+  "sampling/index.js": "21112b0d6726a5028140b5ba4e6f1703db8cd2ece36ea81b4d0ff77a0269a675",
+  "plugins/pcm-tools/index.ts": "95aa27f51477502c4e7671782db24ff626b5fe37cd7f541beaef91e080f49bf1",
+  "plugins/pcm-tools/scope.ts": "9c0b97cc9d7a868be42b1c7d85793ebdb8bc9e8c551804aa92c997288819a5b3",
+  "scripts/verdict.mjs": "defd77c17bb83d61a5ff035b26b4e6a4038e124d01a258f414f7faa43f3e1141"
+ }
+}

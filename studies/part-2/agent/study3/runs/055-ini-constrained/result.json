@@ -1,0 +1,60 @@
+{
+ "n": 55,
+ "block": 3,
+ "task": "ini",
+ "arm": "constrained",
+ "seed": 1604080080,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 25.802,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 9,
+ "wireOK": true,
+ "calls": {
+  "shell": 5,
+  "read": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "ssues were:\n\n1. Section names weren't being trimmed properly - I added `.trim()` to the section name extraction\n2. Values containing \"=\" characters weren't being handled correctly - I changed from using `split('=')` to properly finding the first equals sign and splitting the string accordingly\n\nAll tests now pass:\n- sections and keys\n- comments  \n- a value may contain =\n- section names are trimmed"
+}

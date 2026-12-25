@@ -1,0 +1,69 @@
+{
+ "n": 65,
+ "block": 3,
+ "task": "headers",
+ "arm": "constrained",
+ "seed": 643792068,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 28.011,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "shell": 6,
+  "read": 3,
+  "edit": 1,
+  "write": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/test_fix.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 1,
+ "scratchRuns": 1,
+ "finalText": "ncating the values.I've fixed the bug in the src/ directory. The issue was in the `splitHeader` function in `src/split.mjs`, which was incorrectly truncating header values that contain colons (like \"Host: example.com:8080\" or \"Location: http://a.test/x\"). I changed the implementation to find the first colon and split only at that position, preserving the complete header values. All tests now pass."
+}

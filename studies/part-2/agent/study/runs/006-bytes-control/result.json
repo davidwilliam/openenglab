@@ -1,0 +1,43 @@
+{
+ "n": 6,
+ "block": 1,
+ "task": "bytes",
+ "arm": "control",
+ "seed": 2056811320,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 31.423,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 8,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 3,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "24`, which ensures that when `n` is exactly 1024, it will be divided by 1024 and the index will be incremented, properly converting 1024 bytes to 1.0 KiB.\n\nThis fix makes the function work correctly for all test cases:\n- 512 bytes → \"512 B\" (no change needed)\n- 1024 bytes → \"1.0 KiB\" (was \"1024 B\")\n- 1048576 bytes (1024²) → \"1.0 MiB\" (was \"1024.0 KiB\") \n- 1536 bytes → \"1.5 KiB\" (no change needed)\n"
+}

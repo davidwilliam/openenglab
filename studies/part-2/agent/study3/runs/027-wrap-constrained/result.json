@@ -1,0 +1,76 @@
+{
+ "n": 27,
+ "block": 2,
+ "task": "wrap",
+ "arm": "constrained",
+ "seed": 983459987,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 52.022,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 14,
+ "wireOK": true,
+ "calls": {
+  "shell": 8,
+  "read": 2,
+  "edit": 2,
+  "write": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "git diff",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 1,
+ "scratchRuns": 2,
+ "finalText": "results array, preventing empty strings from appearing at the beginning of the output\n\nThese changes ensure that all test cases now pass:\n- Normal word wrapping works correctly \n- Single words that fit exactly within the width are handled properly\n- Long first words don't create empty lines at the start of the result\n\nThe fix makes the function behave as expected according to the acceptance tests."
+}

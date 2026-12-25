@@ -1,0 +1,45 @@
+{
+ "n": 3,
+ "block": 1,
+ "task": "unique",
+ "arm": "constrained",
+ "seed": 1754285364,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 19.411,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 9,
+ "wireOK": true,
+ "calls": {
+  "read": 5,
+  "edit": 1,
+  "shell": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "ique` function in `src/unique.mjs`. The issue was that the original implementation used an object (`{}`) as a hash map, which converts all keys to strings. This caused numbers and strings with the same value (like `1` and `'1'`) to be treated as duplicates. I changed it to use a `Set` instead, which properly preserves type distinctions and allows the tests to pass. All tests now pass successfully."
+}

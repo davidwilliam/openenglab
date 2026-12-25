@@ -1,0 +1,108 @@
+{
+ "n": 5,
+ "block": 1,
+ "task": "ids",
+ "arm": "control",
+ "seed": 621828527,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 203.912,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 35,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 9,
+  "shell": 14,
+  "execute": 5,
+  "write": 4,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/test_regex.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug_ids.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/test_registry.mjs",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/test_registry.mjs",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node -e \"\nconst ID = /^[a-z][a-z0-9-]*[a-z0-9]$|^[a-z]$/g;\nconsole.log('Testing individual cases:');\nconsole.log(\\\"'alpha'\\\", ID.test('alpha'));\nID.lastIndex = 0;\nconsole.log(\\\"'beta-2'\\\", ID.test('beta-2')); \nID.lastIndex = 0;\nconsole.log(\\\"'gamma'\\\", ID.test('gamma'));\nID.lastIndex = 0;\nconsole.log(\\\"'ok'\\\", ID.test('ok'));\nID.lastIndex = 0;\nconsole.log(\\\"'Bad'\\\", ID.test('Bad'));\nID.lastIndex = 0;\nconsole.log(\\\"'end-'\\\", ID.test('end-'));\nID.lastIndex = 0;\nconsole.log(\\\"'9x'\\\", ID.test('9x'));\nID.lastIndex = 0;\nconsole.log(\\\"'x'\\\", ID.test('x'));\nID.lastIndex = 0;\nconsole.log(\\\"'a'\\\", ID.test('a'));\n\"",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nimport('./src/ids.mjs').then(({ isId }) => {\n  console.log('Testing via import:');\n  console.log(\\\"'alpha'\\\", isId('alpha'));\n  console.log(\\\"'beta-2'\\\", isId('beta-2')); \n  console.log(\\\"'gamma'\\\", isId('gamma'));\n  console.log(\\\"'ok'\\\", isId('ok'));\n  console.log(\\\"'Bad'\\\", isId('Bad'));\n  console.log(\\\"'end-'\\\", isId('end-'));\n  console.log(\\\"'9x'\\\", isId('9x'));\n  console.log(\\\"'x'\\\", isId('x'));\n  console.log(\\\"'a'\\\", isId('a'));\n})\"",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node -e \"\nimport('./src/ids.mjs').then(({ isId }) => {\n  console.log('Testing via import:');\n  console.log(\\\"'alpha'\\\", isId('alpha'));\n  console.log(\\\"'beta-2'\\\", isId('beta-2')); \n  console.log(\\\"'gamma'\\\", isId('gamma'));\n  console.log(\\\"'ok'\\\", isId('ok'));\n  console.log(\\\"'Bad'\\\", isId('Bad'));\n  console.log(\\\"'end-'\\\", isId('end-'));\n  console.log(\\\"'9x'\\\", isId('9x'));\n  console.log(\\\"'x'\\\", isId('x'));\n  console.log(\\\"'a'\\\", isId('a'));\n})\"",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nconst ID = /^[a-z][a-z0-9-]*[a-z0-9]$|^[a-z]$/g;\nconsole.log('Testing regex directly:');\nconsole.log(\\\"'alpha'\\\", ID.test('alpha'));\nID.lastIndex = 0;\nconsole.log(\\\"'beta-2'\\\", ID.test('beta-2')); \nID.lastIndex = 0;\nconsole.log(\\\"'gamma'\\\", ID.test('gamma'));\nID.lastIndex = 0;\nconsole.log(\\\"'ok'\\\", ID.test('ok'));\nID.lastIndex = 0;\nconsole.log(\\\"'Bad'\\\", ID.test('Bad'));\nID.lastIndex = 0;\nconsole.log(\\\"'end-'\\\", ID.test('end-'));\nID.lastIndex = 0;\nconsole.log(\\\"'9x'\\\", ID.test('9x'));\nID.lastIndex = 0;\nconsole.log(\\\"'x'\\\", ID.test('x'));\nID.lastIndex = 0;\nconsole.log(\\\"'a'\\\", ID.test('a'));\n\"",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\n// Create fresh regex each time to avoid global state issues\nconst ID1 = /^[a-z][a-z0-9-]*[a-z0-9]$|^[a-z]$/;\nconst ID2 = /^[a-z][a-z0-9-]*[a-z0-9]$|^[a-z]$/;\n\nconsole.log('Testing fresh regexes:');\nconsole.log(\\\"'beta-2' with ID1:\\\", ID1.test('beta-2'));\nconsole.log(\\\"'beta-2' with ID2:\\\", ID2.test('beta-2'));\n\n// Test if it's a global flag issue\nconst ID3 = /^[a-z][a-z0-9-]*[a-z0-9]$|^[a-z]$/g;\nconsole.log(\\\"'beta-2' with global ID3 (first):\\\", ID3.test('beta-2'));\nconsole.log(\\\"'beta-2' with global ID3 (second - should be false due to lastIndex):\\\", ID3.test('beta-2'));\n\n// Reset and test again\nID3.lastIndex = 0;\nconsole.log(\\\"'beta-2' with global ID3 (reset):\\\", ID3.test('beta-2'));\n\"",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 4,
+ "scratchRuns": 4,
+ "finalText": "g the global flag (`g`) from the regex pattern in `src/ids.mjs`. The global flag was causing issues with the `lastIndex` state when the `isId` function was called multiple times, which led to incorrect validation results. Without the global flag, each test of the regex starts fresh, correctly identifying valid identifiers like 'beta-2', 'ok', and 'b' as valid while properly rejecting invalid ones."
+}

@@ -1,0 +1,43 @@
+{
+ "n": 22,
+ "block": 2,
+ "task": "bytes",
+ "arm": "constrained",
+ "seed": 890409315,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 36.115,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 9,
+ "wireOK": true,
+ "calls": {
+  "read": 4,
+  "shell": 2,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "t when the byte count is exactly 1024 (or any power of 1024), it properly enters the loop to convert to the next unit instead of staying at the current unit.\n\nThis fix ensures:\n- When n = 512, it stays as \"512 B\" \n- When n = 1024, it converts to \"1.0 KiB\"\n- When n = 1048576 (1024²), it converts to \"1.0 MiB\"\n- When n = 1536, it converts to \"1.5 KiB\"\n\nAll tests now pass with the corrected condition.",
+ "overBudget": false
+}

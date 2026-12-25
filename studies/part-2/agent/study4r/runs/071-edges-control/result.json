@@ -1,0 +1,77 @@
+{
+ "n": 71,
+ "block": 4,
+ "task": "edges",
+ "arm": "control",
+ "seed": 1094147064,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 55.521,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 17,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 3,
+  "shell": 7,
+  "execute": 2,
+  "write": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node -e \"import('./src/pairs.mjs').then(m => console.log('edge(1, 2):', m.edge(1, 2)));\"",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"import('./src/pairs.mjs').then(m => console.log('edge(2, 1):', m.edge(2, 1)));\"",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/set_test.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 2,
+ "scratchRuns": 3,
+ "finalText": " strings before adding them to the Set. This ensures that identical undirected edges are properly deduplicated, since two arrays representing the same edge (like [1,2] and [2,1]) will have the same string representation when serialized.\n\nThis resolves the issue where the Set was treating different array objects with the same content as distinct elements, causing incorrect edge counts in the tests.",
+ "overBudget": false
+}

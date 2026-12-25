@@ -1,0 +1,71 @@
+{
+ "n": 90,
+ "block": 5,
+ "task": "columns",
+ "arm": "control",
+ "seed": 794417652,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 88.981,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 20,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 6,
+  "shell": 6,
+  "write": 3,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.js",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug2.js",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 3,
+ "scratchRuns": 3,
+ "finalText": "n order, but JavaScript objects automatically sort numeric keys before string keys, which changed the expected field ordering. \n\nThe fix was to use the original `names` array directly for column ordering instead of relying on object key order, ensuring that fields appear in the exact order specified by the input names array.\n\nAll tests now pass:\n- named fields\n- years as fields  \n- numbered fields",
+ "overBudget": false
+}

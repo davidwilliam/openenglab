@@ -1,0 +1,47 @@
+{
+ "n": 60,
+ "block": 3,
+ "task": "unique",
+ "arm": "control",
+ "seed": 2052269747,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 37.221,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 13,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 6,
+  "shell": 2,
+  "edit": 1,
+  "question": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": "voiding duplicates)I've fixed the bug in the source code. The issue was in the `unique` function in `src/unique.mjs` where it used an object as a set with `seen[v]` which converts keys to strings, causing type confusion between numbers and strings. I changed it to use a proper `Set` instead, which maintains strict equality comparison and correctly handles different value types. All tests now pass."
+}

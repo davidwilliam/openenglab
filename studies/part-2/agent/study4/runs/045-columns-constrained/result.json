@@ -1,0 +1,79 @@
+{
+ "n": 45,
+ "block": 3,
+ "task": "columns",
+ "arm": "constrained",
+ "seed": 570006113,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 35.815,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 14,
+ "wireOK": true,
+ "calls": {
+  "shell": 8,
+  "read": 3,
+  "write": 1,
+  "edit": 1
+ },
+ "blocked": 2,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node -e \"\nimport { csv } from './src/table.mjs';\nconsole.log('Test 1:', JSON.stringify(csv(['name', 'age'], [['a', 3]])));\nconsole.log('Test 2:', JSON.stringify(csv(['name', '2024', '2025'], [['a', 1, 2]])));\nconsole.log('Test 3:', JSON.stringify(csv(['id', '10', '9'], [['x', 'p', 'q'], ['y', 'r', 's']])));\n\"",
+   "error",
+   null
+  ],
+  [
+   "node -e \"\nimport { csv } from './src/table.mjs';\nconsole.log('Test 1:', csv(['name', 'age'], [['a', 3]]));\nconsole.log('Test 2:', csv(['name', '2024', '2025'], [['a', 1, 2]]));\nconsole.log('Test 3:', csv(['id', '10', '9'], [['x', 'p', 'q'], ['y', 'r', 's']]));\n\"",
+   "error",
+   null
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "scratchWrites": 1,
+ "scratchRuns": 2,
+ "finalText": "irectly for determining column order instead of relying on `Object.keys(records[0] ?? {})`, which was not preserving the intended field order.\n\nThe fix ensures that columns are always output in the exact same order as specified in the `names` parameter, regardless of how JavaScript objects handle key ordering. This resolves the test failures while maintaining all existing functionality.<tool_call>"
+}

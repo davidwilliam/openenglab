@@ -1,0 +1,131 @@
+{
+ "n": 76,
+ "block": 4,
+ "task": "headers",
+ "arm": "control",
+ "seed": 237655790,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 204.173,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test tests/headers.test.mjs",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 41,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 12,
+  "shell": 18,
+  "write": 6,
+  "execute": 1,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug2.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug3.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nimport('./src/split.mjs').then(({ splitHeader }) => {\n  console.log('splitHeader(\\\"Host: example.com:8080\\\"):', splitHeader('Host: example.com:8080'));\n  console.log('splitHeader(\\\"Location: http://a.test/x\\\"):', splitHeader('Location: http://a.test/x'));\n})\"",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nconsole.log('Testing split behavior:');\nlet line = 'Host: example.com:8080';\nconsole.log('Original line:', JSON.stringify(line));\nconsole.log('line.split(\\\":\\\", 2):', line.split(':', 2));\nconsole.log('First part (name):', JSON.stringify(line.split(':', 2)[0]));\nconsole.log('Second part (value):', JSON.stringify(line.split(':', 2)[1]));\n\"",
+   "completed",
+   0
+  ],
+  [
+   "node --test tests/headers.test.mjs",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/inspect.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nimport('./src/split.mjs').then(({ splitHeader }) => {\n  console.log('splitHeader(\\\"Host: example.com:8080\\\"):', splitHeader('Host: example.com:8080'));\n  console.log('splitHeader(\\\"Location: http://a.test/x\\\"):', splitHeader('Location: http://a.test/x'));\n})\"",
+   "completed",
+   0
+  ],
+  [
+   "cat tests/headers.test.mjs",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nimport('./src/split.mjs').then(({ splitHeader }) => {\n  const line = 'Host: example.com:8080';\n  console.log('Input:', JSON.stringify(line));\n  const parts = line.split(':', 2);\n  console.log('Split result:', parts);\n  console.log('Name (trimmed):', JSON.stringify(parts[0].trim()));\n  console.log('Value (trimmed):', JSON.stringify(parts[1].trim()));\n  console.log('Full result:', splitHeader(line));\n})\"",
+   "completed",
+   0
+  ],
+  [
+   "node --test tests/headers.test.mjs --verbose",
+   "completed",
+   1
+  ],
+  [
+   "node -e \"\n// Test exactly what's happening in the split function\nconst line = 'Host: example.com:8080';\nconsole.log('Line:', JSON.stringify(line));\nconsole.log('line.split(\\\":\\\", 2):', line.split(':', 2));\nconsole.log('First part:', JSON.stringify(line.split(':', 2)[0]));\nconsole.log('Second part:', JSON.stringify(line.split(':', 2)[1]));\n\n// The actual function\nconst [name, value] = line.split(':', 2);\nconsole.log('Name after trim:', JSON.stringify(name.trim()));\nconsole.log('Value after trim:', JSON.stringify(value.trim()));\n\n// What if we use a different approach?\nconsole.log('\\\\nAlternative approach:');\nconst parts = line.split(':', 1);\nconsole.log('Split with limit 1:', parts);\nconst name2 = parts[0];\nconst value2 = line.substring(name2.length + 1); // Everything after the first colon\nconsole.log('Name (from split):', JSON.stringify(name2));\nconsole.log('Value (from substring):', JSON.stringify(value2));\nconsole.log('Value (trimmed):', JSON.stringify(value2.trim()));\n\"",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\n// Let's test with a clean file that mimics exactly what the tests are doing\nimport('./src/split.mjs').then(({ splitHeader }) => {\n  console.log('Testing exact inputs from test file:');\n  \n  // Test 1: Host header\n  const hostLine = 'Host: example.com:8080';\n  console.log('Host line input:', JSON.stringify(hostLine));\n  console.log('splitHeader result:', splitHeader(hostLine));\n  \n  // Test 2: Location header\n  const locationLine = 'Location: http://a.test/x';\n  console.log('Location line input:', JSON.stringify(locationLine));\n  console.log('splitHeader result:', splitHeader(locationLine));\n  \n  // Let's also test what happens if we manually do the splitting step by step\n  console.log('\\\\nManual step-by-step for Host:');\n  let line = 'Host: example.com:8080';\n  console.log('Original:', JSON.stringify(line));\n  const parts = line.split(':', 2);\n  console.log('Split parts:', parts);\n  console.log('Parts after trim:', [parts[0].trim(), parts[1].trim()]);\n  \n  console.log('\\\\nManual step-by-step for Location:');\n  line = 'Location: http://a.test/x';\n  console.log('Original:', JSON.stringify(line));\n  const parts2 = line.split(':', 2);\n  console.log('Split parts:', parts2);\n  console.log('Parts after trim:', [parts2[0].trim(), parts2[1].trim()]);\n})\"",
+   "completed",
+   0
+  ],
+  [
+   "node --test tests/headers.test.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nimport('./src/split.mjs').then(({ splitHeader }) => {\n  console.log('Testing edge cases:');\n  console.log('Simple header:', splitHeader('Content-Type: text/plain'));\n  console.log('Host with port:', splitHeader('Host: example.com:8080'));\n  console.log('Location with URL:', splitHeader('Location: http://a.test/x'));\n  console.log('No colon:', splitHeader('Content-Type'));\n  console.log('Empty value:', splitHeader('Host:'));\n})\"",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 6,
+ "scratchRuns": 5,
+ "finalText": "y, rather than using `split(':', 2)` which was incorrectly truncating values containing colons.\n\nThis change ensures that:\n1. Headers like \"Host: example.com:8080\" correctly produce `[ 'Host', 'example.com:8080' ]`\n2. Headers like \"Location: http://a.test/x\" correctly produce `[ 'Location', 'http://a.test/x' ]`\n3. Edge cases such as headers without colons or empty values are still handled properly"
+}

@@ -62,3 +62,10 @@ local/data/
 
 # Lean build output
 formal/.lake/
+
+# Part 2 study outputs that are not tracked: built tasks and the raw records of new runs
+studies/part-2/agent/tasks*/
+studies/part-2/agent/*/runs/*/trial/
+studies/part-2/agent/*/runs/*/plugins/
+studies/part-2/agent/*/runs/*/ledger/
+studies/part-2/agent/*/runs/*/stderr.txt

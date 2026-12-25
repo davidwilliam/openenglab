@@ -1,0 +1,58 @@
+{
+ "n": 62,
+ "block": 4,
+ "task": "lru",
+ "arm": "constrained",
+ "seed": 2047067138,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 28.688,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 9,
+ "wireOK": true,
+ "calls": {
+  "shell": 5,
+  "read": 2,
+  "edit": 1
+ },
+ "blocked": 1,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "echo \"Fixed the LRU cache implementation to properly handle get and set operations with correct eviction logic\"",
+   "error",
+   null
+  ]
+ ],
+ "markup": false,
+ "finalText": "ent position by deleting and re-inserting them\n2. In the `set` method, I corrected the eviction condition to properly remove only the least recently used item when capacity is exceeded\n\nThe implementation now correctly maintains access order using JavaScript's Map's insertion order property, where the most recently used items are at the end and least recently used at the beginning. All tests pass."
+}

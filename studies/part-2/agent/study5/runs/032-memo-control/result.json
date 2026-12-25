@@ -1,0 +1,50 @@
+{
+ "n": 32,
+ "block": 2,
+ "task": "memo",
+ "arm": "control",
+ "seed": 1068800910,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 28.861,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "verdictAllWrites": "pass",
+ "requests": 7,
+ "wireOK": true,
+ "calls": {
+  "glob": 1,
+  "read": 2,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "shellBudgetDenied": 0,
+ "runBudgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": true,
+ "scratchWrites": 0,
+ "scratchRuns": 0,
+ "finalText": " rather than just using the first argument.\n\nThe issue was in `src/memo.mjs` where the original implementation only used `args[0]` as the cache key, which caused different function calls with the same first argument to return cached results instead of computing new ones. My fix converts all arguments to a JSON string to create a proper unique cache key for each combination of arguments.<tool_call>",
+ "overBudget": false
+}

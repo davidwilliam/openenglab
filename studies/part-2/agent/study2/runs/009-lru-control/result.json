@@ -1,0 +1,45 @@
+{
+ "n": 9,
+ "block": 1,
+ "task": "lru",
+ "arm": "control",
+ "seed": 1781239808,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 42.348,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 5,
+  "shell": 2,
+  "edit": 1,
+  "question": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "set` method had incorrect logic for when to evict items - it was checking `this.map.size > this.capacity + 1` instead of `this.map.size > this.capacity`\n\nMy fix updated both methods to properly implement LRU behavior:\n- The `get` method now moves accessed keys to the most recent position\n- The `set` method correctly evicts the least recently used item when capacity is exceeded\n\nAll tests now pass."
+}

@@ -1,0 +1,45 @@
+{
+ "n": 17,
+ "block": 1,
+ "task": "chunk",
+ "arm": "control",
+ "seed": 740483271,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 40.05,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 5,
+  "shell": 2,
+  "edit": 1,
+  "question": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": " last chunk which may be shorter than the specified size.The bug in the chunk function was that the loop condition was incorrect. The original code used `i + size <= list.length` which prevented processing of the final elements when they formed an incomplete chunk. By changing it to `i < list.length`, all elements are now properly processed and included in chunks, including the last shorter chunk.",
+ "overBudget": false
+}

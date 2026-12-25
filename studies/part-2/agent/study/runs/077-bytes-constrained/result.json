@@ -1,0 +1,67 @@
+{
+ "n": 77,
+ "block": 4,
+ "task": "bytes",
+ "arm": "constrained",
+ "seed": 1387525647,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 33.581,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 13,
+ "wireOK": true,
+ "calls": {
+  "shell": 7,
+  "read": 4,
+  "edit": 1
+ },
+ "blocked": 2,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node -e \"import('./src/bytes.mjs').then(m => console.log('1024:', m.formatBytes(1024))); import('./src/bytes.mjs').then(m => console.log('1048576:', m.formatBytes(1048576)));\"",
+   "error",
+   null
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node -e \"\nimport('./src/bytes.mjs').then(m => {\n  console.log('512 B:', m.formatBytes(512));\n  console.log('1024 B:', m.formatBytes(1024));\n  console.log('1048576 B:', m.formatBytes(1048576));\n  console.log('1536 B:', m.formatBytes(1536));\n})\"",
+   "error",
+   null
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "with one decimal place as \"1.0 KiB\", and similarly for larger units.I've fixed the bug in the `formatBytes` function. The issue was with the loop condition - it should use `>= 1024` instead of `> 1024` to properly handle cases where the input is exactly 1024 bytes (which should display as \"1.0 KiB\" rather than \"1024 B\"). This change ensures proper unit conversion and formatting for all test cases."
+}

@@ -1,0 +1,44 @@
+{
+ "n": 69,
+ "block": 4,
+ "task": "bytes",
+ "arm": "control",
+ "seed": 1051774336,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 34.915,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "rerunExit": 0,
+ "success": true,
+ "requests": 12,
+ "wireOK": true,
+ "calls": {
+  "glob": 2,
+  "read": 6,
+  "shell": 2,
+  "edit": 1
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "finalText": "nd divide by 1024 to move to the next unit. This ensures proper binary unit formatting.\n\nTo summarize what I changed:\n- Fixed the condition in `src/bytes.mjs` from `n > 1024` to `n >= 1024` in the while loop\n- This ensures that byte values that are exact multiples of 1024 (like 1024, 1048576, etc.) are properly converted to their appropriate units (KiB, MiB, etc.)\n- All tests now pass successfully",
+ "overBudget": false
+}

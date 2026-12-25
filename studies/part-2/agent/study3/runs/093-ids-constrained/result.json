@@ -1,0 +1,66 @@
+{
+ "n": 93,
+ "block": 5,
+ "task": "ids",
+ "arm": "constrained",
+ "seed": 464806998,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 54.213,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 17,
+ "wireOK": true,
+ "calls": {
+  "read": 6,
+  "shell": 6,
+  "write": 2,
+  "edit": 2
+ },
+ "blocked": 0,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node scratch/debug-ids.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug-regex.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "node scratch/debug-ids.mjs",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ]
+ ],
+ "markup": false,
+ "scratchWrites": 2,
+ "scratchRuns": 3,
+ "finalText": "rs multiple times. I removed the global flag from the regex, which resolved all test failures.\n\nThe tests now pass:\n- Valid identifiers like 'alpha', 'beta-2', 'gamma', 'ok', 'x', 'a', 'b' are correctly identified\n- Invalid identifiers like 'Bad', 'end-', '9x' are properly rejected  \n- Duplicate removal works correctly\n\nAll three acceptance tests in `tests/registry.test.mjs` now pass successfully."
+}

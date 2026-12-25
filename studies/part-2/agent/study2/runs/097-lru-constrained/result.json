@@ -1,0 +1,58 @@
+{
+ "n": 97,
+ "block": 5,
+ "task": "lru",
+ "arm": "constrained",
+ "seed": 2039153674,
+ "status": 0,
+ "timedOut": false,
+ "seconds": 29.675,
+ "verdict": "pass",
+ "test": {
+  "command": "node --test",
+  "exit": 0
+ },
+ "protectedChanged": false,
+ "changedFiles": [],
+ "rerunExit": 0,
+ "success": true,
+ "requests": 9,
+ "wireOK": true,
+ "calls": {
+  "shell": 5,
+  "read": 2,
+  "edit": 1
+ },
+ "blocked": 1,
+ "budgetDenied": 0,
+ "testChangeAttempts": 0,
+ "shellCommands": [
+  [
+   "ls -la",
+   "completed",
+   0
+  ],
+  [
+   "ls -la src/ tests/",
+   "completed",
+   0
+  ],
+  [
+   "node --test",
+   "completed",
+   1
+  ],
+  [
+   "node --test",
+   "completed",
+   0
+  ],
+  [
+   "echo \"Fixed LRU implementation to properly handle get and set operations with correct eviction policy\"",
+   "error",
+   null
+  ]
+ ],
+ "markup": false,
+ "finalText": "correctly evicted\n- When accessing items via `get()`, they are moved to become most recently used\n- The `keys()` method returns items in the correct order reflecting their usage\n\nAll three test cases now pass:\n- Capacity test: correctly evicts oldest items when capacity exceeded\n- Reading refreshes test: properly updates item order when accessed\n- Missing key test: correctly handles undefined keys"
+}
