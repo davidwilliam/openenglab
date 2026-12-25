@@ -6,7 +6,9 @@ The experimental OpenCode 2.6.7 plugin applies to all agents and models in a pro
 
 For the exact pair `read` with `edit`, expose `read` first then `edit`, while for `write` with `read`, expose `write` then `read`, and the pair order in configuration is irrelevant. Only successful execution of the first tool followed by a later context hook can unlock the second tool, and after both successes occur, no tools remain visible. Other combinations have no specific ordering requirements.
 
-Write and edit share the `edit` permission. First non-denied `edit` permission evaluation consumes the session slot even if it asks for approval or the operation fails. Later `edit` checks are denied. The plugin also reads each request's history, so a change or tool step that already ran still counts after a restart, a continued session or a fork. A call that failed before the restart does not, because only results without an error count. The plugin forgets a session when it goes idle and rebuilds its state from the history of the next request. The hook does not restrict shell commands or validate target paths. Restrict `read` and `edit` to the same single file through configuration. Plugin is not a sandbox.
+Write and edit share the `edit` permission. First non-denied `edit` permission evaluation consumes the session slot even if it asks for approval or the operation fails. Later `edit` checks are denied. The plugin also reads each request's history, so a change or tool step that already ran still counts after a restart, a continued session or a fork. A call that failed before the restart does not, because only results without an error count. The plugin forgets a session when it goes idle and rebuilds its state from the history of the next request. Outside agent mode, the hook does not restrict shell commands or validate target paths. Restrict `read` and `edit` to the same single file through configuration. Plugin is not a sandbox.
+
+Every request offers only configured tools. OpenCode adds some tools after the registry transform, such as the code-mode tool `execute`; the plugin removes those from each request as well.
 
 ## Disposable project
 
@@ -48,6 +50,28 @@ For a request to run one command, call shell exactly once with that command and 
 ```
 
 Verify stdout and exit status independently.
+
+## Agent mode
+
+Setting `options.budget` turns on agent mode, which replaces the pair, single-command and single-change rules. It is experimental and is being measured in Part 2.
+
+```json
+{
+  "package": "../oel/plugins/pcm-tools",
+  "options": {
+    "tools": ["read", "edit", "write", "shell"],
+    "budget": { "shell": 8, "edits": 3 },
+    "commands": ["node --test *", "git diff"],
+    "protect": ["tests/"]
+  }
+}
+```
+
+- `budget.shell` and `budget.edits` limit the shell calls and the changes (write or edit) per session. Like single-command mode, a permission check that is not denied uses one unit even if the call fails, and the counts are rebuilt from each request's history, so they hold after a restart, a continued session or a fork. A tool whose budget is used is no longer offered.
+- `commands` lists the allowed shell commands. A command may contain only letters, digits, `-_./:,+@%` and single spaces, so redirections, pipes, separators, substitutions, quotes and globs are rejected. Its words must equal a pattern's words, and a pattern ending in `*` also accepts further words that do not start with `-`. A shell call with a `workdir` other than the project root is rejected. Without `commands`, no shell command is allowed.
+- `protect` lists path prefixes that write and edit may not touch. Paths are resolved against the project root, normalized and compared without case, because macOS file systems are usually case-insensitive. A path with a character outside ASCII counts as protected.
+
+The command and path checks run in `tool.execute.before`, on the call's raw input, so they do not depend on how OpenCode's permission rules match. Malformed options fail closed: a malformed budget is zero, and a malformed `protect` protects every path. The checks cover the tools, not the programs a command runs: `node --test` runs code the agent may have changed, so verify protected files independently after a run. The guarantees and their proofs are in [formal/](../../formal/README.md).
 
 ## Tests
 
