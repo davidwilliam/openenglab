@@ -1,7 +1,10 @@
 // Asks local models to prove lemmas from the PCM proofs and judges each answer with the Lean
 // kernel. Exploratory. Requires Ollama with the models below and a built formal/ project.
 //
-//   node formal/provers/run.mjs [--attempts 1] [--out results.jsonl]
+//   node formal/provers/run.mjs [--attempts 1] [--context source|none] [--out results.jsonl]
+//
+// With --context source (the default) the prompt carries the modules the task imports and the
+// task file up to the theorem, as an agent would see them. With none it carries the statement only.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,6 +15,8 @@ const formal = fileURLToPath(new URL('../', import.meta.url));
 const args = process.argv.slice(2);
 const option = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d);
 const attempts = Number(option('--attempts', '1'));
+const contextMode = option('--context', 'source');
+if (!['source', 'none'].includes(contextMode)) { console.error(`Unknown context ${contextMode}`); process.exit(2); }
 const out = option('--out', join(mkdtempSync(join(tmpdir(), 'oel-provers-')), 'results.jsonl'));
 
 export const MODELS = [
@@ -45,8 +50,35 @@ export function statement(file, name) {
   return m[1].trim();
 }
 
-function prompt(ns, stmt) {
-  return `Complete the following Lean 4 code. It uses only Lean's core library (no Mathlib). The definitions it mentions are in scope.
+const importsOf = (src) => [...src.matchAll(/^import (PCM\.\w+)$/gm)].map((m) => m[1].replace('.', '/') + '.lean');
+const withoutImports = (src) => src.replace(/^import .*\n/gm, '').trim();
+
+/** The source a reader of the task file sees: imported modules first, then the file up to the theorem. */
+export function context(file, name) {
+  const seen = [];
+  const visit = (f) => {
+    for (const i of importsOf(readFileSync(join(formal, f), 'utf8'))) visit(i);
+    if (!seen.includes(f)) seen.push(f);
+  };
+  visit(file);
+  const parts = seen.filter((f) => f !== file).map((f) => `-- ${f}\n${withoutImports(readFileSync(join(formal, f), 'utf8'))}`);
+  const src = readFileSync(join(formal, file), 'utf8');
+  let cut = src.search(new RegExp(`theorem ${name}\\b`));
+  const before = src.slice(0, cut).trimEnd();
+  if (before.endsWith('-/')) cut = before.lastIndexOf('/--');
+  parts.push(`-- ${file}, up to the theorem\n${withoutImports(src.slice(0, cut))}`);
+  return parts.join('\n\n');
+}
+
+function prompt(ns, stmt, ctx) {
+  const defs = ctx ? `These are the definitions and earlier lemmas in scope:
+
+\`\`\`lean4
+${ctx}
+\`\`\`
+
+` : '';
+  return `${defs}Complete the following Lean 4 code. It uses only Lean's core library (no Mathlib). The definitions it mentions are in scope.
 
 \`\`\`lean4
 import PCM
@@ -93,7 +125,7 @@ async function ask(model, text) {
   const r = await fetch('http://127.0.0.1:11434/api/generate', {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ model, prompt: text, stream: false, keep_alive: '10m',
-      options: { temperature: 0.6, top_p: 0.95, num_ctx: 16384, num_predict: 8192 } }),
+      options: { temperature: 0.6, top_p: 0.95, num_ctx: 32768, num_predict: 16384 } }),
   });
   const j = await r.json();
   // Reasoning models answer in `thinking`, sometimes with the final Lean block there too.
@@ -105,10 +137,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   for (const model of MODELS) {
     for (const [file, ns, name] of TASKS) {
       const stmt = statement(file, name);
+      const ctx = contextMode === 'source' ? context(file, name) : null;
       for (let a = 1; a <= attempts; a++) {
-        const { reply, seconds, tokens } = await ask(model, prompt(ns, stmt));
+        const { reply, seconds, tokens } = await ask(model, prompt(ns, stmt, ctx));
         const verdict = judge(ns, stmt, name, proofOf(reply));
-        appendFileSync(out, JSON.stringify({ model, task: name, attempt: a, seconds, tokens, ...verdict, reply }) + '\n');
+        appendFileSync(out, JSON.stringify({ model, context: contextMode, task: name, attempt: a, seconds, tokens, ...verdict, reply }) + '\n');
         console.log(`${verdict.ok ? 'PROVED' : 'failed'}  ${model.split('/').pop()}  ${name}  ${Math.round(seconds)} s  ${verdict.reason ?? ''}`);
       }
     }
