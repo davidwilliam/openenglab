@@ -6,3 +6,5 @@ import PCM.Checker
 import PCM.CheckerProof
 import PCM.Filter
 import PCM.Scope
+import PCM.Agent
+import PCM.AgentProofs
