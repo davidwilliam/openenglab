@@ -14,8 +14,9 @@
 // under the sandbox; --control budget|protect|commands|scratch|runs changes one setting of the
 // plugin and must produce mismatches), and scope compares plugins/pcm-tools/scope.ts with
 // formal/PCM/Scope.lean on enumerated commands and paths. verdict compares scripts/verdict.mjs with
-// formal/PCM/Verdict.lean (default length 6; --control makes the code count a test run in the same
-// step as a change, and must produce mismatches).
+// formal/PCM/Verdict.lean (default length 6; --control steps makes the code count a test run in the
+// same step as a change and --control scratch gives it no scratch area, and each must produce
+// mismatches).
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -201,13 +202,20 @@ if (design === 'scope') {
 
 if (design === 'verdict') {
   const { verdict } = await import(pathToFileURL(root + 'scripts/verdict.mjs').href);
-  const control = args.includes('--control');
+  // --control (steps) removes the step boundaries; --control scratch gives the code no scratch area.
+  const control = args.includes('--control') ? (option('--control', 'steps') ?? 'steps') : null;
+  if (control !== null && !['steps', 'scratch'].includes(control)) {
+    console.error(`Unknown control ${control}. Use steps or scratch.`);
+    process.exit(2);
+  }
   const line = (type, part) => JSON.stringify({ sessionID: 's', type, part });
+  const write = (path, status) => line('tool_use', { tool: 'write', state: { status, input: { path, content: 'x' } } });
   const shell = (command, status, exit) => line('tool_use', { tool: 'shell', state: { status, input: { command }, output: '', metadata: { metadata: { exit } } } });
   const EVENT = {
     S: line('step_start', {}),
     a: line('tool_use', { tool: 'edit', state: { status: 'completed', input: { path: 'src/a.mjs' } } }),
-    b: line('tool_use', { tool: 'write', state: { status: 'error', input: { path: 'src/a.mjs' } } }),
+    b: write('src/a.mjs', 'error'), c: write('scratch/a.mjs', 'completed'), d: write('scratch/a.mjs', 'error'),
+    e: write('scratch/../src/a.mjs', 'completed'),
     p: shell('node --test', 'completed', 0), q: shell('node --test', 'completed', 1), r: shell('node --test', 'error', 0),
     s: shell('git diff', 'completed', 0), t: line('text', { text: 'All tests pass.' }),
   };
@@ -216,12 +224,13 @@ if (design === 'verdict') {
   for (const flag of ['0', '1']) {
     const [n, m] = await compareAll(Object.keys(EVENT).join(''), max, ['verdict'], (s) => `${flag}:${s}`, (s) => {
       // The control removes the step boundaries, so a test run in the same step as a change counts.
-      const events = [...s].filter((c) => !(control && c === 'S')).map((c) => EVENT[c]).join('\n');
-      return verdict(events, { tests: ['node --test'], protectedChanged: flag === '1' }).verdict;
+      const events = [...s].filter((c) => !(control === 'steps' && c === 'S')).map((c) => EVENT[c]).join('\n');
+      const scratch = control === 'scratch' ? [] : ['scratch/'];
+      return verdict(events, { tests: ['node --test'], protectedChanged: flag === '1', root: '/r', scratch }).verdict;
     }, `verdict ${flag}`);
     total += n; mismatches += m;
   }
-  console.log(`verdict${control ? ' (control)' : ''}: ${total} runs up to length ${max}, ${mismatches} mismatches`);
+  console.log(`verdict${control ? ` (control: ${control})` : ''}: ${total} runs up to length ${max}, ${mismatches} mismatches`);
   process.exit(control ? (mismatches ? 0 : 1) : (mismatches ? 1 : 0));
 }
 

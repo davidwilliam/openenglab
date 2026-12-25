@@ -202,11 +202,16 @@ def scopeLine (l : String) : String :=
 
 
 /-- `verdict` mode: each line is `<protected changed 0|1>:<events>`, with events `S` step start,
-`a` and `b` a completed and a failed change, `p`, `q` and `r` a test run completed with status 0,
-completed with status 1, and failed, `s` another command and `t` text; prints the verdict. -/
+`a` and `b` a completed and a failed write of `src/a.mjs`, `c` and `d` a completed and a failed
+write of `scratch/a.mjs`, `e` a completed write of `scratch/../src/a.mjs`, `p`, `q` and `r` a test
+run completed with status 0, completed with status 1, and failed, `s` another command and `t` text;
+prints the verdict. Root `/r`, scratch area `scratch/`. -/
 def verdictEv (c : Char) : Option Verdict.Ev :=
+  let w := Verdict.ofChange "/r" ["scratch/"]
   match c with
-  | 'S' => some .step | 'a' => some (.change true) | 'b' => some (.change false)
+  | 'S' => some .step | 'a' => some (w "src/a.mjs" true) | 'b' => some (w "src/a.mjs" false)
+  | 'c' => some (w "scratch/a.mjs" true) | 'd' => some (w "scratch/a.mjs" false)
+  | 'e' => some (w "scratch/../src/a.mjs" true)
   | 'p' => some (.test true true) | 'q' => some (.test true false) | 'r' => some (.test false true)
   | 's' => some (.shell true) | 't' => some (.text true) | _ => none
 

@@ -3,17 +3,21 @@
 //
 // A run passes only if no protected file changed, a write or edit completed, a run of a test
 // command completed in a later model step than the last change, and the last such run exited with
-// status 0. The assistant's text plays no part.
+// status 0. The assistant's text plays no part. With --scratch, a write or edit in the scratch area
+// (plugins/pcm-tools/scope.ts, inScratch) is not a change.
 //
 //   node scripts/verdict.mjs --digest --root <dir> --protect tests/ > baseline.json
-//   node scripts/verdict.mjs --test "node --test" [--test ...] [--root <dir> --protect tests/ --baseline baseline.json] < events.jsonl
+//   node scripts/verdict.mjs --test "node --test" [--test ...] [--root <dir> --protect tests/ --baseline baseline.json]
+//     [--root <dir> --scratch scratch/ ...] < events.jsonl
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inScratch } from '../plugins/pcm-tools/scope.ts';
 
-/** The events the verdict reads, in order. Malformed lines and other event types are skipped. */
-export function abstract(text, tests) {
+/** The events the verdict reads, in order. Malformed lines and other event types are skipped. A
+write or edit whose path lies in the scratch area of `root` is a scratch write. */
+export function abstract(text, tests, { root = '', scratch = [] } = {}) {
   const out = [];
   for (const line of text.split('\n')) {
     if (!line.trim()) continue;
@@ -25,7 +29,11 @@ export function abstract(text, tests) {
       const part = e.part ?? {};
       const state = part.state ?? {};
       const completed = state.status === 'completed';
-      if (part.tool === 'edit' || part.tool === 'write') out.push({ kind: 'change', completed });
+      if (part.tool === 'edit' || part.tool === 'write') {
+        const path = state.input?.path;
+        const inArea = scratch.length > 0 && typeof path === 'string' && inScratch(root, scratch, path);
+        out.push({ kind: inArea ? 'scratch' : 'change', completed });
+      }
       else if (part.tool === 'shell' && tests.includes(state.input?.command)) {
         out.push({ kind: 'test', completed, exit: state.metadata?.metadata?.exit, command: state.input.command });
       } else if (part.tool === 'shell') out.push({ kind: 'shell', completed });
@@ -35,10 +43,10 @@ export function abstract(text, tests) {
 }
 
 /** The verdict: pass, fail, unverified, unchanged or invalid, with the test run it rests on. */
-export function verdict(text, { tests, protectedChanged = false }) {
+export function verdict(text, { tests, protectedChanged = false, root = '', scratch = [] }) {
   if (protectedChanged) return { verdict: 'invalid', test: null };
   let changed = false, last = null, changeInStep = false;
-  for (const e of abstract(text, tests)) {
+  for (const e of abstract(text, tests, { root, scratch })) {
     if (e.kind === 'step') changeInStep = false;
     else if (e.kind === 'change' && e.completed) { changed = true; last = null; changeInStep = true; }
     else if (e.kind === 'test' && e.completed && !changeInStep) last = e;
@@ -67,7 +75,7 @@ export function digest(root, protect) {
 function main(args) {
   const values = (name) => args.flatMap((a, i) => (a === name && i + 1 < args.length ? [args[i + 1]] : []));
   const one = (name) => values(name)[0];
-  const known = new Set(['--digest', '--root', '--protect', '--test', '--baseline']);
+  const known = new Set(['--digest', '--root', '--protect', '--test', '--baseline', '--scratch']);
   for (let i = 0; i < args.length; i++) {
     if (!known.has(args[i])) { console.error(`Unknown option ${args[i]}`); return 2; }
     if (args[i] !== '--digest') i++;
@@ -86,7 +94,9 @@ function main(args) {
     if (!root || !protect.length) { console.error('--baseline needs --root and --protect.'); return 2; }
     protectedChanged = JSON.stringify(digest(root, protect)) !== JSON.stringify(JSON.parse(readFileSync(one('--baseline'), 'utf8')));
   }
-  const result = verdict(readFileSync(0, 'utf8'), { tests, protectedChanged });
+  const scratch = values('--scratch');
+  if (scratch.length && !root) { console.error('--scratch needs --root.'); return 2; }
+  const result = verdict(readFileSync(0, 'utf8'), { tests, protectedChanged, root, scratch });
   console.log(JSON.stringify(result));
   return result.verdict === 'pass' ? 0 : 1;
 }

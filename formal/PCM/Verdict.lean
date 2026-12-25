@@ -1,20 +1,27 @@
+import PCM.Scope
 /-!
 # The verdict of an agent run (G10, G11)
 
-A run's events are abstracted to what the verdict reads: the start of each model step, changes (a write or edit, completed or
-not), runs of the task's test command (completed or not, and whether the exit status was 0), other
-shell commands and the assistant's text. The verdict also reads whether a protected file changed,
+A run's events are abstracted to what the verdict reads: the start of each model step, changes (a
+write or edit outside the scratch area, completed or not), writes and edits in the scratch area,
+runs of the task's test command (completed or not, and whether the exit status was 0), other shell
+commands and the assistant's text. The verdict also reads whether a protected file changed,
 which the scorer decides by comparing checksums taken before and after the run.
 
 A run is a pass only if it changed something, a test run completed in a later model step than the
 last change, and the last such run exited with status 0. A test run in the same step as a change
 does not count, since OpenCode may run the calls of one step concurrently. The text plays no part.
+
+A write in the scratch area is not a change, as a shell command that writes there is not: the
+verdict takes the scratch area to hold no code the tests depend on. A scorer that cannot take that
+for granted reruns the tests after the session.
 -/
 namespace PCM.Verdict
 
 inductive Ev
   | step
   | change (completed : Bool)
+  | scratch (completed : Bool)
   | test (completed : Bool) (exitZero : Bool)
   | shell (completed : Bool)
   | text (claimsPass : Bool)
@@ -22,6 +29,11 @@ inductive Ev
 
 inductive V | pass | fail | unverified | unchanged | invalid
   deriving DecidableEq, Repr
+
+/-- A write or edit of `path`: a scratch write when the path lies in the scratch area (`Scope.inScratch`),
+otherwise a change. -/
+def ofChange (root : String) (area : List String) (path : String) (completed : Bool) : Ev :=
+  if Scope.inScratch root area path then .scratch completed else .change completed
 
 def isChange : Ev → Bool
   | .change true => true
@@ -101,6 +113,7 @@ theorem scan_changed : ∀ evs : List Ev, (scan evs).changed = evs.any isChange 
   | change c => cases c <;> simp [next, isChange, ih]
   | test c z => cases c <;> simp [next, isChange, ih] <;> split <;> simp [ih]
   | shell c => simp [next, isChange, ih]
+  | scratch c => simp [next, isChange, ih]
   | text b => simp [next, isChange, ih]
 
 /-- While a change of the current step is pending, no test run counts. -/
@@ -116,6 +129,7 @@ theorem scan_pending : ∀ evs : List Ev, (scan evs).changeInStep = true → (sc
       · simp_all [next]
       · simp only [next] at h ⊢; split <;> simp_all
   | shell c => simp_all [next]
+  | scratch c => simp_all [next]
   | text b => simp_all [next]
 
 /-- The last change is followed by the start of a step, and by no other change. -/
@@ -147,6 +161,7 @@ theorem scan_settled : ∀ evs : List Ev, (scan evs).changeInStep = false → ev
         · simp_all
         · exact settled_append (ih (by simpa using h) (by simpa [isChange] using hc)) rfl
   | shell c => exact settled_append (ih (by simpa [next] using h) (by simpa [isChange] using hc)) rfl
+  | scratch c => exact settled_append (ih (by simpa [next] using h) (by simpa [isChange] using hc)) rfl
   | text b => exact settled_append (ih (by simpa [next] using h) (by simpa [isChange] using hc)) rfl
 
 /-- A completed test run with exit status `z` comes in a later step than the last change, and nothing
@@ -185,6 +200,7 @@ theorem scan_some : ∀ evs : List Ev, ∀ z, (scan evs).changed = true → (sca
           have hs := scan_settled evs (by simpa using hp) (by rw [← scan_changed]; simpa using hch)
           exact ⟨evs, [], by simp, hs, by simp⟩
   | shell c => exact lastTest_append (ih z (by simpa [next] using hch) (by simpa [next] using hl)) rfl (by simp)
+  | scratch c => exact lastTest_append (ih z (by simpa [next] using hch) (by simpa [next] using hl)) rfl (by simp)
   | text b => exact lastTest_append (ih z (by simpa [next] using hch) (by simpa [next] using hl)) rfl (by simp)
 
 /-- G10. A pass means no protected file changed and a completed test run exited with status 0 in a
