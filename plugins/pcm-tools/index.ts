@@ -1,5 +1,7 @@
 import { Plugin } from "@opencode/plugin";
-import { realpathSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join, resolve, sep } from "node:path";
 import { allowed, inScratch, isProtected } from "./scope.ts";
 
 type Part = { type?: string; id?: string; name?: string; input?: { path?: unknown; command?: unknown }; result?: { type?: string } };
@@ -25,16 +27,20 @@ function successesWith(messages: ReadonlyArray<HistoryMessage>, tools: ReadonlyA
   return n;
 }
 
+const realOr = (p: string) => { try { return realpathSync(p); } catch { return p; } };
+
 // The macOS sandbox profile for a shell command: no writes in the project outside the scratch
-// area, and no links, which could make a scratch path name a file outside it.
-function profile(root: string, scratch: ReadonlyArray<string>) {
+// area, no links, which could make a scratch path name a file outside it, and no writes to the
+// plugin's ledger.
+function profile(root: string, scratch: ReadonlyArray<string>, ledger: string) {
   const quote = (p: string) => JSON.stringify(p);
-  const real = (() => { try { return realpathSync(root); } catch { return root; } })();
+  const real = realOr(root);
   const dirs = scratch.map((q) => real + "/" + q.split("/").filter((x) => x !== "" && x !== ".").join("/"));
   return (
     `(version 1)(allow default)(deny file-write* (subpath ${quote(real)}))` +
     dirs.map((d) => `(allow file-write* (subpath ${quote(d)}))`).join("") +
-    `(deny file-write-create (vnode-type SYMLINK))(deny file-link)`
+    `(deny file-write-create (vnode-type SYMLINK))(deny file-link)` +
+    `(deny file-write* (subpath ${quote(ledger)}))`
   );
 }
 
@@ -100,9 +106,9 @@ export default Plugin.define({
     });
 
     // Per-session state lives in memory only between requests. Each request rebuilds it
-    // from the history it carries, so a restart, a continued session or a fork keeps the
-    // limits, and an idle session can be forgotten.
-    const contextSteps: Array<(event: any) => void> = [];
+    // from the history it carries (in agent mode, also from the ledger), so a restart, a
+    // continued session or a fork keeps the limits, and an idle session can be forgotten.
+    const contextSteps: Array<(event: any) => void | Promise<void>> = [];
     const forget: Array<(sessionID: string) => void> = [];
 
     // Agent mode: a budget of shell calls and changes per session, a command scope and protected
@@ -123,7 +129,63 @@ export default Plugin.define({
       const runs = sandbox ? strings(ctx.options.runs ?? []) ?? [] : [];
       const limit = { shell: count(budget.shell), runs: runs.length ? count(budget.runs) : 0, edits: count(budget.edits) };
       const isRun = (command: unknown) => typeof command === "string" && allowed(runs, command);
-      const wrapPrefix = () => "sandbox-exec -p " + shellQuote(profile(root, scratch)) + " sh -c ";
+      // The ledger: for each session, the calls that ran, by budget, written to a file when a call
+      // completes (tool.execute.after). A compaction replaces earlier messages with a summary, so
+      // the history a request carries can omit calls that ran; the ledger keeps them, also across a
+      // restart. A fork starts with its parent's ledger.
+      const configured = ctx.options.ledger;
+      const ledgerGiven = typeof configured === "string" && configured !== "" ? resolve(configured)
+        : join(process.env.XDG_STATE_HOME || join(homedir(), ".local", "state"), "pcm-tools");
+      try { mkdirSync(ledgerGiven, { recursive: true }); } catch {}
+      const ledgerDir = realOr(ledgerGiven);
+      type Ledger = { shell: Set<string>; runs: Set<string>; edits: Set<string> };
+      const ledgers = new Map<string, Ledger>();
+      const ledgerFile = (sessionID: string) => join(ledgerDir, encodeURIComponent(sessionID) + ".json");
+      const readLedger = (sessionID: string): Ledger | null => {
+        try {
+          const data = JSON.parse(readFileSync(ledgerFile(sessionID), "utf8"));
+          const ids = (x: unknown) => new Set(strings(x) ?? []);
+          return { shell: ids(data.shell), runs: ids(data.runs), edits: ids(data.edits) };
+        } catch { return null; }
+      };
+      const saveLedger = (sessionID: string, l: Ledger) => {
+        const file = ledgerFile(sessionID);
+        try {
+          writeFileSync(file + ".tmp", JSON.stringify({ shell: [...l.shell], runs: [...l.runs], edits: [...l.edits] }));
+          renameSync(file + ".tmp", file);
+        } catch {}
+      };
+      // One load per session, shared by concurrent callers.
+      const loading = new Map<string, Promise<Ledger>>();
+      const load = async (sessionID: string): Promise<Ledger> => {
+        const stored = readLedger(sessionID);
+        if (stored !== null) return stored;
+        let l: Ledger = { shell: new Set(), runs: new Set(), edits: new Set() };
+        try {
+          const info: any = await (ctx.session as any)?.get?.({ sessionID });
+          const parent = info?.fork?.sessionID;
+          if (typeof parent === "string" && parent !== sessionID) {
+            const p = ledgers.get(parent) ?? readLedger(parent);
+            if (p) {
+              l = { shell: new Set(p.shell), runs: new Set(p.runs), edits: new Set(p.edits) };
+              saveLedger(sessionID, l);
+            }
+          }
+        } catch {}
+        return l;
+      };
+      const ledgerOf = async (sessionID: string): Promise<Ledger> => {
+        const known = ledgers.get(sessionID);
+        if (known) return known;
+        if (!loading.has(sessionID)) loading.set(sessionID, load(sessionID).then((l) => { ledgers.set(sessionID, l); loading.delete(sessionID); return l; }));
+        return loading.get(sessionID)!;
+      };
+      // A path in the ledger directory, as given or with symbolic links resolved.
+      const inLedgerDir = (path: string) => {
+        const p = resolve(root, path);
+        return [ledgerGiven, ledgerDir].some((d) => p === d || p.startsWith(d + sep));
+      };
+      const wrapPrefix = () => "sandbox-exec -p " + shellQuote(profile(root, scratch, ledgerDir)) + " sh -c ";
       const outside = (path: unknown) => typeof path !== "string" || !inScratch(root, scratch, path);
       const counts = new Map<string, { shell: number; runs: number; edits: number }>();
       const of = (sessionID: string) => {
@@ -147,7 +209,7 @@ export default Plugin.define({
           }
         }
         if (event.tool === "edit" || event.tool === "write") {
-          if (typeof input.path !== "string" || protect === null || isProtected(root, protect, input.path)) {
+          if (typeof input.path !== "string" || protect === null || isProtected(root, protect, input.path) || inLedgerDir(input.path)) {
             throw new Error("PCM protected path");
           }
         }
@@ -177,14 +239,33 @@ export default Plugin.define({
         }
       });
 
+      // A completed call goes into the ledger under its budget. The command is the one the model
+      // sent, recovered from the sandboxed form.
+      await ctx.tool.hook("execute.after", async (event) => {
+        if (event.status !== "completed") return;
+        const input = (event.input ?? {}) as { command?: unknown; path?: unknown };
+        let k: keyof Ledger | null = null;
+        if (event.tool === "shell") {
+          const command = typeof input.command === "string" && sandbox ? unwrap(input.command, wrapPrefix()) ?? input.command : input.command;
+          k = isRun(command) ? "runs" : "shell";
+        } else if ((event.tool === "edit" || event.tool === "write") && outside(input.path)) k = "edits";
+        if (k === null) return;
+        const l = await ledgerOf(event.sessionID);
+        // The message ID is OpenCode's; the call ID comes from the model and may repeat.
+        l[k].add(`${String(event.messageID)}/${String(event.id)}`);
+        saveLedger(event.sessionID, l);
+      });
+
       // A permission check reserves a unit, so the calls of one step cannot exceed the budget
       // together. No call is running while a request is assembled, so each request resets the
-      // counts to the calls that ran: a call that failed gives its unit back.
-      contextSteps.push((event) => {
+      // counts to the calls that ran: the larger of the ledger's count and the history's, so a call
+      // that failed gives its unit back and a compaction gives none.
+      contextSteps.push(async (event) => {
         const c = of(event.sessionID);
-        c.shell = successesWith(event.messages ?? [], ["shell"], (input) => !isRun(input?.command));
-        c.runs = successesWith(event.messages ?? [], ["shell"], (input) => isRun(input?.command));
-        c.edits = successesWith(event.messages ?? [], ["edit", "write"], (input) => outside(input?.path));
+        const l = await ledgerOf(event.sessionID);
+        c.shell = Math.max(l.shell.size, successesWith(event.messages ?? [], ["shell"], (input) => !isRun(input?.command)));
+        c.runs = Math.max(l.runs.size, successesWith(event.messages ?? [], ["shell"], (input) => isRun(input?.command)));
+        c.edits = Math.max(l.edits.size, successesWith(event.messages ?? [], ["edit", "write"], (input) => outside(input?.path)));
         // Shell stays offered while the shell or the run budget lasts; a call of a used budget is
         // denied above.
         if (c.shell >= limit.shell && c.runs >= limit.runs) delete event.tools.shell;
@@ -319,8 +400,8 @@ export default Plugin.define({
     });
 
     if (ctx.session) {
-      await ctx.session.hook("context", (event) => {
-        for (const step of contextSteps) step(event);
+      await ctx.session.hook("context", async (event) => {
+        for (const step of contextSteps) await step(event);
       });
       await ctx.session.hook("experimental.idle", (event) => {
         for (const drop of forget) drop(event.sessionID);

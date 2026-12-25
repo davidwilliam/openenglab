@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, realpathSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import plugin from "./index.ts";
+
+// A private ledger directory, so that no test writes to the default one.
+const ledgerDir = () => mkdtempSync(join(tmpdir(), "pcm-ledger-"));
 
 async function exercise(options, ids) {
   const entries = ids.map((id) => ({ id }));
@@ -389,14 +395,17 @@ test("scope: commands outside the patterns and protected paths are recognized", 
   for (const [p, expected] of Object.entries(paths)) assert.equal(isProtected(root, ["tests/"], p), expected, p);
 });
 
-async function agent(options) {
-  const hooks = { before: [], evaluate: [], context: [] };
+async function agent(options, sessions = {}) {
+  const hooks = { before: [], after: [], evaluate: [], context: [] };
   await plugin.setup({
-    options: { tools: ["read", "edit", "write", "shell"], ...options },
+    options: { tools: ["read", "edit", "write", "shell"], ledger: ledgerDir(), ...options },
     location: { project: { directory: "/r" } },
-    tool: { transform: async () => {}, hook: async (name, fn) => { if (name === "execute.before") hooks.before.push(fn); } },
+    tool: { transform: async () => {}, hook: async (name, fn) => {
+      if (name === "execute.before") hooks.before.push(fn);
+      if (name === "execute.after") hooks.after.push(fn);
+    } },
     permission: { hook: async (name, fn) => hooks.evaluate.push(fn) },
-    session: { hook: async (name, fn) => { if (name === "context") hooks.context.push(fn); } },
+    session: { hook: async (name, fn) => { if (name === "context") hooks.context.push(fn); }, get: async ({ sessionID }) => sessions[sessionID] ?? { id: sessionID } },
   });
   const blocked = async (tool, input) => {
     try { for (const fn of hooks.before) await fn({ sessionID: "A", tool, input }); return false; } catch { return true; }
@@ -487,10 +496,11 @@ test("agent mode: a scratch area does not use the change budget and keeps write 
 });
 
 test("agent mode: the sandbox option runs an allowed command in a sandbox", async () => {
-  const a = await agent({ budget: { shell: 4, edits: 1 }, commands: ["node scratch/*"], scratch: ["scratch/"], sandbox: true });
+  const ledger = ledgerDir();
+  const a = await agent({ budget: { shell: 4, edits: 1 }, commands: ["node scratch/*"], scratch: ["scratch/"], sandbox: true, ledger });
   const input = { command: "node scratch/a.mjs" };
   for (const fn of a.hooks.before) await fn({ sessionID: "A", tool: "shell", input });
-  assert.match(input.command, /^sandbox-exec -p '\(version 1\)\(allow default\)\(deny file-write\* \(subpath "\/r"\)\)\(allow file-write\* \(subpath "\/r\/scratch"\)\)\(deny file-write-create \(vnode-type SYMLINK\)\)\(deny file-link\)' sh -c 'node scratch\/a.mjs'$/);
+  assert.equal(input.command, `sandbox-exec -p '(version 1)(allow default)(deny file-write* (subpath "/r"))(allow file-write* (subpath "/r/scratch"))(deny file-write-create (vnode-type SYMLINK))(deny file-link)(deny file-write* (subpath "${realpathSync(ledger)}"))' sh -c 'node scratch/a.mjs'`);
   const plain = await agent({ budget: { shell: 4, edits: 1 }, commands: ["node scratch/*"], scratch: ["scratch/"] });
   const unchanged = { command: "node scratch/a.mjs" };
   for (const fn of plain.hooks.before) await fn({ sessionID: "A", tool: "shell", input: unchanged });
@@ -542,7 +552,7 @@ test("every mode removes tools outside the configuration, such as execute", asyn
     { tools: ["read", "edit", "write", "shell"], budget: { shell: 1, edits: 1 }, commands: ["x"] }]) {
     const contexts = [];
     await plugin.setup({
-      options, location: { project: { directory: "/r" } },
+      options: { ...options, ledger: ledgerDir() }, location: { project: { directory: "/r" } },
       tool: { transform: async () => {}, hook: async () => {} },
       permission: { hook: async () => {} },
       session: { hook: async (name, fn) => { if (name === "context") contexts.push(fn); } },
@@ -551,4 +561,53 @@ test("every mode removes tools outside the configuration, such as execute", asyn
     for (const fn of contexts) await fn(event);
     assert.ok(Object.keys(event.tools).every((t) => options.tools.includes(t)), JSON.stringify(options));
   }
+});
+
+test("agent mode: the ledger keeps the budget across a compaction, a restart and a fork", async () => {
+  const ledger = ledgerDir();
+  const options = { budget: { shell: 2, edits: 1, runs: 1 }, commands: ["node --test", "node scratch/*"], runs: ["node scratch/*"], scratch: ["scratch/"], sandbox: true, ledger };
+  const all = { read: {}, edit: {}, write: {}, shell: {} };
+  // Runs a call through execute.before, the permission check and execute.after; returns the effect.
+  const call = async (a, sessionID, id, tool, input, status = "completed") => {
+    for (const fn of a.hooks.before) await fn({ sessionID, tool, input });
+    const event = { sessionID, action: tool === "write" ? "edit" : tool, resources: [tool === "shell" ? input.command : input.path], effect: "allow" };
+    for (const fn of a.hooks.evaluate) await fn(event);
+    if (event.effect !== "deny") for (const fn of a.hooks.after) await fn({ sessionID, tool, messageID: "m" + id, id: "call_0", input, status });
+    return event.effect;
+  };
+  const request = async (a, sessionID, messages = []) => {
+    const event = { sessionID, tools: { ...all }, system: [], messages: [prompt, ...messages] };
+    for (const fn of a.hooks.context) await fn(event);
+    return Object.keys(event.tools);
+  };
+  const a = await agent(options);
+  await request(a, "S");
+  assert.deepEqual([await call(a, "S", "1", "shell", { command: "node --test" }), await call(a, "S", "2", "shell", { command: "node --test" }),
+    await call(a, "S", "3", "write", { path: "src/a.mjs" }), await call(a, "S", "4", "shell", { command: "node scratch/a.mjs" }),
+    await call(a, "S", "5", "write", { path: "scratch/b.mjs" })], ["allow", "allow", "allow", "allow", "allow"]);
+  // A compaction: the next request carries no results. Every budget stays used.
+  assert.deepEqual(await request(a, "S"), ["read", "edit", "write"]);
+  assert.deepEqual([await call(a, "S", "6", "shell", { command: "node --test" }), await call(a, "S", "7", "write", { path: "src/b.mjs" })], ["deny", "deny"]);
+  // A restart: a new instance reads the ledger.
+  const b = await agent(options);
+  assert.deepEqual(await request(b, "S"), ["read", "edit", "write"]);
+  assert.equal(await call(b, "S", "8", "edit", { path: "src/a.mjs" }), "deny");
+  // A fork starts with its parent's ledger; another session starts empty.
+  const c = await agent(options, { F: { id: "F", fork: { sessionID: "S" } } });
+  assert.deepEqual(await request(c, "F"), ["read", "edit", "write"]);
+  assert.deepEqual(await request(c, "T"), ["read", "edit", "write", "shell"]);
+  // A call that failed is not recorded.
+  const d = await agent({ ...options, ledger: ledgerDir() });
+  await request(d, "S");
+  assert.equal(await call(d, "S", "1", "write", { path: "src/a.mjs" }, "error"), "allow");
+  await request(d, "S");
+  assert.equal(await call(d, "S", "2", "write", { path: "src/a.mjs" }), "allow");
+});
+
+test("agent mode: the agent's tools cannot write to the ledger", async () => {
+  const ledger = ledgerDir();
+  const a = await agent({ budget: { shell: 2, edits: 1 }, commands: ["x"], ledger });
+  assert.equal(await a.blocked("write", { path: join(ledger, "S.json") }), true);
+  assert.equal(await a.blocked("edit", { path: join(realpathSync(ledger), "S.json") }), true);
+  assert.equal(await a.blocked("write", { path: "src/a.mjs" }), false);
 });
