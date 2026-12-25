@@ -18,6 +18,7 @@ const GUARANTEES = [
   ['G3 and G4, write then read', 'PCM.writeRead_guarantees', 'proved', 'Read never runs before a successful write, and at most one change runs per session.'],
   ['G5', 'PCM.Checker.valid', 'checked', 'The runs the event checker accepts.'],
   ['G6', 'PCM.Reader.read', 'checked', 'What the result reader returns.'],
+  ['G7', 'PCM.Filter.filter_removes_prefix', 'proved', 'When pcm-filter edits a system part, it removes exactly the Code Mode and skill guidance texts and the blank line between them, and keeps the rest unchanged.'],
 ];
 
 const depth = {};

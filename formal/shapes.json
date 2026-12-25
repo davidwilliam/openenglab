@@ -398,12 +398,12 @@
    "root": "PCM.Checker.valid",
    "status": "checked",
    "statement": "The runs the event checker accepts.",
-   "size": 22,
+   "size": 20,
    "depth": 6,
    "width": [
     5,
-    8,
-    4,
+    7,
+    3,
     3,
     1,
     1
@@ -413,7 +413,7 @@
    "kinds": {
     "structure": 1,
     "inductive": 4,
-    "def": 14,
+    "def": 12,
     "theorem": 3
    },
    "members": [
@@ -430,10 +430,8 @@
     "PCM.Checker.instDecidableEqKind.decEq",
     "PCM.Checker.instDecidableEqReason",
     "PCM.Checker.instDecidableEqSess",
-    "PCM.Checker.instInhabitedEvent",
-    "PCM.Checker.instInhabitedEvent.default",
-    "PCM.Checker.isFinish",
     "PCM.Checker.isTool",
+    "PCM.Checker.steps",
     "PCM.Checker.toolName",
     "PCM.Tool",
     "PCM.Tool.ofNat",
@@ -446,12 +444,12 @@
    "root": "PCM.Reader.read",
    "status": "checked",
    "statement": "What the result reader returns.",
-   "size": 29,
+   "size": 27,
    "depth": 7,
    "width": [
     7,
-    9,
-    5,
+    8,
+    4,
     4,
     2,
     1,
@@ -462,7 +460,7 @@
    "kinds": {
     "structure": 1,
     "inductive": 6,
-    "def": 18,
+    "def": 16,
     "theorem": 4
    },
    "members": [
@@ -479,10 +477,8 @@
     "PCM.Checker.instDecidableEqKind.decEq",
     "PCM.Checker.instDecidableEqReason",
     "PCM.Checker.instDecidableEqSess",
-    "PCM.Checker.instInhabitedEvent",
-    "PCM.Checker.instInhabitedEvent.default",
-    "PCM.Checker.isFinish",
     "PCM.Checker.isTool",
+    "PCM.Checker.steps",
     "PCM.Checker.toolName",
     "PCM.Checker.valid",
     "PCM.Reader.Sym",
@@ -496,104 +492,380 @@
     "PCM.Tool.ofNat_ctorIdx",
     "PCM.instDecidableEqTool"
    ]
+  },
+  {
+   "id": "G7",
+   "root": "PCM.Filter.filter_removes_prefix",
+   "status": "proved",
+   "statement": "When pcm-filter edits a system part, it removes exactly the Code Mode and skill guidance texts and the blank line between them, and keeps the rest unchanged.",
+   "size": 12,
+   "depth": 5,
+   "width": [
+    2,
+    4,
+    3,
+    2,
+    1
+   ],
+   "assumptions": [],
+   "holes": [],
+   "kinds": {
+    "inductive": 1,
+    "def": 8,
+    "theorem": 3
+   },
+   "members": [
+    "PCM.Filter.Source",
+    "PCM.Filter.Source.ofNat",
+    "PCM.Filter.Source.ofNat_ctorIdx",
+    "PCM.Filter.filter",
+    "PCM.Filter.instDecidableEqSource",
+    "PCM.Filter.key",
+    "PCM.Filter.sep",
+    "PCM.Filter.sep_cons",
+    "PCM.Filter.text",
+    "PCM.Filter.texts",
+    "PCM.Filter.texts_length",
+    "PCM.Filter.wellFormed"
+   ]
   }
  ],
  "nodes": [
   {
-   "name": "PCM.Reader.read",
-   "kind": "def",
-   "module": "PCM.Checker",
+   "name": "PCM.Filter.filter_removes_prefix",
+   "kind": "theorem",
+   "module": "PCM.Filter",
    "lines": [
-    93,
-    105
+    65,
+    90
    ],
    "deps": [
-    "PCM.Tool",
-    "PCM.Checker.Event",
-    "PCM.Checker.Reason",
-    "PCM.Checker.Sess",
-    "PCM.Checker.valid",
-    "PCM.Reader.Sym",
-    "PCM.Reader.Text",
-    "PCM.Reader.instDecidableEqText",
-    "PCM.Reader.kind"
+    "PCM.Filter.Source",
+    "PCM.Filter.filter",
+    "PCM.Filter.instDecidableEqSource",
+    "PCM.Filter.key",
+    "PCM.Filter.sep",
+    "PCM.Filter.sep_cons",
+    "PCM.Filter.text",
+    "PCM.Filter.texts",
+    "PCM.Filter.texts_length",
+    "PCM.Filter.wellFormed"
    ],
    "hole": null
   },
   {
-   "name": "PCM.Reader.kind",
+   "name": "PCM.Filter.wellFormed",
+   "kind": "def",
+   "module": "PCM.Filter",
+   "lines": [
+    34,
+    38
+   ],
+   "deps": [
+    "PCM.Filter.Source",
+    "PCM.Filter.key",
+    "PCM.Filter.text"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Filter.text",
+   "kind": "def",
+   "module": "PCM.Filter",
+   "lines": [
+    21,
+    26
+   ],
+   "deps": [
+    "PCM.Filter.Source"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Filter.Source",
+   "kind": "inductive",
+   "module": "PCM.Filter",
+   "lines": [
+    10,
+    12
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Filter.key",
+   "kind": "def",
+   "module": "PCM.Filter",
+   "lines": [
+    14,
+    19
+   ],
+   "deps": [
+    "PCM.Filter.Source"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Filter.texts_length",
+   "kind": "theorem",
+   "module": "PCM.Filter",
+   "lines": [
+    58,
+    63
+   ],
+   "deps": [
+    "PCM.Filter.Source",
+    "PCM.Filter.key",
+    "PCM.Filter.text",
+    "PCM.Filter.texts",
+    "PCM.Filter.wellFormed"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Filter.texts",
+   "kind": "def",
+   "module": "PCM.Filter",
+   "lines": [
+    40,
+    40
+   ],
+   "deps": [
+    "PCM.Filter.Source",
+    "PCM.Filter.text"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Filter.sep_cons",
+   "kind": "theorem",
+   "module": "PCM.Filter",
+   "lines": [
+    53,
+    56
+   ],
+   "deps": [
+    "PCM.Filter.sep"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Filter.sep",
+   "kind": "def",
+   "module": "PCM.Filter",
+   "lines": [
+    28,
+    32
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Filter.instDecidableEqSource",
+   "kind": "def",
+   "module": "PCM.Filter",
+   "lines": [
+    12,
+    12
+   ],
+   "deps": [
+    "PCM.Filter.Source",
+    "PCM.Filter.Source.ofNat",
+    "PCM.Filter.Source.ofNat_ctorIdx"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Filter.Source.ofNat_ctorIdx",
+   "kind": "theorem",
+   "module": "PCM.Filter",
+   "lines": null,
+   "deps": [
+    "PCM.Filter.Source",
+    "PCM.Filter.Source.ofNat"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Filter.Source.ofNat",
+   "kind": "def",
+   "module": "PCM.Filter",
+   "lines": null,
+   "deps": [
+    "PCM.Filter.Source"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Filter.filter",
+   "kind": "def",
+   "module": "PCM.Filter",
+   "lines": [
+    42,
+    51
+   ],
+   "deps": [
+    "PCM.Filter.Source",
+    "PCM.Filter.instDecidableEqSource",
+    "PCM.Filter.sep",
+    "PCM.Filter.texts",
+    "PCM.Filter.wellFormed"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.algorithm_eq_valid",
+   "kind": "theorem",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    158,
+    170
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.instDecidableEqTool",
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason",
+    "PCM.Checker.Sess",
+    "PCM.Checker.algorithm",
+    "PCM.Checker.all_some_session",
+    "PCM.Checker.anyMarkup",
+    "PCM.Checker.completedOk",
+    "PCM.Checker.finishOk",
+    "PCM.Checker.groupsOk",
+    "PCM.Checker.groupsOk_false",
+    "PCM.Checker.instDecidableEqKind",
+    "PCM.Checker.instDecidableEqReason",
+    "PCM.Checker.instDecidableEqSess",
+    "PCM.Checker.isTool",
+    "PCM.Checker.kindOk",
+    "PCM.Checker.not_any_markup",
+    "PCM.Checker.pass",
+    "PCM.Checker.pass_eq",
+    "PCM.Checker.steps",
+    "PCM.Checker.toolCount",
+    "PCM.Checker.toolName",
+    "PCM.Checker.toolsOf",
+    "PCM.Checker.valid",
+    "PCM.Checker.verdict",
+    "PCM.Checker.verdict_ite"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.verdict_ite",
+   "kind": "theorem",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    144,
+    146
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.instDecidableEqTool",
+    "PCM.Checker.verdict"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.verdict",
+   "kind": "def",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    30,
+    33
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.instDecidableEqTool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.instDecidableEqTool",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    11,
+    11
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Tool.ofNat",
+    "PCM.Tool.ofNat_ctorIdx"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Tool.ofNat_ctorIdx",
+   "kind": "theorem",
+   "module": "PCM.Model",
+   "lines": null,
+   "deps": [
+    "PCM.Tool",
+    "PCM.Tool.ofNat"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Tool.ofNat",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": null,
+   "deps": [
+    "PCM.Tool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Tool",
+   "kind": "inductive",
+   "module": "PCM.Model",
+   "lines": [
+    10,
+    11
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.valid",
    "kind": "def",
    "module": "PCM.Checker",
    "lines": [
-    87,
-    91
+    49,
+    66
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.instDecidableEqTool",
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason",
+    "PCM.Checker.Sess",
+    "PCM.Checker.instDecidableEqKind",
+    "PCM.Checker.instDecidableEqReason",
+    "PCM.Checker.instDecidableEqSess",
+    "PCM.Checker.isTool",
+    "PCM.Checker.steps",
+    "PCM.Checker.toolName"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.toolName",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    47,
+    47
    ],
    "deps": [
     "PCM.Tool",
     "PCM.Checker.Kind",
-    "PCM.Checker.Reason",
-    "PCM.Reader.Sym",
-    "PCM.Reader.Text",
-    "PCM.Reader.instDecidableEqText"
+    "PCM.Checker.Reason"
    ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Reader.instDecidableEqText",
-   "kind": "def",
-   "module": "PCM.Checker",
-   "lines": [
-    78,
-    78
-   ],
-   "deps": [
-    "PCM.Reader.Text",
-    "PCM.Reader.Text.ofNat",
-    "PCM.Reader.Text.ofNat_ctorIdx"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Reader.Text.ofNat_ctorIdx",
-   "kind": "theorem",
-   "module": "PCM.Checker",
-   "lines": null,
-   "deps": [
-    "PCM.Reader.Text",
-    "PCM.Reader.Text.ofNat"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Reader.Text.ofNat",
-   "kind": "def",
-   "module": "PCM.Checker",
-   "lines": null,
-   "deps": [
-    "PCM.Reader.Text"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Reader.Text",
-   "kind": "inductive",
-   "module": "PCM.Checker",
-   "lines": [
-    76,
-    78
-   ],
-   "deps": [],
-   "hole": null
-  },
-  {
-   "name": "PCM.Reader.Sym",
-   "kind": "inductive",
-   "module": "PCM.Checker",
-   "lines": [
-    80,
-    85
-   ],
-   "deps": [],
    "hole": null
   },
   {
@@ -619,54 +891,30 @@
    "hole": null
   },
   {
-   "name": "PCM.Tool",
-   "kind": "inductive",
-   "module": "PCM.Model",
-   "lines": [
-    10,
-    11
-   ],
-   "deps": [],
-   "hole": null
-  },
-  {
-   "name": "PCM.Checker.valid",
-   "kind": "def",
-   "module": "PCM.Checker",
-   "lines": [
-    38,
-    58
-   ],
-   "deps": [
-    "PCM.Tool",
-    "PCM.instDecidableEqTool",
-    "PCM.Checker.Event",
-    "PCM.Checker.Kind",
-    "PCM.Checker.Reason",
-    "PCM.Checker.Sess",
-    "PCM.Checker.instDecidableEqKind",
-    "PCM.Checker.instDecidableEqReason",
-    "PCM.Checker.instDecidableEqSess",
-    "PCM.Checker.instInhabitedEvent",
-    "PCM.Checker.isFinish",
-    "PCM.Checker.isTool",
-    "PCM.Checker.toolName"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Checker.toolName",
+   "name": "PCM.Checker.steps",
    "kind": "def",
    "module": "PCM.Checker",
    "lines": [
     36,
-    36
+    45
    ],
    "deps": [
     "PCM.Tool",
+    "PCM.Checker.Event",
     "PCM.Checker.Kind",
     "PCM.Checker.Reason"
    ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.Event",
+   "kind": "structure",
+   "module": "PCM.Checker",
+   "lines": [
+    29,
+    32
+   ],
+   "deps": [],
    "hole": null
   },
   {
@@ -682,69 +930,6 @@
     "PCM.Checker.Kind",
     "PCM.Checker.Reason"
    ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Checker.isFinish",
-   "kind": "def",
-   "module": "PCM.Checker",
-   "lines": [
-    35,
-    35
-   ],
-   "deps": [
-    "PCM.Tool",
-    "PCM.Checker.Kind",
-    "PCM.Checker.Reason"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Checker.instInhabitedEvent",
-   "kind": "def",
-   "module": "PCM.Checker",
-   "lines": [
-    32,
-    32
-   ],
-   "deps": [
-    "PCM.Checker.Event",
-    "PCM.Checker.instInhabitedEvent.default"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Checker.instInhabitedEvent.default",
-   "kind": "def",
-   "module": "PCM.Checker",
-   "lines": null,
-   "deps": [
-    "PCM.Checker.Event",
-    "PCM.Checker.Kind",
-    "PCM.Checker.Sess"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Checker.Sess",
-   "kind": "inductive",
-   "module": "PCM.Checker",
-   "lines": [
-    12,
-    13
-   ],
-   "deps": [],
-   "hole": null
-  },
-  {
-   "name": "PCM.Checker.Event",
-   "kind": "structure",
-   "module": "PCM.Checker",
-   "lines": [
-    29,
-    32
-   ],
-   "deps": [],
    "hole": null
   },
   {
@@ -781,6 +966,17 @@
    "deps": [
     "PCM.Checker.Sess"
    ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.Sess",
+   "kind": "inductive",
+   "module": "PCM.Checker",
+   "lines": [
+    12,
+    13
+   ],
+   "deps": [],
    "hole": null
   },
   {
@@ -864,39 +1060,423 @@
    "hole": null
   },
   {
-   "name": "PCM.instDecidableEqTool",
+   "name": "PCM.Checker.toolsOf",
    "kind": "def",
-   "module": "PCM.Model",
+   "module": "PCM.CheckerProof",
    "lines": [
-    11,
-    11
+    59,
+    59
    ],
    "deps": [
     "PCM.Tool",
-    "PCM.Tool.ofNat",
-    "PCM.Tool.ofNat_ctorIdx"
+    "PCM.Checker.Event",
+    "PCM.Checker.toolName"
    ],
    "hole": null
   },
   {
-   "name": "PCM.Tool.ofNat_ctorIdx",
-   "kind": "theorem",
-   "module": "PCM.Model",
-   "lines": null,
-   "deps": [
-    "PCM.Tool",
-    "PCM.Tool.ofNat"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Tool.ofNat",
+   "name": "PCM.Checker.toolCount",
    "kind": "def",
-   "module": "PCM.Model",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    47,
+    47
+   ],
+   "deps": [
+    "PCM.Checker.Event",
+    "PCM.Checker.isTool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.pass_eq",
+   "kind": "theorem",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    67,
+    84
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason",
+    "PCM.Checker.Sess",
+    "PCM.Checker.anyMarkup",
+    "PCM.Checker.completedOk",
+    "PCM.Checker.dropLast_all_cons",
+    "PCM.Checker.finishOk",
+    "PCM.Checker.groupsOk",
+    "PCM.Checker.instDecidableEqKind",
+    "PCM.Checker.instDecidableEqReason",
+    "PCM.Checker.instDecidableEqSess",
+    "PCM.Checker.kindOk",
+    "PCM.Checker.pass",
+    "PCM.Checker.text_beq",
+    "PCM.Checker.toolsOf"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.text_beq",
+   "kind": "theorem",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    61,
+    61
+   ],
+   "deps": [
+    "PCM.Checker.Kind",
+    "PCM.Checker.instDecidableEqKind"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.pass",
+   "kind": "def",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    12,
+    28
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason",
+    "PCM.Checker.Sess",
+    "PCM.Checker.instDecidableEqReason",
+    "PCM.Checker.instDecidableEqSess"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.kindOk",
+   "kind": "def",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    43,
+    44
+   ],
+   "deps": [
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.instDecidableEqKind"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.groupsOk",
+   "kind": "def",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    49,
+    56
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.finishOk",
+   "kind": "def",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    46,
+    46
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason",
+    "PCM.Checker.instDecidableEqReason"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.dropLast_all_cons",
+   "kind": "theorem",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    63,
+    65
+   ],
+   "deps": [
+    "PCM.Checker.Event"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.completedOk",
+   "kind": "def",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    45,
+    45
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.anyMarkup",
+   "kind": "def",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    58,
+    58
+   ],
+   "deps": [
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.instDecidableEqKind"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.not_any_markup",
+   "kind": "theorem",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    152,
+    156
+   ],
+   "deps": [
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.instDecidableEqKind"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.groupsOk_false",
+   "kind": "theorem",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    137,
+    142
+   ],
+   "deps": [
+    "PCM.Checker.Event",
+    "PCM.Checker.groupsOk",
+    "PCM.Checker.groupsOk_eq",
+    "PCM.Checker.steps",
+    "PCM.Checker.steps_ne_nil",
+    "PCM.Checker.toolCount"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.steps_ne_nil",
+   "kind": "theorem",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    86,
+    93
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason",
+    "PCM.Checker.steps"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.groupsOk_eq",
+   "kind": "theorem",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    103,
+    135
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason",
+    "PCM.Checker.groupsOk",
+    "PCM.Checker.isTool",
+    "PCM.Checker.steps",
+    "PCM.Checker.steps_ne_nil",
+    "PCM.Checker.toolCount",
+    "PCM.Checker.toolCount_cons_other",
+    "PCM.Checker.toolCount_cons_tool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.toolCount_cons_tool",
+   "kind": "theorem",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    95,
+    97
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason",
+    "PCM.Checker.isTool",
+    "PCM.Checker.toolCount"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.toolCount_cons_other",
+   "kind": "theorem",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    99,
+    101
+   ],
+   "deps": [
+    "PCM.Checker.Event",
+    "PCM.Checker.isTool",
+    "PCM.Checker.toolCount"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.all_some_session",
+   "kind": "theorem",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    148,
+    150
+   ],
+   "deps": [
+    "PCM.Checker.Event",
+    "PCM.Checker.Sess",
+    "PCM.Checker.instDecidableEqSess"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Checker.algorithm",
+   "kind": "def",
+   "module": "PCM.CheckerProof",
+   "lines": [
+    35,
+    39
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Event",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason",
+    "PCM.Checker.instDecidableEqKind",
+    "PCM.Checker.pass",
+    "PCM.Checker.verdict"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Reader.read",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    101,
+    113
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Event",
+    "PCM.Checker.Reason",
+    "PCM.Checker.Sess",
+    "PCM.Checker.valid",
+    "PCM.Reader.Sym",
+    "PCM.Reader.Text",
+    "PCM.Reader.instDecidableEqText",
+    "PCM.Reader.kind"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Reader.kind",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    95,
+    99
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Checker.Kind",
+    "PCM.Checker.Reason",
+    "PCM.Reader.Sym",
+    "PCM.Reader.Text",
+    "PCM.Reader.instDecidableEqText"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Reader.instDecidableEqText",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": [
+    86,
+    86
+   ],
+   "deps": [
+    "PCM.Reader.Text",
+    "PCM.Reader.Text.ofNat",
+    "PCM.Reader.Text.ofNat_ctorIdx"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Reader.Text.ofNat_ctorIdx",
+   "kind": "theorem",
+   "module": "PCM.Checker",
    "lines": null,
    "deps": [
-    "PCM.Tool"
+    "PCM.Reader.Text",
+    "PCM.Reader.Text.ofNat"
    ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Reader.Text.ofNat",
+   "kind": "def",
+   "module": "PCM.Checker",
+   "lines": null,
+   "deps": [
+    "PCM.Reader.Text"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Reader.Text",
+   "kind": "inductive",
+   "module": "PCM.Checker",
+   "lines": [
+    84,
+    86
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Reader.Sym",
+   "kind": "inductive",
+   "module": "PCM.Checker",
+   "lines": [
+    88,
+    93
+   ],
+   "deps": [],
    "hole": null
   },
   {

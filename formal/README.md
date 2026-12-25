@@ -5,7 +5,8 @@ Lean 4.35.0 models of the PCM plugins and machine-checked proofs of what they gu
 - [`PCM/Model.lean`](PCM/Model.lean) models `pcm-tools` in single-command mode: the plugin's decisions, and how OpenCode runs requests, tool calls, idle sessions and restarts around them.
 - [`PCM/Pair.lean`](PCM/Pair.lean) models `pcm-tools` with a pair of tools (read then edit, or write then read), including the single-change limit.
 - [`PCM/Spec.lean`](PCM/Spec.lean) states the guarantees and lists the assumptions about OpenCode they rest on.
-- [`PCM/Checker.lean`](PCM/Checker.lean) specifies which runs the event checker accepts and what the result reader returns.
+- [`PCM/Checker.lean`](PCM/Checker.lean) specifies which runs the event checker accepts and what the result reader returns, and [`PCM/CheckerProof.lean`](PCM/CheckerProof.lean) proves that the checker's algorithm meets that specification.
+- [`PCM/Filter.lean`](PCM/Filter.lean) specifies `pcm-filter` and proves what an edit removes.
 - [`PCM/Proofs.lean`](PCM/Proofs.lean) and [`PCM/PairProofs.lean`](PCM/PairProofs.lean) prove them.
 
 | Guarantee | Statement | Status |
@@ -14,10 +15,12 @@ Lean 4.35.0 models of the PCM plugins and machine-checked proofs of what they gu
 | G2 | In single-command mode, at most one shell call runs per session, over every sequence of requests, tool calls, idle events and restarts | Proved for the history-based design (`fromHistory_OneCommand`). The earlier memory-only design fails it after a restart (`memoryOnly_breaks_OneCommand`, a kernel-checked counterexample). |
 | G3 | With a pair of tools, the second tool never runs before the first has run successfully | Proved for both configurations (`readEdit_guarantees`, `writeRead_guarantees`), from a general theorem for any pair whose tools need different permissions (`inOrder`). |
 | G4 | With a pair of tools, at most one change (write or edit) runs per session | Proved for every pair (`oneChange`). |
-| G5 | The event checker accepts a run exactly when its last event is a normal stop, all events share one session, no event is an error, unknown or malformed, no text contains tool-call markup, every tool call completed, the tools are the expected ones in order, every earlier step ended with tool calls, and in sequential mode no two tool calls share a step | Specified (`Checker.valid`). Checked, not proved: the script agrees with the specification on every run of up to five events. |
+| G5 | The event checker accepts a run exactly when its last event is a normal stop, all events share one session, no event is an error, unknown or malformed, no text contains tool-call markup, every tool call completed, the tools are the expected ones in order, every earlier step ended with tool calls, and in sequential mode no two tool calls share a step | Specified (`Checker.valid`). Proved that the checker's algorithm, written in Lean as in the script, meets it for runs of any length (`algorithm_eq_valid`). The script agrees with the specification on every run of up to six events. |
 | G6 | The result reader returns a result only for a run the checker accepts with one shell call, the requested command, exit status 0 and complete output; the output it returns is the recorded shell output; and `replyMatches` holds exactly when the reply equals that output, or `No output.` for empty output, ignoring trailing newlines and one Markdown code block around the whole reply | Specified (`Reader.read`). Checked, not proved: the script agrees with the specification on every run of up to five events. |
 
-G1 to G4 are proved about the models for runs of any length. G5 and G6 are specifications against which the scripts are checked on every run up to a bounded length; the model abstracts assistant text to whether it contains markup, so a tag split across two text events is outside it.
+| G7 | When `pcm-filter` edits a system part, it removes exactly the Code Mode and skill guidance texts and the blank line between them, keeps the rest unchanged, and edits only when the sources have the expected structure | Proved (`filter_removes_prefix`); the plugin agrees with the specification on every source list of up to six entries. |
+
+G1 to G4 and G7 are proved about the models for runs of any length, and G5 is proved for the checker's algorithm. G6 is a specification against which the reader is checked on every run up to a bounded length; the model abstracts assistant text to whether it contains markup, so a tag split across two text events is outside it.
 
 The proofs depend only on Lean's standard axioms `propext` and `Quot.sound`.
 
@@ -55,6 +58,8 @@ The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/dif
 | Event checker with the sequential rule crossed (control) | 165,480 | 9 |
 | Result reader against `Reader.read` | 813,615 | 0 |
 | Result reader with empty and non-empty output crossed (control) | 54,240 | 162 |
+| `pcm-filter` against `Filter.filter`, both prompt forms | 274,512 | 0 |
+| `pcm-filter` with the prompt text crossed (control) | 5,600 | 2 |
 
 `npm run test:formal` runs the lengths above in about a minute. A longer run, with `--length 8` for single-command mode and `--length 6` for the others, covered about 155 million sequences without a mismatch:
 
@@ -78,8 +83,9 @@ The idea and the extraction come from [ProofForge](https://proofforge.dev/), by 
 | G2 fails for the Part 1 design | proved | 31 | 7 | 4 | 0 |
 | G3 and G4, read then edit | proved | 66 | 11 | 4 | 0 |
 | G3 and G4, write then read | proved | 66 | 11 | 4 | 0 |
-| G5 | checked | 22 | 6 | 0 | 0 |
-| G6 | checked | 29 | 7 | 0 | 0 |
+| G5 | checked | 20 | 6 | 0 | 0 |
+| G6 | checked | 27 | 7 | 0 | 0 |
+| G7 | proved | 12 | 5 | 0 | 0 |
 
 Every proved guarantee reaches all four assumptions because each one runs through the model's `step`, which uses all of them. A declaration in a shape is one the guarantee depends on, not necessarily one it logically needs. G5 and G6 are specifications, so their shapes contain only the definitions they are stated in.
 

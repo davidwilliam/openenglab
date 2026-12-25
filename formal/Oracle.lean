@@ -118,12 +118,30 @@ def readerSym (c : Char) : Option Reader.Sym :=
   | 'b' => some (.shell true true false false false)
   | _ => none
 
+def filterSource (c : Char) : Option Filter.Source :=
+  match c with
+  | 'c' => some .codemode | 's' => some .skills | 'k' => some .keep | 'e' => some .emptyKey
+  | 'n' => some .emptyText | 'o' => some .notObject | 'm' => some .missingText | _ => none
+
+/-- `filter` mode: each line is `J:<sources>` (text equals the joined source texts) or
+`X:<sources>` (it does not); prints the new text with newlines as `|`, or `-` for no change. -/
+def filterLine (l : String) : String :=
+  match l.splitOn ":" with
+  | [mode, s] =>
+    let srcs := s.toList.filterMap filterSource
+    let prompt := if mode == "J" then Filter.sep (Filter.texts srcs) else Filter.sep (Filter.texts srcs) ++ "!"
+    match Filter.filter prompt srcs with
+    | some r => r.replace "\n" "|"
+    | none => "-"
+  | _ => "?"
+
 def main (args : List String) : IO Unit := do
   let stdin ← IO.getStdin
   match args.head? with
   | some "read-edit" => loop (fun l => pairTrace Pair.readEdit (l.toList.filterMap pairStep)) stdin
   | some "write-read" => loop (fun l => pairTrace Pair.writeRead (l.toList.filterMap pairStep)) stdin
   | some "checker" => loop checkerLine stdin
+  | some "filter" => loop filterLine stdin
   | some "reader" => loop (fun l => Reader.read (l.toList.filterMap readerSym)) stdin
   | some "memory" => loop (fun l => trace memoryOnly (l.toList.filterMap parseStep)) stdin
   | _ => loop (fun l => trace fromHistory (l.toList.filterMap parseStep)) stdin

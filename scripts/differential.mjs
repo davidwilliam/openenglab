@@ -3,12 +3,13 @@
 // OpenCode hooks that follow the model's assumptions, and the plugin must make the same decision
 // as the model after every step. Requires Node.js 24 and a built oracle (lake build oracle).
 //
-//   node scripts/differential.mjs [--length 6] [--design history|memory|read-edit|write-read|checker|reader]
+//   node scripts/differential.mjs [--length 6] [--design history|memory|read-edit|write-read|checker|reader|filter]
 //
 // --design memory compares the Part 1 plugin (tag part-1) with the memory-only model.
 // read-edit and write-read compare the paired-tool modes (default length 5).
 // checker compares scripts/check-opencode-run.mjs with the specification in formal/PCM/Checker.lean,
-// and reader compares scripts/read-shell-result.mjs with the one in the same file.
+// reader compares scripts/read-shell-result.mjs with the one in the same file, and filter compares
+// plugins/pcm-filter with formal/PCM/Filter.lean.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -54,7 +55,7 @@ async function compareAll(alphabet, max, oracleArgs, toOracle, actual, label, ba
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const design = option('--design', 'history');
-const DESIGNS = ['history', 'memory', 'read-edit', 'write-read', 'checker', 'reader'];
+const DESIGNS = ['history', 'memory', 'read-edit', 'write-read', 'checker', 'reader', 'filter'];
 if (!DESIGNS.includes(design)) {
   console.error(`Unknown design ${design}. Use one of: ${DESIGNS.join(', ')}.`);
   process.exit(2);
@@ -130,6 +131,34 @@ if (design === 'reader') {
     }
   }, 'reader');
   console.log(`reader: ${total} logs up to length ${max}, ${returned} accepted, ${mismatches} mismatches`);
+  process.exit(mismatches ? 1 : 0);
+}
+
+if (design === 'filter') {
+  const { default: filter } = await import(pathToFileURL(root + 'plugins/pcm-filter/index.ts').href);
+  let hook;
+  await filter.setup({ session: { hook: async (name, fn) => { hook = fn; } } });
+  const SOURCE = {
+    c: { key: 'core/codemode', text: 'x' }, s: { key: 'core/skill-guidance', text: 'y' }, k: { key: 'keep', text: 'z' },
+    e: { key: '', text: 'z' }, n: { key: 'keep', text: '' }, o: 42, m: { key: 'keep' },
+  };
+  const max = Number(option('--length', '6'));
+  let total = 0, mismatches = 0;
+  for (const mode of ['J', 'X']) {
+    const [n, m] = await compareAll('csk' + 'enom', max, ['filter'], (s) => `${mode}:${s}`, async (s) => {
+      const instructions = [...s].map((c) => SOURCE[c]);
+      const joined = instructions.map((i) => (typeof i === 'object' && typeof i.text === 'string' ? i.text : null)).filter((x) => x !== null).join('\n\n');
+      const text = mode === 'J' ? joined : joined + '!';
+      const event = {
+        model: { providerID: 'ollama', id: 'qwen3-coder:30b' }, sessionID: 's', messages: [], tools: {}, options: {},
+        system: [{ type: 'text', text, metadata: { experimental: { instructions } } }],
+      };
+      await hook(event);
+      return event.system[0].text === text ? '-' : event.system[0].text.replaceAll('\n', '|');
+    }, mode);
+    total += n; mismatches += m;
+  }
+  console.log(`filter: ${total} source lists up to length ${max}, ${mismatches} mismatches`);
   process.exit(mismatches ? 1 : 0);
 }
 

@@ -102,7 +102,8 @@ def strs (ns : Array Name) : String :=
   let spec : Name := `PCM
   let roots : Array Name := #[`PCM.OnlyShellOffered_all, `PCM.fromHistory_OneCommand,
     `PCM.memoryOnly_breaks_OneCommand, `PCM.inOrder, `PCM.oneChange,
-    `PCM.readEdit_guarantees, `PCM.writeRead_guarantees, `PCM.Checker.valid, `PCM.Reader.read]
+    `PCM.readEdit_guarantees, `PCM.writeRead_guarantees, `PCM.Checker.valid, `PCM.Reader.read, `PCM.Checker.algorithm_eq_valid,
+    `PCM.Filter.filter_removes_prefix]
   let mut queue : Array Name := roots
   let mut done : NameSet := {}
   while h : queue.size > 0 do
