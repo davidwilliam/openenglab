@@ -30,6 +30,15 @@ The model encodes four behaviours of OpenCode 2.6.7 that the proofs rely on, eac
 3. A denied call, or an approval the user rejects, returns an error result.
 4. A restart happens between model steps, never between the permission checks of one step.
 
+`npm run test:assumptions` tests them against the real OpenCode with a scripted model ([`scripts/assumptions/`](../scripts/assumptions/)): a small server that answers OpenCode's chat requests from a fixed script, so the "model" can call a tool that is no longer offered, a denied command or one that needs approval, while a probe plugin records the history each request carries. It needs OpenCode and a running Ollama, which supplies the model's metadata; nothing is generated. With OpenCode 2.6.7:
+
+| Assumption | Result |
+| --- | --- |
+| 1. Refused tool | Passed. The call failed with "Tool is not available for this request", and the next request's history held an error result. |
+| 2. Full history | Passed. A continued session and a fork both carried the earlier shell result. |
+| 3. Denied call | Passed. A denied call failed with "Permission denied" and created nothing. A call that needs approval was rejected in a non-interactive run. Both left an error result in the history. |
+| 4. Restart | Passed for its testable part: a continued session runs in a new process with empty plugin memory. That a restart never falls between the permission checks of one step is not tested. |
+
 ## The model and the plugin
 
 The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/differential.mjs) connects the model to the TypeScript plugin. For single-command mode it enumerates every sequence of up to six steps (requests, idle events, restarts and five kinds of shell call); for each pair, every sequence of up to five steps with read, edit and write calls under the same five permission outcomes. It applies each sequence to the real `pcm-tools` through simulated hooks that follow the assumptions above, and requires the plugin to make the same decision as the model after every step. The [oracle](Oracle.lean) runs the model on the same sequences.

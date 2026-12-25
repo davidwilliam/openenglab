@@ -12,7 +12,8 @@
     "test:scripts": "node --test scripts/*.test.mjs",
     "typecheck": "for p in plugins/*/index.ts; do tsc --strict --noEmit --target esnext --module preserve --moduleResolution bundler --types node \"$p\" || exit 1; done",
     "test:formal": "cd formal && lake build && lake build oracle && cd .. && node scripts/differential.mjs && node scripts/differential.mjs --design memory && node scripts/differential.mjs --design read-edit && node scripts/differential.mjs --design write-read && node scripts/differential.mjs --design checker && node scripts/differential.mjs --design reader",
-    "shapes": "node scripts/shapes.mjs"
+    "shapes": "node scripts/shapes.mjs",
+    "test:assumptions": "node scripts/assumptions/run.mjs"
   },
   "devDependencies": {
     "@opencode/plugin": "2.6.7",

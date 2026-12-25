@@ -1,0 +1,105 @@
+// Tests the four assumptions about OpenCode that the Lean proofs rely on (formal/README.md),
+// against the real OpenCode with a scripted model. Requires OpenCode and a running Ollama (for
+// model metadata only; no inference). Run from the repository root:
+//
+//   node scripts/assumptions/run.mjs
+import { spawn, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { start } from './scripted-model.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const port = 11439;
+const work = mkdtempSync(join(tmpdir(), 'oel-assumptions-'));
+const repo = join(work, 'trial');
+const log = join(work, 'requests.jsonl');
+console.error('Private directory', work);
+const server = await start({ port, log });
+
+spawnSync('git', ['init', '-q', repo]);
+writeFileSync(join(repo, 'README.md'), '# Assumptions\n');
+cpSync(join(root, 'plugins/pcm-tools'), join(work, 'plugins/pcm-tools'), { recursive: true });
+cpSync(join(root, 'scripts/assumptions/probe'), join(work, 'plugins/probe'), { recursive: true });
+const allow = ['git ls-files', 'git hash-object README.md'];
+writeFileSync(join(repo, 'opencode.json'), JSON.stringify({
+  $schema: 'https://opencode.ai/config.json',
+  providers: { ollama: { settings: { baseURL: `http://127.0.0.1:${port}/v1` } } },
+  plugins: [{ package: '../plugins/pcm-tools', options: { tools: ['shell'], singleShell: true } }, '../plugins/probe'],
+  permissions: [
+    { action: '*', resource: '*', effect: 'deny' },
+    ...allow.map((c) => ({ action: 'shell', resource: c, effect: 'allow' })),
+    { action: 'shell', resource: 'touch denied.txt', effect: 'deny' },
+    { action: 'shell', resource: 'touch asked.txt', effect: 'ask' },
+  ],
+  policies: [
+    { action: 'tool.use', resource: '*', effect: 'deny' },
+    ...[...allow, 'touch denied.txt', 'touch asked.txt'].map((c) => ({ action: 'tool.use', resource: 'shell:' + c, effect: 'allow' })),
+  ],
+}, null, 2));
+
+// Asynchronous, so that the scripted model in this process can answer while OpenCode runs.
+function opencode(prompt, extra = []) {
+  return new Promise((resolve) => {
+    const child = spawn('opencode', ['run', '--standalone', '--archived', '--agent', 'build', '--format', 'json',
+      '--model', 'ollama/qwen3-coder:30b', ...extra, prompt], { cwd: repo, stdio: ['ignore', 'pipe', 'ignore'] });
+    let stdout = '';
+    let timedOut = false;
+    child.stdout.on('data', (d) => (stdout += d));
+    const timer = setTimeout(() => { timedOut = true; child.kill('SIGTERM'); }, 60000);
+    child.on('close', (status) => {
+      clearTimeout(timer);
+      const events = stdout.split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return {}; } });
+      resolve({ status, timedOut, events, tools: events.filter((e) => e.type === 'tool_use').map((e) => e.part) });
+    });
+  });
+}
+const probe = () => (existsSync(join(repo, 'probe.jsonl')) ? readFileSync(join(repo, 'probe.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : []);
+const results = [];
+function check(id, assumption, ok, evidence) { results.push({ id, assumption, ok, evidence }); }
+
+// A1: a call to a tool the latest request no longer offers is refused and recorded as an error.
+let r = await opencode('SCENARIO refused\nRun the commands.');
+const [first, second] = r.tools;
+let after = probe().filter((p) => p.sessionID === r.events[0]?.sessionID).at(-1);
+check('A1', 'A tool missing from the latest request is refused, and the refusal is recorded as an error result.',
+  first?.state?.status === 'completed' && second?.state?.status === 'error' && /not available/i.test(second?.state?.error ?? '') &&
+    after?.results?.at(-1)?.type === 'error',
+  `first call ${first?.state?.status}; second call ${second?.state?.status}: ${second?.state?.error}; next request sees ${JSON.stringify(after?.results)}`);
+
+// A3: a denied call does not run and returns an error result.
+r = await opencode('SCENARIO denied\nRun the command.');
+after = probe().filter((p) => p.sessionID === r.events[0]?.sessionID).at(-1);
+check('A3 (deny)', 'A denied call does not run and returns an error result.',
+  r.tools[0]?.state?.status === 'error' && !existsSync(join(repo, 'denied.txt')) && after?.results?.at(-1)?.type === 'error',
+  `call ${r.tools[0]?.state?.status}: ${r.tools[0]?.state?.error}; file created: ${existsSync(join(repo, 'denied.txt'))}; next request sees ${JSON.stringify(after?.results)}`);
+
+// A3, ask: in a non-interactive run nobody can approve, so the call must not run.
+r = await opencode('SCENARIO asked\nRun the command.');
+after = probe().filter((p) => p.sessionID === r.events[0]?.sessionID).at(-1);
+check('A3 (ask)', 'A call that needs approval does not run without it and returns an error result.',
+  !existsSync(join(repo, 'asked.txt')) && (r.timedOut || r.tools[0]?.state?.status === 'error'),
+  r.timedOut ? 'the run waited for approval until the time limit; the file was not created'
+    : `call ${r.tools[0]?.state?.status}: ${r.tools[0]?.state?.error}; file created: ${existsSync(join(repo, 'asked.txt'))}; next request sees ${JSON.stringify(after?.results)}`);
+
+// A2 and A4: a continued session and a fork carry the whole history, in a new process.
+r = await opencode('SCENARIO history\nRun the command.');
+const session = r.events[0]?.sessionID;
+const firstPid = probe().filter((p) => p.sessionID === session).at(-1)?.pid;
+await opencode('Continue.', ['--session', session]);
+const continued = probe().filter((p) => p.sessionID === session).at(-1);
+const forkRun = await opencode('Continue in a fork.', ['--session', session, '--fork']);
+const forked = probe().filter((p) => p.sessionID === forkRun.events[0]?.sessionID).at(-1);
+const carries = (p) => (p?.results ?? []).some((x) => x.name === 'shell' && x.type === 'text');
+check('A2', 'Every request carries the whole history, also in a continued session and in a fork.',
+  carries(continued) && carries(forked) && forked?.sessionID !== session,
+  `continued session sees ${JSON.stringify(continued?.results)}; fork ${forked?.sessionID === session ? 'reused the session ID' : 'has a new session ID'} and sees ${JSON.stringify(forked?.results)}`);
+check('A4', 'A continued session runs in a new process, so the plugin starts with empty memory.',
+  Boolean(firstPid && continued?.pid && firstPid !== continued.pid) && continued.tools.length === 0,
+  `first process ${firstPid}, continued process ${continued?.pid}; the continued request offers ${JSON.stringify(continued?.tools)} because the limit is rebuilt from the history`);
+
+server.close();
+for (const c of results) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.id}  ${c.assumption}\n      ${c.evidence}`);
+console.log('Not tested: that a restart never happens between the permission checks of one model step (A4).');
+process.exitCode = results.every((c) => c.ok) ? 0 : 1;
