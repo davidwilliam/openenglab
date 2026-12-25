@@ -497,6 +497,46 @@ test("agent mode: the sandbox option runs an allowed command in a sandbox", asyn
   assert.equal(unchanged.command, "node scratch/a.mjs");
 });
 
+test("agent mode: runs use their own budget, only under the sandbox", async () => {
+  const options = { budget: { shell: 1, edits: 1, runs: 2 }, commands: ["node --test", "node scratch/*"], runs: ["node scratch/*"], scratch: ["scratch/"] };
+  const check = async (a, command) => {
+    const input = { command };
+    for (const fn of a.hooks.before) await fn({ sessionID: "A", tool: "shell", input });
+    const event = { sessionID: "A", action: "shell", resources: [input.command], effect: "allow" };
+    for (const fn of a.hooks.evaluate) await fn(event);
+    return event.effect;
+  };
+  const a = await agent({ ...options, sandbox: true });
+  assert.deepEqual([await check(a, "node scratch/a.mjs"), await check(a, "node --test"), await check(a, "node scratch/c.mjs"),
+    await check(a, "node --test"), await check(a, "node scratch/b.mjs")], ["allow", "allow", "allow", "deny", "deny"]);
+  // A resource that is not the plugin's wrapped form uses the shell budget.
+  const b = await agent({ ...options, sandbox: true });
+  const raw = async (resources) => {
+    const event = { sessionID: "A", action: "shell", resources, effect: "allow" };
+    for (const fn of b.hooks.evaluate) await fn(event);
+    return event.effect;
+  };
+  assert.deepEqual([await raw(["node scratch/a.mjs"]), await raw(["node scratch/b.mjs"])], ["allow", "deny"]);
+  const sh = (id, command, type = "text") => [
+    { role: "assistant", content: [{ type: "tool-call", name: "shell", id, input: { command } }] },
+    { role: "tool", content: [{ type: "tool-result", name: "shell", id, result: { type, value: "x" } }] },
+  ];
+  const context = async (a, messages) => {
+    const event = { sessionID: "A", tools: { read: {}, edit: {}, write: {}, shell: {} }, system: [], messages: [prompt, ...messages] };
+    for (const fn of a.hooks.context) await fn(event);
+    return Object.keys(event.tools);
+  };
+  const c = await agent({ ...options, sandbox: true });
+  assert.ok((await context(c, [...sh("1", "node --test"), ...sh("2", "node scratch/a.mjs")])).includes("shell"));
+  assert.equal(await check(c, "node --test"), "deny");
+  assert.equal(await check(c, "node scratch/b.mjs"), "allow");
+  assert.ok(!(await context(c, [...sh("1", "node --test"), ...sh("2", "node scratch/a.mjs"), ...sh("3", "node scratch/b.mjs")])).includes("shell"));
+  // Without the sandbox there are no runs: every command uses the shell budget.
+  const d = await agent(options);
+  assert.deepEqual([await check(d, "node scratch/a.mjs"), await check(d, "node scratch/b.mjs")], ["allow", "deny"]);
+  assert.ok(!(await context(d, [...sh("1", "node scratch/a.mjs")])).includes("shell"));
+});
+
 test("every mode removes tools outside the configuration, such as execute", async () => {
   for (const options of [{ tools: ["shell"], singleShell: true }, { tools: ["read", "edit"] }, { tools: ["read", "write", "shell"] },
     { tools: ["read", "edit", "write", "shell"], budget: { shell: 1, edits: 1 }, commands: ["x"] }]) {

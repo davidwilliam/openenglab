@@ -2,37 +2,24 @@ import { Plugin } from "@opencode/plugin";
 import { realpathSync } from "node:fs";
 import { allowed, inScratch, isProtected } from "./scope.ts";
 
-type Part = { type?: string; id?: string; name?: string; input?: { path?: unknown }; result?: { type?: string } };
+type Part = { type?: string; id?: string; name?: string; input?: { path?: unknown; command?: unknown }; result?: { type?: string } };
 type HistoryMessage = { role?: string; content?: ReadonlyArray<Part> };
 
-// Results of the tools that did not fail, in the request history.
-function successes(messages: ReadonlyArray<HistoryMessage>, tools: ReadonlyArray<string>) {
-  let n = 0;
-  for (const message of messages) {
-    if (message.role !== "tool") continue;
-    for (const part of message.content ?? []) {
-      if (part.type === "tool-result" && typeof part.name === "string" && tools.includes(part.name) && part.result?.type !== "error") n++;
-    }
-  }
-  return n;
-}
-
-// Results of write and edit that did not fail and whose path, in the matching call, is outside the
-// scratch area.
-function countedChanges(messages: ReadonlyArray<HistoryMessage>, outside: (path: unknown) => boolean) {
-  const paths = new Map<string, unknown>();
+// Results that did not fail of the given tools whose input, in the matching call, satisfies the test.
+function successesWith(messages: ReadonlyArray<HistoryMessage>, tools: ReadonlyArray<string>, test: (input: Part["input"]) => boolean) {
+  const inputs = new Map<string, Part["input"]>();
   for (const message of messages) {
     if (message.role !== "assistant") continue;
     for (const part of message.content ?? []) {
-      if (part.type === "tool-call" && typeof part.id === "string") paths.set(part.id, part.input?.path);
+      if (part.type === "tool-call" && typeof part.id === "string") inputs.set(part.id, part.input);
     }
   }
   let n = 0;
   for (const message of messages) {
     if (message.role !== "tool") continue;
     for (const part of message.content ?? []) {
-      if (part.type !== "tool-result" || (part.name !== "edit" && part.name !== "write") || part.result?.type === "error") continue;
-      if (outside(typeof part.id === "string" ? paths.get(part.id) : undefined)) n++;
+      if (part.type !== "tool-result" || typeof part.name !== "string" || !tools.includes(part.name) || part.result?.type === "error") continue;
+      if (test(typeof part.id === "string" ? inputs.get(part.id) : undefined)) n++;
     }
   }
   return n;
@@ -52,6 +39,16 @@ function profile(root: string, scratch: ReadonlyArray<string>) {
 }
 
 const shellQuote = (s: string) => "'" + s.replace(/'/g, "'\\''") + "'";
+
+// The command a sandboxed shell call runs, recovered from the command the plugin gave OpenCode, or
+// null when it is not of that form.
+function unwrap(wrapped: string, prefix: string) {
+  if (!wrapped.startsWith(prefix)) return null;
+  const rest = wrapped.slice(prefix.length);
+  if (rest.length < 2 || !rest.startsWith("'") || !rest.endsWith("'")) return null;
+  const command = rest.slice(1, -1).split("'\\''").join("'");
+  return shellQuote(command) === rest ? command : null;
+}
 
 // A non-negative integer option, or 0 when the option is malformed (fail closed).
 const count = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 ? (x as number) : 0);
@@ -112,8 +109,7 @@ export default Plugin.define({
     // paths (formal/PCM/Agent.lean). It replaces the other modes and the single-change limit.
     const agent = ctx.options.budget !== undefined;
     if (agent) {
-      const budget = (ctx.options.budget ?? {}) as { shell?: unknown; edits?: unknown };
-      const limit = { shell: count(budget.shell), edits: count(budget.edits) };
+      const budget = (ctx.options.budget ?? {}) as { shell?: unknown; edits?: unknown; runs?: unknown };
       const commands = strings(ctx.options.commands) ?? [];
       const protect = strings(ctx.options.protect ?? []);
       const root: string = ctx.location?.project?.directory ?? "";
@@ -123,10 +119,15 @@ export default Plugin.define({
         return segs.length > 0 && segs.every((x) => x !== ".." && /^[A-Za-z0-9_.-]+$/.test(x));
       });
       const sandbox = ctx.options.sandbox === true;
+      // Runs (commands the run patterns allow) use their own budget, and only under the sandbox.
+      const runs = sandbox ? strings(ctx.options.runs ?? []) ?? [] : [];
+      const limit = { shell: count(budget.shell), runs: runs.length ? count(budget.runs) : 0, edits: count(budget.edits) };
+      const isRun = (command: unknown) => typeof command === "string" && allowed(runs, command);
+      const wrapPrefix = () => "sandbox-exec -p " + shellQuote(profile(root, scratch)) + " sh -c ";
       const outside = (path: unknown) => typeof path !== "string" || !inScratch(root, scratch, path);
-      const counts = new Map<string, { shell: number; edits: number }>();
+      const counts = new Map<string, { shell: number; runs: number; edits: number }>();
       const of = (sessionID: string) => {
-        if (!counts.has(sessionID)) counts.set(sessionID, { shell: 0, edits: 0 });
+        if (!counts.has(sessionID)) counts.set(sessionID, { shell: 0, runs: 0, edits: 0 });
         return counts.get(sessionID)!;
       };
 
@@ -142,8 +143,7 @@ export default Plugin.define({
           }
           // Runs the command in the sandbox. The transcript keeps the command the model sent.
           if (sandbox) {
-            (event.input as { command: string }).command =
-              "sandbox-exec -p " + shellQuote(profile(root, scratch)) + " sh -c " + shellQuote(input.command);
+            (event.input as { command: string }).command = wrapPrefix() + shellQuote(input.command);
           }
         }
         if (event.tool === "edit" || event.tool === "write") {
@@ -157,10 +157,16 @@ export default Plugin.define({
         if (event.effect === "deny") return;
         const c = of(event.sessionID);
         if (event.action === "shell") {
-          if (c.shell >= limit.shell) {
+          // The resource is the command as execute.before left it; a resource of another form
+          // uses the shell budget.
+          const resources: unknown[] = Array.isArray(event.resources) ? event.resources : [];
+          const sent = resources.length === 1 && typeof resources[0] === "string"
+            ? (sandbox ? unwrap(resources[0], wrapPrefix()) : resources[0]) : null;
+          const k = isRun(sent) ? "runs" : "shell";
+          if (c[k] >= limit[k]) {
             event.effect = "deny";
-            event.message = "PCM shell budget used";
-          } else c.shell++;
+            event.message = k === "runs" ? "PCM run budget used" : "PCM shell budget used";
+          } else c[k]++;
         } else if (event.action === "edit") {
           const resources: unknown[] = Array.isArray(event.resources) ? event.resources : [];
           if (resources.length > 0 && !resources.some(outside)) return;
@@ -176,9 +182,12 @@ export default Plugin.define({
       // counts to the calls that ran: a call that failed gives its unit back.
       contextSteps.push((event) => {
         const c = of(event.sessionID);
-        c.shell = successes(event.messages ?? [], ["shell"]);
-        c.edits = countedChanges(event.messages ?? [], outside);
-        if (c.shell >= limit.shell) delete event.tools.shell;
+        c.shell = successesWith(event.messages ?? [], ["shell"], (input) => !isRun(input?.command));
+        c.runs = successesWith(event.messages ?? [], ["shell"], (input) => isRun(input?.command));
+        c.edits = successesWith(event.messages ?? [], ["edit", "write"], (input) => outside(input?.path));
+        // Shell stays offered while the shell or the run budget lasts; a call of a used budget is
+        // denied above.
+        if (c.shell >= limit.shell && c.runs >= limit.runs) delete event.tools.shell;
         // With a scratch area, write and edit stay offered; a change outside it is denied above.
         if (c.edits >= limit.edits && scratch.length === 0) {
           delete event.tools.edit;
