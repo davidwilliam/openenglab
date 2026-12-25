@@ -11,14 +11,18 @@
 // reader compares scripts/read-shell-result.mjs with the one in the same file, and filter compares
 // plugins/pcm-filter with formal/PCM/Filter.lean. agent compares pcm-tools in agent mode with
 // formal/PCM/Agent.lean (default length 4; --scratch adds a scratch area and --runs a run budget
-// under the sandbox; --control budget|protect|commands|scratch|runs changes one setting of the
-// plugin and must produce mismatches), and scope compares plugins/pcm-tools/scope.ts with
+// under the sandbox; the step K is a compaction that empties the window the next request carries,
+// and the plugin's ledger persists across a restart; --control budget|protect|commands|scratch|runs
+// changes one setting of the plugin and --control after does not run tool.execute.after, and each
+// must produce mismatches), and scope compares plugins/pcm-tools/scope.ts with
 // formal/PCM/Scope.lean on enumerated commands and paths. verdict compares scripts/verdict.mjs with
 // formal/PCM/Verdict.lean (default length 6; --control steps makes the code count a test run in the
 // same step as a change and --control scratch gives it no scratch area, and each must produce
 // mismatches).
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -258,18 +262,23 @@ if (design === 'agent') {
     commands: { commands: ['node *'] },
     scratch: { scratch: [] },
     runs: { runs: [] },
+    after: {},
   };
   const control = option('--control', null);
   if (control !== null && !(control in CONTROLS)) {
     console.error(`Unknown control ${control}. Use one of: ${Object.keys(CONTROLS).join(', ')}.`);
     process.exit(2);
   }
+  const ledger = mkdtempSync(join(tmpdir(), 'pcm-ledger-'));
   const setup = async () => {
-    const hooks = { context: [], idle: [], evaluate: [], before: [] };
+    const hooks = { context: [], idle: [], evaluate: [], before: [], after: [] };
     await tools.setup({
-      options: { tools: ORDER, budget: { shell: 2, edits: 1 }, protect: ['tests/'], ...BASE, ...CONTROLS[control] },
+      options: { tools: ORDER, budget: { shell: 2, edits: 1 }, protect: ['tests/'], ledger, ...BASE, ...CONTROLS[control] },
       location: { project: { directory: '/r' } },
-      tool: { transform: async () => {}, hook: async (name, fn) => { if (name === 'execute.before') hooks.before.push(fn); } },
+      tool: { transform: async () => {}, hook: async (name, fn) => {
+        if (name === 'execute.before') hooks.before.push(fn);
+        if (name === 'execute.after' && control !== 'after') hooks.after.push(fn);
+      } },
       permission: { hook: async (name, fn) => hooks.evaluate.push(fn) },
       session: { hook: async (name, fn) => {
         if (name === 'context') hooks.context.push(fn);
@@ -280,14 +289,18 @@ if (design === 'agent') {
   };
   const max = Number(option('--length', '4'));
   const mode = withRuns ? 'agent-runs' : withScratch ? 'agent-scratch' : 'agent';
-  const [total, mismatches] = await compareAll('RIX' + LETTERS, max, [mode], (s) => s, async (trace) => {
+  const [total, mismatches] = await compareAll('RIXK' + LETTERS, max, [mode], (s) => s, async (trace) => {
+    // Each sequence is a new session: its ledger starts empty and persists across a restart.
+    rmSync(join(ledger, 'S.json'), { force: true });
     let hooks = await setup();
     let offer = [];
     const history = [];
+    let window = [];
     const worlds = [];
-    for (const symbol of trace) {
+    const record = (entry) => { history.push(entry); window.push(entry); };
+    for (const [step, symbol] of [...trace].entries()) {
       if (symbol === 'R') {
-        const event = { sessionID: 'S', tools: { ...Object.fromEntries(ORDER.map((t) => [t, {}])), execute: {} }, system: [], messages: pairMessages(history.map(([t, i, ok]) => [t, ok, t === 'shell' ? { command: TARGETS[i][1] } : { path: TARGETS[i][1] }])), options: {} };
+        const event = { sessionID: 'S', tools: { ...Object.fromEntries(ORDER.map((t) => [t, {}])), execute: {} }, system: [], messages: pairMessages(window.map(([t, i, ok]) => [t, ok, t === 'shell' ? { command: TARGETS[i][1] } : { path: TARGETS[i][1] }])), options: {} };
         for (const fn of hooks.context) await fn(event);
         if (Object.keys(event.tools).some((t) => !ORDER.includes(t))) return 'UNCONFIGURED-TOOL';
         offer = ORDER.filter((t) => t in event.tools);
@@ -297,23 +310,27 @@ if (design === 'agent') {
       } else if (symbol === 'X') {
         hooks = await setup();
         offer = [];
+      } else if (symbol === 'K') {
+        window = [];
       } else {
         const n = LETTERS.indexOf(symbol);
         const [tool, target] = TARGETS[Math.floor(n / 4)];
         const [effect, outcome] = AGENT_EFFECTS[n % 4];
         const index = TARGETS.findIndex(([, x]) => x === target);
-        if (!offer.includes(tool)) history.push([tool, index, false]);
+        if (!offer.includes(tool)) record([tool, index, false]);
         else {
           let blocked = false;
           const input = tool === 'shell' ? { command: target } : { path: target };
           for (const fn of hooks.before) { try { await fn({ sessionID: 'S', tool, input }); } catch { blocked = true; } }
-          if (blocked) history.push([tool, index, false]);
+          if (blocked) record([tool, index, false]);
           else {
             // The resource of a shell check is the command as execute.before left it (A6).
             const event = { sessionID: 'S', action: tool === 'write' ? 'edit' : tool, resources: [tool === 'shell' ? input.command : target], effect };
             for (const fn of hooks.evaluate) await fn(event);
             const runs = event.effect === 'allow';
-            history.push([tool, index, runs && outcome === 'ok']);
+            // A call that ran reports its outcome to tool.execute.after (A8).
+            if (runs) for (const fn of hooks.after) await fn({ sessionID: 'S', tool, messageID: `m${step}`, id: 'call_0', input, status: outcome === 'ok' ? 'completed' : 'error' });
+            record([tool, index, runs && outcome === 'ok']);
           }
         }
       }
@@ -321,6 +338,7 @@ if (design === 'agent') {
     }
     return worlds.join(' ');
   }, 'agent');
+  rmSync(ledger, { recursive: true, force: true });
   console.log(`agent${withRuns ? ' with runs' : withScratch ? ' with scratch' : ''}${control ? ` (control: ${control})` : ''}: ${total} sequences up to length ${max}, ${mismatches} mismatches`);
   process.exit(control ? (mismatches ? 0 : 1) : (mismatches ? 1 : 0));
 }

@@ -136,10 +136,11 @@ def filterLine (l : String) : String :=
   | _ => "?"
 
 
-/-! Agent mode. A step is `R`, `I`, `X` or a call letter: the 28 letters of `agentLetters`, four per
-tool and target in the order of `agentTargets`, each as allowed and succeeding, allowed and failing,
-asked and rejected, and denied. The configuration is fixed: all four tools, two shell calls, one
-change, root `/r`, `tests/` protected, commands `node --test *`. A world is printed as
+/-! Agent mode. A step is `R`, `I`, `X`, `K` (a compaction that leaves the window empty) or a call
+letter: the 28 letters of `agentLetters`, four per tool and target in the order of `agentTargets`,
+each as allowed and succeeding, allowed and failing, asked and rejected, and denied. The
+configuration is fixed: all four tools, two shell calls, one change, root `/r`, `tests/` protected,
+commands `node --test *`. A world is printed as
 `<offer>:<history>`, each history entry as a tool letter, the target's index and `+` or `!`.
 
 Mode `agent-scratch` adds three targets (a scratch write, a change that leaves the scratch area
@@ -168,6 +169,7 @@ def agentStep (c : Char) : Option Agent.Step :=
   | 'R' => some .request
   | 'I' => some .idle
   | 'X' => some .restart
+  | 'K' => some (.compact [])
   | _ =>
     match agentLetters.idxOf? c with
     | some n =>
