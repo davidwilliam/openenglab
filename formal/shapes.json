@@ -504,8 +504,8 @@
    "kind": "def",
    "module": "PCM.Checker",
    "lines": [
-    92,
-    102
+    93,
+    105
    ],
    "deps": [
     "PCM.Tool",
@@ -525,8 +525,8 @@
    "kind": "def",
    "module": "PCM.Checker",
    "lines": [
-    86,
-    90
+    87,
+    91
    ],
    "deps": [
     "PCM.Tool",
@@ -543,8 +543,8 @@
    "kind": "def",
    "module": "PCM.Checker",
    "lines": [
-    77,
-    77
+    78,
+    78
    ],
    "deps": [
     "PCM.Reader.Text",
@@ -580,7 +580,7 @@
    "module": "PCM.Checker",
    "lines": [
     76,
-    77
+    78
    ],
    "deps": [],
    "hole": null
@@ -590,8 +590,8 @@
    "kind": "inductive",
    "module": "PCM.Checker",
    "lines": [
-    79,
-    84
+    80,
+    85
    ],
    "deps": [],
    "hole": null

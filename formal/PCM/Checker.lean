@@ -73,7 +73,8 @@ empty output and status; text events are `x`, `No output.`, `y` or text with mar
 -/
 namespace PCM.Reader
 
-inductive Text | x | noOutput | y | markup
+/-- `fencedX` and `fencedNoOutput` are `x` and `No output.` inside one Markdown code block. -/
+inductive Text | x | noOutput | y | markup | fencedX | fencedNoOutput
   deriving DecidableEq, Repr
 
 inductive Sym
@@ -97,7 +98,9 @@ def read (evs : List Sym) : String :=
   match evs.find? (fun | .shell .. => true | _ => false) with
   | some (.shell requested exit0 truncated empty _) =>
       if requested && exit0 && !truncated then
-        (if empty then "E" else "X") ++ (if texts == [if empty then Text.noOutput else Text.x] then "1" else "0")
+        let expected := if empty then [Text.noOutput] else [Text.x]
+        let fenced := if empty then [Text.fencedNoOutput] else [Text.fencedX]
+        (if empty then "E" else "X") ++ (if texts == expected || texts == fenced then "1" else "0")
       else "-"
   | _ => "-"
 

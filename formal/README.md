@@ -15,7 +15,7 @@ Lean 4.35.0 models of the PCM plugins and machine-checked proofs of what they gu
 | G3 | With a pair of tools, the second tool never runs before the first has run successfully | Proved for both configurations (`readEdit_guarantees`, `writeRead_guarantees`), from a general theorem for any pair whose tools need different permissions (`inOrder`). |
 | G4 | With a pair of tools, at most one change (write or edit) runs per session | Proved for every pair (`oneChange`). |
 | G5 | The event checker accepts a run exactly when its last event is a normal stop, all events share one session, no event is an error, unknown or malformed, no text contains tool-call markup, every tool call completed, the tools are the expected ones in order, every earlier step ended with tool calls, and in sequential mode no two tool calls share a step | Specified (`Checker.valid`). Checked, not proved: the script agrees with the specification on every run of up to five events. |
-| G6 | The result reader returns a result only for a run the checker accepts with one shell call, the requested command, exit status 0 and complete output; the output it returns is the recorded shell output; and `replyMatches` holds exactly when the reply equals that output, or `No output.` for empty output | Specified (`Reader.read`). Checked, not proved: the script agrees with the specification on every run of up to five events. |
+| G6 | The result reader returns a result only for a run the checker accepts with one shell call, the requested command, exit status 0 and complete output; the output it returns is the recorded shell output; and `replyMatches` holds exactly when the reply equals that output, or `No output.` for empty output, ignoring trailing newlines and one Markdown code block around the whole reply | Specified (`Reader.read`). Checked, not proved: the script agrees with the specification on every run of up to five events. |
 
 G1 to G4 are proved about the models for runs of any length. G5 and G6 are specifications against which the scripts are checked on every run up to a bounded length; the model abstracts assistant text to whether it contains markup, so a tag split across two text events is outside it.
 
@@ -44,8 +44,8 @@ The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/dif
 | Read-then-edit plugin against the write-then-read model (control) | 6,174 | 955 |
 | Event checker against `Checker.valid`, four configurations | 2,316,776 | 0 |
 | Event checker with the sequential rule crossed (control) | 165,480 | 9 |
-| Result reader against `Reader.read` | 402,233 | 0 |
-| Result reader with empty and non-empty output crossed (control) | 30,940 | 86 |
+| Result reader against `Reader.read` | 813,615 | 0 |
+| Result reader with empty and non-empty output crossed (control) | 54,240 | 162 |
 
 The control shows that the comparison detects a difference in behaviour. Run all of it with `npm run test:formal`, which needs Lean on the `PATH`.
 

@@ -31,7 +31,7 @@ The script copies the event checker and its tests into a temporary Git repositor
 node --test --test-reporter=dot scripts/check-opencode-run.test.mjs
 ```
 
-You can run that same command directly to compare the results. The checker currently has 31 tests, so the test runner prints 31 dots on two lines. A zero exit status means the suite passed. The field `replyMatches` indicates whether Qwen reproduced the output, ignoring trailing newlines. A false value warrants inspection even if the shell command succeeded. In the project comparison, Qwen replied `No output.` for this suite in all six sessions, so expect `replyMatches` to be false and read `output` instead.
+You can run that same command directly to compare the results. The checker currently has 31 tests, so the test runner prints 31 dots on two lines. A zero exit status means the suite passed. The field `replyMatches` indicates whether Qwen reproduced the output, ignoring trailing newlines and one Markdown code block around the whole reply. A false value warrants inspection even if the shell command succeeded. In the project comparison, Qwen replied `No output.` for this suite in all six sessions, so expect `replyMatches` to be false and read `output` instead.
 
 ### Calculate a file checksum
 

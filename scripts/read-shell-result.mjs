@@ -13,7 +13,10 @@ export function readShellResult(expected, log) {
   const meta = state.metadata?.metadata;
   if (meta?.exit !== 0 || meta.truncated !== false || typeof state.output !== 'string')
     throw Error('Expected a successful shell event with complete output.');
-  const reply = events.filter(e => e.type === 'text').map(e => e.part.text).join('');
+  const text = events.filter(e => e.type === 'text').map(e => e.part.text).join('');
+  // One Markdown code block around the whole reply is formatting, not content.
+  const fenced = /^```[^\n]*\n([\s\S]*?)\n?```\s*$/.exec(text);
+  const reply = fenced ? fenced[1] : text;
   const reference = state.output === '(no output, exit code 0)' ? 'No output.' : state.output;
   return {
     command: expected, exit: meta.exit, output: state.output,

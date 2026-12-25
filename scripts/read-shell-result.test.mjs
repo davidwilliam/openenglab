@@ -25,6 +25,9 @@ test('returns the shell event intact when the reply is wrong', () => {
   });
 });
 test('recognizes a verbatim reply including the empty-output convention', () => {
+  assert.equal(readShellResult(command, sample({text: '```\none\ntwo\n```'})).replyMatches, true);
+  assert.equal(readShellResult(command, sample({text: '```text\none\ntwo\n```'})).replyMatches, true);
+  assert.equal(readShellResult(command, sample({text: 'Output:\n```\none\ntwo\n```'})).replyMatches, false);
   assert.equal(readShellResult(command, sample({text: 'one\ntwo'})).replyMatches, true);
   assert.equal(readShellResult(command, sample({output: '(no output, exit code 0)'})).replyMatches, true);
 });

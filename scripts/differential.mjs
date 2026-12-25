@@ -80,6 +80,7 @@ if (design === 'reader') {
   const EVENT = {
     S: line('step_start', {}), T: line('text', { text: 'x' }), N: line('text', { text: 'No output.' }),
     Y: line('text', { text: 'y' }), M: line('text', { text: 'x<tool_call>' }),
+    Z: line('text', { text: '```\nx\n```' }), W: line('text', { text: '```\nNo output.\n```' }),
     F: line('step_finish', { reason: 'stop' }), G: line('step_finish', { reason: 'tool-calls' }),
     p: shell(command, 0, false, 'x\n'), q: shell(command, 0, false, '(no output, exit code 0)'),
     r: shell('git diff', 0, false, 'x\n'), u: shell(command, 1, false, 'x\n'), v: shell(command, 0, true, 'x\n'),
