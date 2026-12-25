@@ -8,9 +8,9 @@ import { readShellResult } from './read-shell-result.mjs';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 const command = 'node --test --test-reporter=dot scripts/check-opencode-run.test.mjs';
-// Allow time to load the model on a cold start. OEL_TIMEOUT_MS overrides the limit.
-const timeout = Number(process.env.OEL_TIMEOUT_MS) || 300000;
-const work = mkdtempSync(join(tmpdir(), 'oel-tests-'));
+// Allow time to load the model on a cold start. OPENENGLAB_TIMEOUT_MS overrides the limit.
+const timeout = Number(process.env.OPENENGLAB_TIMEOUT_MS) || 300000;
+const work = mkdtempSync(join(tmpdir(), 'openenglab-tests-'));
 const repo = join(work, 'trial');
 console.error('Private trial directory', work);
 mkdirSync(repo);
@@ -18,7 +18,7 @@ const init = spawnSync('git', ['init', '-q'], { cwd: repo });
 if (init.status !== 0) throw Error('Could not initialize the temporary repository.');
 
 for (const name of ['pcm-tools', 'pcm-shell-guidance']) {
-  cpSync(join(project, 'plugins', name), join(work, 'oel/plugins', name), { recursive: true });
+  cpSync(join(project, 'plugins', name), join(work, 'openenglab/plugins', name), { recursive: true });
 }
 for (const name of ['check-opencode-run.mjs', 'check-opencode-run.test.mjs']) {
   cpSync(join(project, 'scripts', name), join(repo, 'scripts', name));

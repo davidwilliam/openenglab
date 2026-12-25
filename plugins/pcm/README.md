@@ -1,6 +1,6 @@
 # PCM observer
 
-This OpenCode context hook monitors the agent loop and tool continuations. By default it acts only on `ollama/qwen3-coder:30b`. To use another model, list provider and model IDs in `options.models`, for example `{"package": "../oel/plugins/pcm", "options": {"models": ["ollama/qwen3-coder:30b"]}}`. A malformed list disables the plugin instead of widening its scope. It observes invocations without altering requests or changing the original prompt. The system records one JSON line per matching invocation in `local/observability/pcm-events.jsonl` under the active project root.
+This OpenCode context hook monitors the agent loop and tool continuations. By default it acts only on `ollama/qwen3-coder:30b`. To use another model, list provider and model IDs in `options.models`, for example `{"package": "../openenglab/plugins/pcm", "options": {"models": ["ollama/qwen3-coder:30b"]}}`. A malformed list disables the plugin instead of widening its scope. It observes invocations without altering requests or changing the original prompt. The system records one JSON line per matching invocation in `local/observability/pcm-events.jsonl` under the active project root.
 
 The hook records each request as OpenCode assembles it, before any external filtering. All text lengths use UTF-16 code units. This observer operates separately from title generation and compaction hooks.
 

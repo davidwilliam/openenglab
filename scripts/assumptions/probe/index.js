@@ -5,7 +5,7 @@ import path from "node:path";
 // Test-only: records, for each model request, the history as plugins see it, and the process
 // that loaded the plugin. Changes nothing.
 export default Plugin.define({
-  id: "oel-assumption-probe",
+  id: "openenglab-assumption-probe",
   async setup(ctx) {
     const out = path.join(ctx.location.project.directory, "probe.jsonl");
     await ctx.session.hook("context", async (event) => {

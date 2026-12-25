@@ -18,7 +18,7 @@ const option = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d);
 const attempts = Number(option('--attempts', '1'));
 const contextMode = option('--context', 'source');
 if (!['source', 'none'].includes(contextMode)) { console.error(`Unknown context ${contextMode}`); process.exit(2); }
-const out = option('--out', join(mkdtempSync(join(tmpdir(), 'oel-provers-')), 'results.jsonl'));
+const out = option('--out', join(mkdtempSync(join(tmpdir(), 'openenglab-provers-')), 'results.jsonl'));
 
 const DEFAULT_MODELS = [
   'qwen3-coder:30b',
@@ -87,7 +87,7 @@ import PCM
 
 namespace ${ns}
 
-theorem oel_task ${stmt} := by
+theorem openenglab_task ${stmt} := by
   sorry
 \`\`\`
 
@@ -96,14 +96,14 @@ Before producing the Lean 4 code to formally prove the given theorem, provide a 
 
 /**
  * The candidate in the last Lean code block of a reply: the declarations the model wrote before
- * `theorem oel_task` (helper lemmas), and the proof after its `:= by`. The statement itself is
+ * `theorem openenglab_task` (helper lemmas), and the proof after its `:= by`. The statement itself is
  * always ours, so a model cannot weaken it.
  */
 export function proofOf(reply) {
   const blocks = [...reply.matchAll(/```lean4?\n([\s\S]*?)```/g)].map((m) => m[1]);
   const last = blocks.at(-1);
   if (!last) return null;
-  const at = last.search(/\b(?:theorem|lemma)\s+oel_task\b/);
+  const at = last.search(/\b(?:theorem|lemma)\s+openenglab_task\b/);
   const start = at < 0 ? 0 : at;
   const i = last.slice(start).search(/:=\s*by\b/);
   if (i < 0) return null;
@@ -120,9 +120,9 @@ export function judge(ns, stmt, name, candidate) {
   if (new RegExp(`\\b${name}\\b`).test(all)) return { ok: false, reason: 'cites the target lemma' };
   if (/\bsorry\b|\badmit\b/.test(all)) return { ok: false, reason: 'uses sorry' };
   if (/^\s*axiom\b/m.test(helpers)) return { ok: false, reason: 'declares an axiom' };
-  const dir = mkdtempSync(join(tmpdir(), 'oel-judge-'));
+  const dir = mkdtempSync(join(tmpdir(), 'openenglab-judge-'));
   const file = join(dir, 'Task.lean');
-  writeFileSync(file, `import PCM\n\nnamespace ${ns}\n\n${helpers ? helpers + '\n\n' : ''}theorem oel_task ${stmt} := by${body.startsWith('\n') ? '' : '\n  '}${body}\n\n#print axioms oel_task\n\nend ${ns}\n`);
+  writeFileSync(file, `import PCM\n\nnamespace ${ns}\n\n${helpers ? helpers + '\n\n' : ''}theorem openenglab_task ${stmt} := by${body.startsWith('\n') ? '' : '\n  '}${body}\n\n#print axioms openenglab_task\n\nend ${ns}\n`);
   const r = spawnSync('lake', ['env', 'lean', file], { cwd: formal, encoding: 'utf8', timeout: 120000 });
   const output = (r.stdout ?? '') + (r.stderr ?? '');
   if (r.status !== 0 || /error/.test(output)) return { ok: false, reason: 'does not compile', detail: output.slice(0, 400) };

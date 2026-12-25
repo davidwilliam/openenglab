@@ -9,7 +9,7 @@
   },
   "plugins": [
     {
-      "package": "../oel/plugins/pcm-tools",
+      "package": "../openenglab/plugins/pcm-tools",
       "options": {
         "tools": ["write"]
       }

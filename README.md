@@ -25,7 +25,7 @@ From the root of this checkout, run the following command.
 node scripts/run-pcm-tests.mjs
 ```
 
-The script copies the event checker and its tests into a temporary Git repository. It allows OpenCode five minutes, enough to load the model on a cold start. Set `OEL_TIMEOUT_MS` to change the limit. It enables `pcm-tools` and `pcm-shell-guidance` and permits only the test command below. Qwen must issue the tool call. The script saves the OpenCode events in the private directory it prints, checks the call and reads the output from the shell event.
+The script copies the event checker and its tests into a temporary Git repository. It allows OpenCode five minutes, enough to load the model on a cold start. Set `OPENENGLAB_TIMEOUT_MS` to change the limit. It enables `pcm-tools` and `pcm-shell-guidance` and permits only the test command below. Qwen must issue the tool call. The script saves the OpenCode events in the private directory it prints, checks the call and reads the output from the shell event.
 
 ```sh
 node --test --test-reporter=dot scripts/check-opencode-run.test.mjs
@@ -43,13 +43,13 @@ Run this block in Bash or Zsh from the root of the checkout. It creates a tempor
   request='shasum -a 256 src/descriptive_stats.py'
   work=$(mktemp -d)
   printf 'Trial directory: %s\n' "$work"
-  mkdir -p "$work/oel/plugins"
-  cp -R plugins/pcm-tools plugins/pcm-shell-guidance "$work/oel/plugins/"
+  mkdir -p "$work/openenglab/plugins"
+  cp -R plugins/pcm-tools plugins/pcm-shell-guidance "$work/openenglab/plugins/"
   cp scripts/check-opencode-run.mjs scripts/read-shell-result.mjs "$work/"
   git init -q "$work/trial"
   cp plugins/pcm-shell-guidance/AGENTS.example.md "$work/trial/AGENTS.md"
   cd "$work/trial"
-  cp ../oel/plugins/pcm-tools/examples/shell-22.json opencode.json
+  cp ../openenglab/plugins/pcm-tools/examples/shell-22.json opencode.json
   mkdir src tests scripts reference
   cp ../check-opencode-run.mjs scripts/
   printf '# Statistics\n\nExample project\n' > README.md
@@ -139,7 +139,7 @@ The configuration of the study 4 rerun and study 5, without the `ledger` option 
 
 ```json
 {
-  "package": "../oel/plugins/pcm-tools",
+  "package": "../openenglab/plugins/pcm-tools",
   "options": {
     "tools": ["read", "edit", "write", "shell"],
     "budget": { "shell": 8, "edits": 3, "runs": 16 },

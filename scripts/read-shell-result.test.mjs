@@ -55,7 +55,7 @@ test('the command-line reader prints the recorded output and fails on the wrong 
 
 test('the command-line reader also runs when started through a symlink', () => {
   const cli = fileURLToPath(new URL('./read-shell-result.mjs', import.meta.url));
-  const dir = mkdtempSync(join(tmpdir(), 'oel-link-'));
+  const dir = mkdtempSync(join(tmpdir(), 'openenglab-link-'));
   try {
     const link = join(dir, 'reader.mjs');
     symlinkSync(cli, link);

@@ -4,7 +4,7 @@ chat template are copied unchanged.
 
     pip install gguf
     python add-yarn.py <input.gguf> <output.gguf>
-    ollama create oel/deepseek-prover-v2-7b-yarn:q4_k_m -f Modelfile   # FROM <output.gguf>
+    ollama create openenglab/deepseek-prover-v2-7b-yarn:q4_k_m -f Modelfile   # FROM <output.gguf>
 """
 import sys, gguf
 from gguf.scripts.gguf_new_metadata import copy_with_new_metadata, MetadataDetails

@@ -12,7 +12,7 @@ import { start } from './scripted-model.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const port = 11439;
-const work = mkdtempSync(join(tmpdir(), 'oel-assumptions-'));
+const work = mkdtempSync(join(tmpdir(), 'openenglab-assumptions-'));
 const repo = join(work, 'trial');
 const log = join(work, 'requests.jsonl');
 console.error('Private directory', work);

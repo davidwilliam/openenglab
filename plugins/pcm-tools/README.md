@@ -16,7 +16,7 @@ Every request offers only configured tools. OpenCode adds some tools after the r
 - Use [write](examples/write.json) to create `pcm-trial.txt` without verification
 - Use [edit](examples/edit.json) to read and modify an existing `pcm-trial.txt` file
 
-Install the chosen example as `opencode.json` in a fresh disposable Git project beside the oel directory. Execute with direct Ollama at 127.0.0.1 port 11434. Check actual files before retries. The [checker](../../scripts/check-opencode-run.mjs) with `--sequential` rejects same-step tool calls after execution.
+Install the chosen example as `opencode.json` in a fresh disposable Git project beside your openenglab checkout. Execute with direct Ollama at 127.0.0.1 port 11434. Check actual files before retries. The [checker](../../scripts/check-opencode-run.mjs) with `--sequential` rejects same-step tool calls after execution.
 
 The following command uses the `verify` example to create and check a new file.
 
@@ -24,8 +24,8 @@ The following command uses the `verify` example to create and check a new file.
 (
   set -e
   events=$(mktemp)
-  opencode run --standalone --archived --format json --model ollama/qwen3-coder:30b --title "OEL PCM trial" 'Call write once on pcm-trial.txt with content ORCHID-42 now. Wait for its result before doing anything else. After success, verify the file using the newly available tool. Use only one tool call per step and no introductory text. Respond DONE after verification.' > "$events"
-  node ../oel/scripts/check-opencode-run.mjs --sequential write read < "$events"
+  opencode run --standalone --archived --format json --model ollama/qwen3-coder:30b --title "OpenEngLab PCM trial" 'Call write once on pcm-trial.txt with content ORCHID-42 now. Wait for its result before doing anything else. After success, verify the file using the newly available tool. Use only one tool call per step and no introductory text. Respond DONE after verification.' > "$events"
+  node ../openenglab/scripts/check-opencode-run.mjs --sequential write read < "$events"
   cat pcm-trial.txt
 )
 ```
@@ -34,7 +34,7 @@ The following command uses the `verify` example to create and check a new file.
 
 The `singleShell` experimental option in OpenCode pcm-tools controls shell permission evaluation limits. When enabled (set to `true`) and the tools list contains only `shell`, at most one non-denied shell permission evaluation is allowed per session. On the next request, the plugin removes the shell tool and asks the model to report the result. The plugin leaves the command output unchanged. With `"reporting": "exact"`, the reporting instruction asks for the output exactly as the tool returned it instead of using the `No output.` convention. This option is experimental and is being measured in Part 2. The limit holds when the session is continued later or forked, because a shell result in the history counts as the one call. A denied or unavailable call returns an error result and does not count. Explicit command allowlists must still be maintained.
 
-Once you've created a new Git repository next to your `oel` directory, copy the [shell example](examples/shell.json) profile into it as `opencode.json`, add an untracked `README.md` file, and write the test instruction into `AGENTS.md`.
+Once you've created a new Git repository next to your `openenglab` checkout, copy the [shell example](examples/shell.json) profile into it as `opencode.json`, add an untracked `README.md` file, and write the test instruction into `AGENTS.md`.
 
 ```text
 For a request to run one command, call shell exactly once with that command and no introductory text. Wait for the result. A successful command with empty stdout is a complete result. If it prints nothing, reply "No output." Otherwise return only its output. If it fails, report the failure. Stop after that single call. Never run follow-up checks or print tool-call markup.
@@ -45,7 +45,7 @@ For a request to run one command, call shell exactly once with that command and 
   set -o pipefail
   events=$(mktemp)
   echo "Events will be logged to: $events"
-  opencode run --standalone --archived --agent build --title 'OEL shell trial' --format json --model ollama/qwen3-coder:30b 'Use the shell tool to execute git ls-files.' | tee "$events" | node ../oel/scripts/check-opencode-run.mjs --sequential shell
+  opencode run --standalone --archived --agent build --title 'OpenEngLab shell trial' --format json --model ollama/qwen3-coder:30b 'Use the shell tool to execute git ls-files.' | tee "$events" | node ../openenglab/scripts/check-opencode-run.mjs --sequential shell
 )
 ```
 
@@ -57,7 +57,7 @@ Setting `options.budget` turns on agent mode, which replaces the pair, single-co
 
 ```json
 {
-  "package": "../oel/plugins/pcm-tools",
+  "package": "../openenglab/plugins/pcm-tools",
   "options": {
     "tools": ["read", "edit", "write", "shell"],
     "budget": { "shell": 8, "edits": 3, "runs": 16 },

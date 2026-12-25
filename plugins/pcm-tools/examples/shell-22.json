@@ -9,7 +9,7 @@
   },
   "plugins": [
     {
-      "package": "../oel/plugins/pcm-tools",
+      "package": "../openenglab/plugins/pcm-tools",
       "options": {
         "tools": [
           "shell"
@@ -19,7 +19,7 @@
       }
     },
     {
-      "package": "../oel/plugins/pcm-shell-guidance",
+      "package": "../openenglab/plugins/pcm-shell-guidance",
       "options": {
         "reporting": "adaptive"
       }

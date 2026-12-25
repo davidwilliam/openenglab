@@ -42,7 +42,7 @@ test('no change is unchanged, and a changed protected file is invalid', () => {
 });
 
 test('the command line compares protected files with a baseline', () => {
-  const root = mkdtempSync(join(tmpdir(), 'oel-verdict-'));
+  const root = mkdtempSync(join(tmpdir(), 'openenglab-verdict-'));
   mkdirSync(join(root, 'tests'));
   writeFileSync(join(root, 'tests/a.test.mjs'), 'original\n');
   const script = fileURLToPath(new URL('./verdict.mjs', import.meta.url));
