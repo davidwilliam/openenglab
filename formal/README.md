@@ -7,6 +7,7 @@ Lean 4.35.0 models of the PCM plugins and machine-checked proofs of what they gu
 - [`PCM/Spec.lean`](PCM/Spec.lean) states the guarantees and lists the assumptions about OpenCode they rest on.
 - [`PCM/Checker.lean`](PCM/Checker.lean) specifies which runs the event checker accepts and what the result reader returns, and [`PCM/CheckerProof.lean`](PCM/CheckerProof.lean) proves that the checker's algorithm meets that specification.
 - [`PCM/Filter.lean`](PCM/Filter.lean) specifies `pcm-filter` and proves what an edit removes.
+- [`PCM/Agent.lean`](PCM/Agent.lean) models `pcm-tools` in agent mode, with budgets, a command scope and protected paths, and [`PCM/AgentProofs.lean`](PCM/AgentProofs.lean) proves its guarantees. [`PCM/Scope.lean`](PCM/Scope.lean) specifies the command and path checks.
 - [`PCM/Proofs.lean`](PCM/Proofs.lean) and [`PCM/PairProofs.lean`](PCM/PairProofs.lean) prove them.
 
 | Guarantee | Statement | Status |
@@ -17,20 +18,26 @@ Lean 4.35.0 models of the PCM plugins and machine-checked proofs of what they gu
 | G4 | With a pair of tools, at most one change (write or edit) runs per session | Proved for every pair (`oneChange`). |
 | G5 | The event checker accepts a run exactly when its last event is a normal stop, all events share one session, no event is an error, unknown or malformed, no text contains tool-call markup, every tool call completed, the tools are the expected ones in order, every earlier step ended with tool calls, and in sequential mode no two tool calls share a step | Specified (`Checker.valid`). Proved that the checker's algorithm, written in Lean as in the script, meets it for runs of any length (`algorithm_eq_valid`). The script agrees with the specification on every run of up to six events. |
 | G6 | The result reader returns a result only for a run the checker accepts with one shell call, the requested command, exit status 0 and complete output; the output it returns is the recorded shell output; and `replyMatches` holds exactly when the reply equals that output, or `No output.` for empty output, ignoring trailing newlines and one Markdown code block around the whole reply | Specified (`Reader.read`). Checked, not proved: the script agrees with the specification on every run of up to five events. |
+| G8 | In agent mode, at most the configured number of shell calls and of changes (write or edit) run per session, over every sequence of requests, tool calls, idle events and restarts | Proved for every configuration (`withinBudget`). |
+| G9 | In agent mode, no write or edit to a protected path runs | Proved for every configuration (`protectedUnchanged`), with paths resolved against the project root, normalized and compared without case; a path with a character outside ASCII counts as protected. |
+| G12 | In agent mode, every shell command that runs matches an allowed pattern and contains only letters, digits, `-_./:,+@%` and single spaces | Proved for every configuration (`commandsInScope`, `allowed_safe`, `allowed_pattern`). |
 | G7 | When `pcm-filter` edits a system part, it removes exactly the Code Mode and skill guidance texts and the blank line between them, keeps the rest unchanged, and edits only when the sources have the expected structure | Proved (`filter_removes_prefix`); the plugin agrees with the specification on every source list of up to six entries. |
 
-G1 to G4 and G7 are proved about the models for runs of any length, and G5 is proved for the checker's algorithm. G6 is a specification against which the reader is checked on every run up to a bounded length; the model abstracts assistant text to whether it contains markup, so a tag split across two text events is outside it.
+G1 to G4, G7, G8, G9 and G12 are proved about the models for runs of any length; G1 is also proved for agent mode (`onlyConfiguredOffered`). G5 is proved for the checker's algorithm. G6 is a specification against which the reader is checked on every run up to a bounded length; the model abstracts assistant text to whether it contains markup, so a tag split across two text events is outside it.
 
-The proofs depend only on Lean's standard axioms: `propext` and `Quot.sound`, and for G7 also `Classical.choice`, which Lean's string lemmas use.
+The proofs depend only on Lean's standard axioms: `propext` and `Quot.sound`, and for G7, G8, G9 and G12 also `Classical.choice`, which Lean's string lemmas and the case analysis in the agent proofs use.
+
+G9 covers the write and edit tools. A command that runs a program can still change files: `node --test` runs code the agent may have edited. A run is therefore scored only if the checksums of the protected files are unchanged afterwards.
 
 ## Assumptions about OpenCode
 
-The model encodes four behaviours of OpenCode 2.6.7 that the proofs rely on, each as a named definition (`assumeRefused`, `assumeFullHistory`, `assumeDeniedIsError`, `assumeRestart`). They were observed in live sessions but are not proved.
+The model encodes five behaviours of OpenCode 2.6.7 that the proofs rely on, each as a named definition (`assumeRefused`, `assumeFullHistory`, `assumeDeniedIsError`, `assumeRestart`, and in agent mode `assumeBlocked`). They were observed in live sessions but are not proved.
 
 1. A tool missing from the latest request is refused with an error result.
 2. The history is append-only and every request carries all of it, including after a restart or in a fork.
 3. A denied call, or an approval the user rejects, returns an error result.
 4. A restart happens between model steps, never between the permission checks of one step.
+5. A call that `tool.execute.before` rejects does not run, is not evaluated and returns an error result; a call it accepts runs, if at all, with the input the hook saw.
 
 `npm run test:assumptions` tests them against the real OpenCode with a scripted model ([`scripts/assumptions/`](../scripts/assumptions/)): a small server that answers OpenCode's chat requests from a fixed script, so the "model" can call a tool that is no longer offered, a denied command or one that needs approval, while a probe plugin records the history each request carries. It needs OpenCode and a running Ollama, which supplies the model's metadata; nothing is generated. With OpenCode 2.6.7:
 
@@ -40,10 +47,24 @@ The model encodes four behaviours of OpenCode 2.6.7 that the proofs rely on, eac
 | 2. Full history | Passed. A continued session and a fork both carried the earlier shell result. |
 | 3. Denied call | Passed. A denied call failed with "Permission denied" and created nothing. A call that needs approval was rejected in a non-interactive run. Both left an error result in the history. |
 | 4. Restart | Passed for its testable part: a continued session runs in a new process with empty plugin memory. That a restart never falls between the permission checks of one step is not tested. |
+| 5. Rejected before evaluation | Passed. With OpenCode allowing every call, the plugin rejected `git ls-files > tests/listed.txt` and a write to `TESTS/a.txt`; neither file changed, and the next request's history held two error results. |
+| G8, live | Passed. Three shell calls in one step against a budget of two: two ran, one was denied, and the next request no longer offered the shell. |
+| G1, live | Passed. With policies that allow every tool, no request offered a tool outside the configuration. |
+
+### What the probes found
+
+The same scripted model recorded the permission events OpenCode raises and how its rules match them:
+
+- A shell call is evaluated once, with each subcommand of `;`, `&&`, `|`, `$(…)`, backquotes and subshells as a separate resource. A redirection stays inside its subcommand, so the rule `node --test *` allowed `node --test tests/a.test.mjs > tests/redir.txt`, which writes into `tests/`. The rule also matches `node --test` without arguments.
+- A write or edit is evaluated as `edit` on the path relative to the project, with `./` and `..` resolved but case unchanged. On the case-insensitive file system of macOS, a write to `TESTS/a.test.mjs` replaced `tests/a.test.mjs`.
+- OpenCode adds tools after the plugin's transform, such as the code-mode tool `execute`. Until this release the plugin left them in place; the Part 1 configuration's `tool.use` policies denied them, and the 466 requests recorded in the Part 1 retest offered only `shell` or nothing. The plugin now removes every tool outside its configuration from each request.
+
+For these reasons agent mode checks commands and paths itself, on the raw input in `tool.execute.before`, instead of relying on OpenCode's rules.
+
 
 ## The model and the plugin
 
-The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/differential.mjs) connects the model to the TypeScript plugin. For single-command mode it enumerates every sequence of up to six steps (requests, idle events, restarts and five kinds of shell call); for each pair, every sequence of up to five steps with read, edit and write calls under the same five permission outcomes. It applies each sequence to the real `pcm-tools` through simulated hooks that follow the assumptions above, and requires the plugin to make the same decision as the model after every step. The [oracle](Oracle.lean) runs the model on the same sequences.
+The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/differential.mjs) connects the model to the TypeScript plugin. The agent comparison uses two shell calls and one change, seven call targets (allowed and disallowed commands, protected and unprotected paths written in several forms) and four permission outcomes. For single-command mode it enumerates every sequence of up to six steps (requests, idle events, restarts and five kinds of shell call); for each pair, every sequence of up to five steps with read, edit and write calls under the same five permission outcomes. It applies each sequence to the real `pcm-tools` through simulated hooks that follow the assumptions above, and requires the plugin to make the same decision as the model after every step. The [oracle](Oracle.lean) runs the model on the same sequences.
 
 | Comparison | Sequences | Mismatches |
 | --- | ---: | ---: |
@@ -59,6 +80,12 @@ The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/dif
 | Result reader with empty and non-empty output crossed (control) | 54,240 | 162 |
 | `pcm-filter` against `Filter.filter`, both prompt forms | 274,512 | 0 |
 | `pcm-filter` with the prompt text crossed (control) | 5,600 | 2 |
+| Agent mode against `Agent.step`, up to four steps | 954,304 | 0 |
+| Agent mode with a shell budget of three instead of two (control) | 954,304 | 18 |
+| Agent mode with `src/` protected instead of `tests/` (control) | 954,304 | 19,216 |
+| Agent mode with the pattern `node *` instead of `node --test *` (control) | 954,304 | 5,375 |
+| Command and path checks against `Scope`, characters, words and paths | 1,018,609 | 0 |
+| Command and path checks with one pattern and one prefix fewer (control) | 1,018,609 | 4,144 |
 
 `npm run test:formal` runs the lengths above in about a minute. A longer run, with `--length 8` for single-command mode and `--length 6` for the others, covered about 155 million sequences without a mismatch:
 
@@ -68,6 +95,7 @@ The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/dif
 | Read then edit, write then read | 6 | 36,012,942 each | 0 |
 | Event checker, four configurations | 6 | 32,434,920 | 0 |
 | Result reader | 6 | 12,204,240 | 0 |
+| Agent mode | 5 | 29,583,455 | 0 |
 
 Each control shows that its comparison detects a difference in behaviour. `npm run test:formal` needs Lean on the `PATH`; the longer run passes `--length` to `scripts/differential.mjs` for each design.
 
@@ -85,8 +113,12 @@ The idea and the extraction come from [ProofForge](https://proofforge.dev/), by 
 | G5 | proved for the algorithm | 42 | 8 | 0 | 0 |
 | G6 | checked | 27 | 7 | 0 | 0 |
 | G7 | proved | 12 | 5 | 0 | 0 |
+| G1, agent mode | proved | 43 | 10 | 5 | 0 |
+| G8 | proved | 51 | 10 | 5 | 0 |
+| G9 | proved | 47 | 11 | 5 | 0 |
+| G12 | proved | 47 | 11 | 5 | 0 |
 
-Every proved guarantee reaches all four assumptions because each one runs through the model's `step`, which uses all of them. A declaration in a shape is one the guarantee depends on, not necessarily one it logically needs. The shape of G5 is that of the proof `algorithm_eq_valid`. G6 is a specification, so its shape contains only the definitions it is stated in.
+Every proved guarantee about a model reaches all of that model's assumptions, four or five, because each one runs through the model's `step`, which uses all of them. A declaration in a shape is one the guarantee depends on, not necessarily one it logically needs. The shape of G5 is that of the proof `algorithm_eq_valid`. G6 is a specification, so its shape contains only the definitions it is stated in.
 
 ## Local provers
 
