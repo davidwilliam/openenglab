@@ -69,7 +69,7 @@ The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/dif
 | Event checker, four configurations | 6 | 32,434,920 | 0 |
 | Result reader | 6 | 12,204,240 | 0 |
 
-The control shows that the comparison detects a difference in behaviour. Run all of it with `npm run test:formal`, which needs Lean on the `PATH`.
+Each control shows that its comparison detects a difference in behaviour. `npm run test:formal` needs Lean on the `PATH`; the longer run passes `--length` to `scripts/differential.mjs` for each design.
 
 ## The shape of each guarantee
 
