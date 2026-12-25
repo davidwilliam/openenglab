@@ -141,8 +141,8 @@ test("the example grants only the same 22 shell commands in both OpenCode rule s
     readFileSync(new URL("../pcm-tools/examples/shell-22.json", import.meta.url)),
   );
   assert.deepEqual(profile.plugins, [
-    { package: "../oel/plugins/pcm-tools", options: { tools: ["shell"], singleShell: true } },
-    "../oel/plugins/pcm-shell-guidance",
+    { package: "../oel/plugins/pcm-tools", options: { tools: ["shell"], singleShell: true, reporting: "exact" } },
+    { package: "../oel/plugins/pcm-shell-guidance", options: { reporting: "adaptive" } },
   ]);
   const deny = { action: "*", resource: "*", effect: "deny" };
   assert.deepEqual(profile.permissions[0], deny);

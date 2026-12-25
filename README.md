@@ -8,7 +8,7 @@ I am testing whether OpenCode and open-weight models running on a laptop can rep
 
 Install OpenCode and Ollama, download Qwen3-Coder and configure OpenCode to run the model locally. With progressive context management (PCM), you can limit the tools available to the model and run individual shell commands in fresh sessions. I tested source searches, file comparisons, syntax checks, Git diffs and two Node.js test suites.
 
-The [sample configuration](plugins/pcm-tools/examples/shell-22.json) permits 22 specific commands. The optional `singleShell` setting limits each session to one permitted shell call. The [repository comparison](#repository-checks) used a different list of eight commands. You can change the list for your project. Keep the default denials and specify each allowed command in both `permissions` and `policies`.
+The [sample configuration](plugins/pcm-tools/examples/shell-22.json) permits 22 specific commands. The optional `singleShell` setting limits each session to one permitted shell call. It also uses the reporting profile adopted in Part 2: when the command printed nothing, Qwen is asked to reply `No output.`, and otherwise to return the output exactly as the tool returned it. Part 1 used the earlier wording, kept as the plugin default and in [AGENTS.part-1.example.md](plugins/pcm-shell-guidance/AGENTS.part-1.example.md). The [repository comparison](#repository-checks) used a different list of eight commands. You can change the list for your project. Keep the default denials and specify each allowed command in both `permissions` and `policies`.
 
 ### Set up the local environment
 
@@ -35,7 +35,7 @@ You can run that same command directly to compare the results. The checker curre
 
 ### Calculate a file checksum
 
-Run this block in Bash or Zsh from the root of the checkout. It creates a temporary project with smaller sample files and permits the original 22 commands. Replace `request` with another exact command from the [table](#commands-tested) and run the block again for a fresh session. The example uses the revised profile from Part 1.
+Run this block in Bash or Zsh from the root of the checkout. It creates a temporary project with smaller sample files and permits the original 22 commands. Replace `request` with another exact command from the [table](#commands-tested) and run the block again for a fresh session. The example uses the Part 2 reporting profile from the sample configuration.
 
 ```sh
 (
@@ -95,7 +95,7 @@ The first shell permission check that OpenCode allows or refers for approval con
 
 ### Commands tested
 
-The table reports ten trials per command on the original inputs with the **revised profile**. The README example above uses smaller files. **Verified** means that the command produced the reference output and exited with code 0. A **strict pass** also required one tool attempt, a normal stop, no tool-call markup and unchanged input files and Git index. **Complete** counts strict passes whose reply contains every non-blank output line and does not say `No output.` when there is output. **Verbatim** counts strict passes in which Qwen reproduced the output, ignoring trailing newlines, or replied `No output.` for empty output. The sessions used a `q8_0` attention cache. The two Git commands appear last.
+The table reports ten trials per command on the original inputs with the **revised profile** of Part 1, before the Part 2 reporting change. The README example above uses smaller files. **Verified** means that the command produced the reference output and exited with code 0. A **strict pass** also required one tool attempt, a normal stop, no tool-call markup and unchanged input files and Git index. **Complete** counts strict passes whose reply contains every non-blank output line and does not say `No output.` when there is output. **Verbatim** counts strict passes in which Qwen reproduced the output, ignoring trailing newlines, or replied `No output.` for empty output. The sessions used a `q8_0` attention cache. The two Git commands appear last.
 
 | Task | Exact command | Verified | Strict pass | Complete | Verbatim |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -197,7 +197,7 @@ My OpenCode user configuration in `~/.config/opencode/opencode.json` includes th
 ## Plugins and tests
 
 - [PCM tools](plugins/pcm-tools/README.md) controls which tools the agent can use. Other examples demonstrate reading a file before editing it and reading back a new file after writing it.
-- [PCM shell guidance](plugins/pcm-shell-guidance/README.md) gives Qwen separate instructions for invoking the shell and reporting its result. The 22-command example loads it after PCM tools.
+- [PCM shell guidance](plugins/pcm-shell-guidance/README.md) gives Qwen separate instructions for invoking the shell and reporting its result. The 22-command example loads it with PCM tools and the Part 2 reporting profile.
 - [PCM observer](plugins/pcm/README.md) records context measurements without modifying requests.
 - [PCM filter](plugins/pcm-filter/README.md) removes two specific instruction sections when their structure matches the expected format.
 

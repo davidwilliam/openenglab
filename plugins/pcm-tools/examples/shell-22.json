@@ -14,10 +14,16 @@
         "tools": [
           "shell"
         ],
-        "singleShell": true
+        "singleShell": true,
+        "reporting": "exact"
       }
     },
-    "../oel/plugins/pcm-shell-guidance"
+    {
+      "package": "../oel/plugins/pcm-shell-guidance",
+      "options": {
+        "reporting": "adaptive"
+      }
+    }
   ],
   "permissions": [
     {
