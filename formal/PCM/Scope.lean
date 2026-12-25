@@ -8,11 +8,17 @@ redirection as part of a command and compare paths case-sensitively.
 A command is allowed when it consists only of safe characters and single spaces, and its words
 match a pattern. A pattern is a list of words, optionally ending in `*`, which stands for any number
 of further words that do not start with `-`, so a wildcard cannot add options such as
-`--test-reporter-destination`.
+`--test-reporter-destination`. A last word that ends in `*` after other characters, as in
+`node scratch/*`, stands for exactly one further word that extends it and has no `..` segment.
 
 A path is protected when, resolved against the project root, normalized and lower-cased, it lies
 under the root and under a protected prefix. A path with a character outside ASCII counts as protected, since the file
 system may fold its case or normalize it to a protected name.
+
+A path is in the scratch area when it consists of ASCII characters and, resolved against the root
+and normalized but not lower-cased, it lies strictly below the root and a scratch prefix. Without
+lower-casing, a name that differs only in case counts as outside the scratch area, which errs on
+the side of counting a change.
 -/
 namespace PCM.Scope
 
@@ -25,16 +31,27 @@ def words (s : String) : List String := s.splitOn " "
 structure Pattern where
   fixed : List String
   rest : Bool
+  last : Option String
   deriving DecidableEq, Repr
 
 def parse (p : String) : Pattern :=
   let ws := words p
-  if ws.getLast? == some "*" then ⟨ws.dropLast, true⟩ else ⟨ws, false⟩
+  match ws.getLast? with
+  | some "*" => ⟨ws.dropLast, true, none⟩
+  | some w => if w.endsWith "*" then ⟨ws.dropLast, false, some (String.ofList w.toList.dropLast)⟩ else ⟨ws, false, none⟩
+  | none => ⟨ws, false, none⟩
+
+/-- A word that extends the prefix `q` and has no `..` segment. -/
+def extends_ (q w : String) : Bool :=
+  w.startsWith q && q.length < w.length && (w.splitOn "/").all (· != "..")
 
 def matchesWords (p : Pattern) (ws : List String) : Bool :=
   ws.take p.fixed.length == p.fixed &&
-    (if p.rest then (ws.drop p.fixed.length).all fun w => !w.startsWith "-"
-     else ws.length == p.fixed.length)
+    (match p.last with
+     | some q => (match ws.drop p.fixed.length with | [w] => extends_ q w | _ => false)
+     | none =>
+       if p.rest then (ws.drop p.fixed.length).all fun w => !w.startsWith "-"
+       else ws.length == p.fixed.length)
 
 /-- G12's check on a command. -/
 def allowed (patterns : List String) (cmd : String) : Bool :=
@@ -65,6 +82,17 @@ def isProtected (root : String) (protect : List String) (p : String) : Bool :=
       segs.take rs.length == rs && protect.any fun q =>
         match segments (lower q) with
         | some qs => !qs.isEmpty && (segs.drop rs.length).take qs.length == qs
+        | none => false
+  | _, _ => false
+
+/-- The scratch area: writes there do not use the change budget. -/
+def inScratch (root : String) (scratch : List String) (p : String) : Bool :=
+  p.toList.all (fun c => c.toNat < 128) &&
+  match segments (if p.startsWith "/" then p else root ++ "/" ++ p), segments root with
+  | some segs, some rs =>
+      segs.take rs.length == rs && scratch.any fun q =>
+        match segments q with
+        | some qs => !qs.isEmpty && qs.length < (segs.drop rs.length).length && (segs.drop rs.length).take qs.length == qs
         | none => false
   | _, _ => false
 
