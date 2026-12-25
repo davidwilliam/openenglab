@@ -1,126 +1,99 @@
 import PCM.Agent
 namespace PCM.Agent
 
-theorem shellRuns_append (h : History) (x : Result) :
-    shellRuns (h ++ [x]) = shellRuns h + (if x.tool == .shell && x.outcome == .ok then 1 else 0) := by
-  simp [shellRuns, List.countP_append]
+theorem uses_append (c : Config) (k : Kind) (h : History) (x : Result) :
+    uses c k (h ++ [x]) = uses c k h + (if kind c x.tool x.target == some k && x.outcome == .ok then 1 else 0) := by
+  simp [uses, List.countP_append]
 
-theorem changes_append (c : Config) (h : History) (x : Result) :
-    changes c (h ++ [x]) = changes c h + (if counted c x.tool x.target && x.outcome == .ok then 1 else 0) := by
-  simp [changes, List.countP_append]
+theorem get_bump (s : State) (k : Kind) : (s.bump k).get k = s.get k + 1 := by
+  cases k <;> rfl
 
-/-- A shell check that is not denied had budget left and used one unit. -/
-theorem shell_allowed {c : Config} {s : State} {x : String} {e : Effect}
-    (h : (onPermission c s .shell x e).2 ≠ .deny) :
-    s.shells < c.shells ∧ (onPermission c s .shell x e).1 = { s with shells := s.shells + 1 } := by
-  revert h; simp only [onPermission]; repeat' split
-  all_goals simp_all <;> omega
+theorem get_bump_le (s : State) (k j : Kind) : s.get j ≤ (s.bump k).get j := by
+  cases k <;> cases j <;> simp [State.bump, State.get]
 
-/-- A change check that is not denied had budget left and used one unit. -/
-theorem change_allowed {c : Config} {s : State} {t : Tool} {x : String} {e : Effect} (ht : counted c t x = true)
-    (h : (onPermission c s t x e).2 ≠ .deny) :
-    s.edits < c.edits ∧ (onPermission c s t x e).1 = { s with edits := s.edits + 1 } := by
-  have hs : t ≠ .shell := by intro h; subst h; simp [counted, isChange] at ht
-  revert h; simp only [onPermission, ht]; repeat' split
+theorem onRequest_get (c : Config) (s : State) (h : History) (k : Kind) :
+    (onRequest c s h).get k = uses c k h := by
+  cases k <;> rfl
+
+/-- The tools that can use a budget. -/
+def mayUse (t : Tool) : Kind → Bool
+  | .shell => t == .shell
+  | .run => t == .shell
+  | .change => isChange t
+
+theorem mayUse_of_kind {c : Config} {t : Tool} {x : String} {k : Kind} (h : kind c t x = some k) :
+    mayUse t k = true := by
+  unfold kind at h
+  cases t <;> cases k <;> simp_all [mayUse, counted, isChange] <;> split at h <;> simp_all
+
+theorem kind_change (c : Config) (t : Tool) (x : String) : (kind c t x == some .change) = counted c t x := by
+  unfold kind counted isChange
+  cases t <;> cases Scope.inScratch c.root c.scratch x <;> simp <;> split <;> first | rfl | decide | simp
+
+/-- A check that is not denied had budget left and used one unit. -/
+theorem permit {c : Config} {s : State} {t : Tool} {x : String} {e : Effect} {k : Kind}
+    (hk : kind c t x = some k) (h : (onPermission c s t x e).2 ≠ .deny) :
+    s.get k < limit c k ∧ (onPermission c s t x e).1 = s.bump k := by
+  revert h; simp only [onPermission, hk]; repeat' split
   all_goals simp_all <;> omega
 
 /-- Checks only ever increase the counts. -/
-theorem counts_mono (c : Config) (s : State) (t : Tool) (x : String) (e : Effect) :
-    s.shells ≤ (onPermission c s t x e).1.shells ∧ s.edits ≤ (onPermission c s t x e).1.edits := by
+theorem counts_mono (c : Config) (s : State) (t : Tool) (x : String) (e : Effect) (j : Kind) :
+    s.get j ≤ (onPermission c s t x e).1.get j := by
   simp only [onPermission]; repeat' split
-  all_goals simp_all
+  all_goals first | exact Nat.le_refl _ | exact get_bump_le _ _ _
 
 def Inv (c : Config) (w : World) : Prop :=
-  shellRuns w.history ≤ c.shells ∧ changes c w.history ≤ c.edits ∧
-  (shellRuns w.history ≤ w.state.shells ∨ Tool.shell ∉ w.offer) ∧
-  (changes c w.history ≤ w.state.edits ∨ ∀ t ∈ w.offer, isChange t = false)
+  ∀ k, uses c k w.history ≤ limit c k ∧ (uses c k w.history ≤ w.state.get k ∨ ∀ t ∈ w.offer, mayUse t k = false)
+
+theorem uses_error (c : Config) (k : Kind) (h : History) (t : Tool) (x : String) :
+    uses c k (h ++ [⟨t, x, .error⟩]) = uses c k h := by
+  simp [uses_append]
 
 theorem inv_step (c : Config) (w : World) (st : Step) (hw : Inv c w) : Inv c (step c w st) := by
-  obtain ⟨hs, he, hsd, hed⟩ := hw
   cases st with
   | request =>
-      refine ⟨hs, he, Or.inl ?_, Or.inl ?_⟩ <;> (simp only [step, onRequest, assumeFullHistory]; omega)
-  | idle => exact ⟨hs, he, Or.inr (by simp [step]), Or.inr (by simp [step])⟩
-  | restart => exact ⟨hs, he, Or.inr (by simp [step]), Or.inr (by simp [step])⟩
+      intro k
+      refine ⟨(hw k).1, Or.inl ?_⟩
+      simp only [step, assumeFullHistory, onRequest_get]; exact Nat.le_refl _
+  | idle => intro k; exact ⟨(hw k).1, Or.inr (by simp [step])⟩
+  | restart => intro k; exact ⟨(hw k).1, Or.inr (by simp [step])⟩
   | call t x e a o =>
       by_cases hoff : t ∈ w.offer
       · by_cases hb : blocks c t x = true
-        · have h1 : shellRuns (w.history ++ [⟨t, x, .error⟩]) = shellRuns w.history := by simp [shellRuns_append]
-          have h2 : changes c (w.history ++ [⟨t, x, .error⟩]) = changes c w.history := by simp [changes_append]
-          simp only [step, hoff, not_true_eq_false, ite_false, hb, ite_true, assumeBlocked]
-          exact ⟨h1 ▸ hs, h2 ▸ he, h1 ▸ hsd, h2 ▸ hed⟩
+        · simp only [step, hoff, not_true_eq_false, ite_false, hb, ite_true, assumeBlocked]
+          intro k; rw [uses_error]; exact hw k
         · have hb' : blocks c t x = false := by simpa using hb
           rcases hperm : onPermission c w.state t x e with ⟨s', e'⟩
           have hst : (onPermission c w.state t x e).1 = s' := by rw [hperm]
           have hef : (onPermission c w.state t x e).2 = e' := by rw [hperm]
-          obtain ⟨mS, mE⟩ := counts_mono c w.state t x e
-          rw [hst] at mS mE
           simp only [step, hoff, not_true_eq_false, ite_false, hb', Bool.false_eq_true, assumeResource, hperm, assumeDeniedIsError]
           generalize hr : (e' == .allow || (e' == .ask && a)) = r
           have hnd : r = true → e' ≠ .deny := by intro h1 h2; subst h2; rw [← hr] at h1; simp at h1
-          refine ⟨?_, ?_, ?_, ?_⟩
-          · rw [shellRuns_append]
-            by_cases hk : t = .shell ∧ (if r = true then o else Outcome.error) = .ok
-            · obtain ⟨ht, ho⟩ := hk
-              have hrt : r = true := by cases r <;> simp_all
-              subst ht
-              obtain ⟨hlt, _⟩ := shell_allowed (hef ▸ hnd hrt)
-              have := hsd.resolve_right (by simpa using hoff)
-              simp only [ho, beq_self_eq_true, Bool.and_self, ite_true]; omega
-            · have : (t == .shell && (if r = true then o else Outcome.error) == .ok) = false := by
-                cases h1 : (t == .shell && (if r = true then o else Outcome.error) == .ok)
-                · rfl
-                · simp at h1; exact absurd ⟨h1.1, h1.2⟩ hk
-              simp only [this]; simpa using hs
-          · rw [changes_append]
-            by_cases hk : counted c t x = true ∧ (if r = true then o else Outcome.error) = .ok
-            · obtain ⟨ht, ho⟩ := hk
-              have hrt : r = true := by cases r <;> simp_all
-              obtain ⟨hlt, _⟩ := change_allowed ht (hef ▸ hnd hrt)
-              have := hed.resolve_right (fun h => by simp [counted, h t hoff] at ht)
-              simp only [ho, ht, beq_self_eq_true, Bool.and_self, ite_true]; omega
-            · have : (counted c t x && (if r = true then o else Outcome.error) == .ok) = false := by
-                cases h1 : (counted c t x && (if r = true then o else Outcome.error) == .ok)
-                · rfl
-                · simp at h1; exact absurd ⟨h1.1, h1.2⟩ hk
-              simp only [this]; simpa using he
-          · rw [shellRuns_append]
-            by_cases hk : t = .shell ∧ (if r = true then o else Outcome.error) = .ok
-            · obtain ⟨ht, ho⟩ := hk
-              have hrt : r = true := by cases r <;> simp_all
-              subst ht
-              obtain ⟨_, hs'⟩ := shell_allowed (hef ▸ hnd hrt)
-              rw [hst] at hs'
-              have := hsd.resolve_right (by simpa using hoff)
-              left; simp only [ho, beq_self_eq_true, Bool.and_self, ite_true, hs']; omega
-            · have : (t == .shell && (if r = true then o else Outcome.error) == .ok) = false := by
-                cases h1 : (t == .shell && (if r = true then o else Outcome.error) == .ok)
-                · rfl
-                · simp at h1; exact absurd ⟨h1.1, h1.2⟩ hk
-              simp only [this, Bool.false_eq_true, ite_false, Nat.add_zero]
-              rcases hsd with h | h
-              · left; omega
-              · right; exact h
-          · rw [changes_append]
-            by_cases hk : counted c t x = true ∧ (if r = true then o else Outcome.error) = .ok
-            · obtain ⟨ht, ho⟩ := hk
-              have hrt : r = true := by cases r <;> simp_all
-              obtain ⟨_, hs'⟩ := change_allowed ht (hef ▸ hnd hrt)
-              rw [hst] at hs'
-              have := hed.resolve_right (fun h => by simp [counted, h t hoff] at ht)
-              left; simp only [ho, ht, beq_self_eq_true, Bool.and_self, ite_true, hs']; omega
-            · have : (counted c t x && (if r = true then o else Outcome.error) == .ok) = false := by
-                cases h1 : (counted c t x && (if r = true then o else Outcome.error) == .ok)
-                · rfl
-                · simp at h1; exact absurd ⟨h1.1, h1.2⟩ hk
-              simp only [this, Bool.false_eq_true, ite_false, Nat.add_zero]
-              rcases hed with h | h
-              · left; omega
-              · right; exact h
-      · have h1 : shellRuns (w.history ++ [⟨t, x, .error⟩]) = shellRuns w.history := by simp [shellRuns_append]
-        have h2 : changes c (w.history ++ [⟨t, x, .error⟩]) = changes c w.history := by simp [changes_append]
-        simp only [step, hoff, not_false_eq_true, ite_true, assumeRefused]
-        exact ⟨h1 ▸ hs, h2 ▸ he, h1 ▸ hsd, h2 ▸ hed⟩
+          intro k
+          have mono := counts_mono c w.state t x e k
+          rw [hst] at mono
+          rw [uses_append]
+          by_cases hk : kind c t x = some k ∧ (if r = true then o else Outcome.error) = .ok
+          · obtain ⟨hkind, ho⟩ := hk
+            have hrt : r = true := by cases r <;> simp_all
+            obtain ⟨hlt, hs'⟩ := permit hkind (hef ▸ hnd hrt)
+            rw [hst] at hs'
+            have hle := (hw k).2.resolve_right (fun h => by have := mayUse_of_kind hkind; simp [h t hoff] at this)
+            simp only [hkind, ho, beq_self_eq_true, Bool.and_self, ite_true]
+            refine ⟨by omega, Or.inl ?_⟩
+            rw [hs', get_bump]; omega
+          · have : (kind c t x == some k && (if r = true then o else Outcome.error) == .ok) = false := by
+              cases h1 : (kind c t x == some k && (if r = true then o else Outcome.error) == .ok)
+              · rfl
+              · simp at h1; exact absurd ⟨h1.1, h1.2⟩ hk
+            simp only [this, Bool.false_eq_true, ite_false, Nat.add_zero]
+            refine ⟨(hw k).1, ?_⟩
+            rcases (hw k).2 with h | h
+            · left; omega
+            · right; exact h
+      · simp only [step, hoff, not_false_eq_true, ite_true, assumeRefused]
+        intro k; rw [uses_error]; exact hw k
 
 theorem inv_run (c : Config) (steps : List Step) : ∀ w, Inv c w → Inv c (steps.foldl (step c) w) := by
   induction steps with
@@ -130,8 +103,8 @@ theorem inv_run (c : Config) (steps : List Step) : ∀ w, Inv c w → Inv c (ste
 /-- G8 holds for every configuration. -/
 theorem withinBudget (c : Config) : WithinBudget c := by
   intro steps
-  have := inv_run c steps {} ⟨by simp [shellRuns], by simp [changes], Or.inl (by simp [shellRuns]), Or.inl (by simp [changes])⟩
-  exact ⟨this.1, this.2.1⟩
+  have := inv_run c steps {} (fun k => ⟨by simp [uses], Or.inl (by simp [uses])⟩)
+  exact ⟨(this .shell).1, (this .run).1, (this .change).1⟩
 
 /-- Every result that ran passed `tool.execute.before`. -/
 def Passed (c : Config) (h : History) : Prop := ∀ r ∈ h, r.outcome = .ok → blocks c r.tool r.target = false
@@ -217,17 +190,17 @@ theorem changedOutside_length (c : Config) (r : Result) :
 theorem flatMap_changedOutside (c : Config) (h : History) :
     (h.flatMap (changedOutside c)).length = changes c h := by
   induction h with
-  | nil => simp [changes]
+  | nil => simp [changes, uses]
   | cons r t ih =>
       rw [List.flatMap_cons, List.length_append, ih, changedOutside_length]
-      simp only [changes, List.countP_cons]
+      simp only [changes, uses, List.countP_cons, kind_change]
       omega
 
 /-- G13 holds for every configuration, under A7. -/
 theorem outsideScratch (c : Config) : OutsideScratch c := by
   intro steps
   refine ⟨?_, ?_⟩
-  · rw [flatMap_changedOutside]; exact (withinBudget c steps).2
+  · rw [flatMap_changedOutside]; exact (withinBudget c steps).2.2
   · intro p hp
     obtain ⟨r, hr, hpr⟩ := List.mem_flatMap.mp hp
     unfold changedOutside at hpr

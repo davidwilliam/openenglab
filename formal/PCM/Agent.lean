@@ -18,6 +18,10 @@ budget is used, so the agent can still write scratch files; a change outside the
 denied at the permission check. Each shell command runs in an operating-system sandbox that allows
 writes in the project only under the scratch area (assumption A7), so code the agent runs cannot
 change other files.
+
+A configuration may also name run patterns: a shell command they allow (a run, such as a scratch
+script) uses a separate budget of `runs` calls instead of the shell budget, and shell stays offered
+while either budget lasts; a command of the other budget is then denied at the permission check.
 -/
 namespace PCM.Agent
 
@@ -29,6 +33,8 @@ structure Config where
   protect : List String
   commands : List String
   scratch : List String := []
+  runs : Nat := 0
+  runPatterns : List String := []
 
 structure Result where
   tool : Tool
@@ -47,6 +53,7 @@ inductive Step
 
 structure State where
   shells : Nat := 0
+  runs : Nat := 0
   edits : Nat := 0
   deriving DecidableEq, Repr
 
@@ -55,29 +62,61 @@ def isChange (t : Tool) : Bool := t == .write || t == .edit
 /-- A change that uses the budget: one outside the scratch area. -/
 def counted (c : Config) (t : Tool) (x : String) : Bool := isChange t && !Scope.inScratch c.root c.scratch x
 
-def shellRuns (h : History) : Nat := h.countP fun r => r.tool == .shell && r.outcome == .ok
-def changes (c : Config) (h : History) : Nat := h.countP fun r => counted c r.tool r.target && r.outcome == .ok
+/-- The budgets: shell calls, runs and changes outside the scratch area. -/
+inductive Kind | shell | run | change
+  deriving DecidableEq, Repr
+
+/-- The budget a call uses, if any. -/
+def kind (c : Config) (t : Tool) (x : String) : Option Kind :=
+  if t == .shell then some (if Scope.allowed c.runPatterns x then .run else .shell)
+  else if counted c t x then some .change else none
+
+def limit (c : Config) : Kind → Nat
+  | .shell => c.shells
+  | .run => c.runs
+  | .change => c.edits
+
+def State.get (s : State) : Kind → Nat
+  | .shell => s.shells
+  | .run => s.runs
+  | .change => s.edits
+
+def State.bump (s : State) : Kind → State
+  | .shell => { s with shells := s.shells + 1 }
+  | .run => { s with runs := s.runs + 1 }
+  | .change => { s with edits := s.edits + 1 }
+
+/-- The calls of a budget that ran. -/
+def uses (c : Config) (k : Kind) (h : History) : Nat :=
+  h.countP fun r => kind c r.tool r.target == some k && r.outcome == .ok
+
+def shellRuns (c : Config) (h : History) : Nat := uses c .shell h
+def scratchRuns (c : Config) (h : History) : Nat := uses c .run h
+def changes (c : Config) (h : History) : Nat := uses c .change h
 
 /-- The context hook: the counts become the calls that ran, as the history shows them. No call is
 running while a request is assembled, so a unit a failed call reserved is released here. -/
 def onRequest (c : Config) (_ : State) (h : History) : State :=
-  { shells := shellRuns h, edits := changes c h }
+  { shells := shellRuns c h, runs := scratchRuns c h, edits := changes c h }
 
-/-- The configured tools whose budget is not used up; with a scratch area, write and edit stay. -/
+/-- The configured tools whose budget is not used up: shell while the shell or the run budget
+lasts, and with a scratch area, write and edit stay. -/
 def offered (c : Config) (s : State) : List Tool :=
-  c.tools.filter fun t => !(t == .shell && c.shells ≤ s.shells) && !(isChange t && c.edits ≤ s.edits && c.scratch.isEmpty)
+  c.tools.filter fun t => !(t == .shell && c.shells ≤ s.shells && c.runs ≤ s.runs) &&
+    !(isChange t && c.edits ≤ s.edits && c.scratch.isEmpty)
 
 /-- `tool.execute.before`: rejects a command outside the patterns and a change to a protected path. -/
 def blocks (c : Config) (t : Tool) (target : String) : Bool :=
   (t == .shell && !Scope.allowed c.commands target) || (isChange t && Scope.isProtected c.root c.protect target)
 
-/-- The permission hook: a check that is not denied uses one unit of the tool's budget. The hook
-sees the resource of the check, the path OpenCode resolved from the input (assumption A6). -/
+/-- The permission hook: a check that is not denied uses one unit of the call's budget. The hook
+sees the resource of the check: the path OpenCode resolved from the input, or the command
+(assumption A6). -/
 def onPermission (c : Config) (s : State) (t : Tool) (x : String) (e : Effect) : State × Effect :=
-  if e == .deny then (s, .deny)
-  else if t == .shell then (if c.shells ≤ s.shells then (s, .deny) else ({ s with shells := s.shells + 1 }, e))
-  else if counted c t x then (if c.edits ≤ s.edits then (s, .deny) else ({ s with edits := s.edits + 1 }, e))
-  else (s, e)
+  if e == .deny then (s, .deny) else
+  match kind c t x with
+  | none => (s, e)
+  | some k => if limit c k ≤ s.get k then (s, .deny) else (s.bump k, e)
 
 /-! ## Assumptions about OpenCode
 
@@ -93,7 +132,9 @@ error result; a call it accepts runs, if at all, with the input the hook saw. -/
 @[simp] def assumeBlocked (h : History) (t : Tool) (x : String) : History := h ++ [⟨t, x, .error⟩]
 
 /-- A6. The resource of the permission check of a change is the input path resolved against the
-project, so it lies in the scratch area exactly when the input path does. -/
+project, so it lies in the scratch area exactly when the input path does. The resource of a shell
+check is the command as `tool.execute.before` left it, from which the plugin recovers the command
+the model sent. -/
 @[simp] def assumeResource (x : String) : String := x
 
 /-- A7. A shell command runs in a sandbox that denies writes in the project outside the scratch
@@ -122,9 +163,11 @@ def run (c : Config) (steps : List Step) : World := steps.foldl (step c) {}
 
 /-! ## Guarantees -/
 
-/-- G8. At most `shells` shell calls and `edits` changes outside the scratch area run per session. -/
+/-- G8. At most `shells` shell calls other than runs, `runs` runs and `edits` changes outside the
+scratch area run per session. -/
 def WithinBudget (c : Config) : Prop :=
-  ∀ steps, shellRuns (run c steps).history ≤ c.shells ∧ changes c (run c steps).history ≤ c.edits
+  ∀ steps, shellRuns c (run c steps).history ≤ c.shells ∧ scratchRuns c (run c steps).history ≤ c.runs ∧
+    changes c (run c steps).history ≤ c.edits
 
 /-- G9. No change to a protected path runs. -/
 def ProtectedUnchanged (c : Config) : Prop :=
