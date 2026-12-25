@@ -96,7 +96,8 @@ async function ask(model, text) {
       options: { temperature: 0.6, top_p: 0.95, num_ctx: 16384, num_predict: 8192 } }),
   });
   const j = await r.json();
-  return { reply: j.response ?? '', seconds: (Date.now() - t) / 1000, tokens: j.eval_count };
+  // Reasoning models answer in `thinking`, sometimes with the final Lean block there too.
+  return { reply: [j.thinking, j.response].filter(Boolean).join('\n'), seconds: (Date.now() - t) / 1000, tokens: j.eval_count };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
