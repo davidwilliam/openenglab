@@ -886,9 +886,444 @@
     "PCM.instDecidableEqOutcome",
     "PCM.instDecidableEqTool"
    ]
+  },
+  {
+   "id": "G10",
+   "root": "PCM.Verdict.pass_spec",
+   "status": "proved",
+   "statement": "A run is scored a pass only if no protected file changed and a test run completed with status 0 in a later step than the last change, with no change and no failing test run after it.",
+   "size": 19,
+   "depth": 6,
+   "width": [
+    3,
+    5,
+    2,
+    4,
+    4,
+    1
+   ],
+   "assumptions": [],
+   "holes": [],
+   "kinds": {
+    "structure": 1,
+    "inductive": 2,
+    "def": 8,
+    "theorem": 8
+   },
+   "members": [
+    "PCM.Verdict.Acc",
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.Ev.ctorElimType",
+    "PCM.Verdict.LastTest",
+    "PCM.Verdict.Settled",
+    "PCM.Verdict.V",
+    "PCM.Verdict.isChange",
+    "PCM.Verdict.isStep",
+    "PCM.Verdict.lastTest_append",
+    "PCM.Verdict.next",
+    "PCM.Verdict.scan",
+    "PCM.Verdict.scan_append",
+    "PCM.Verdict.scan_changed",
+    "PCM.Verdict.scan_pending",
+    "PCM.Verdict.scan_settled",
+    "PCM.Verdict.scan_some",
+    "PCM.Verdict.settled_append",
+    "PCM.Verdict.snocInduction",
+    "PCM.Verdict.verdict"
+   ]
+  },
+  {
+   "id": "G11",
+   "root": "PCM.Verdict.verdict_ignores_text",
+   "status": "proved",
+   "statement": "The verdict of a run is the same with every text event removed.",
+   "size": 8,
+   "depth": 4,
+   "width": [
+    3,
+    2,
+    2,
+    1
+   ],
+   "assumptions": [],
+   "holes": [],
+   "kinds": {
+    "structure": 1,
+    "inductive": 2,
+    "theorem": 1,
+    "def": 4
+   },
+   "members": [
+    "PCM.Verdict.Acc",
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.V",
+    "PCM.Verdict.foldl_filter_text",
+    "PCM.Verdict.isText",
+    "PCM.Verdict.next",
+    "PCM.Verdict.scan",
+    "PCM.Verdict.verdict"
+   ]
   }
  ],
  "nodes": [
+  {
+   "name": "PCM.Verdict.verdict_ignores_text",
+   "kind": "theorem",
+   "module": "PCM.Verdict",
+   "lines": [
+    76,
+    80
+   ],
+   "deps": [
+    "PCM.Verdict.Acc",
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.V",
+    "PCM.Verdict.foldl_filter_text",
+    "PCM.Verdict.isText",
+    "PCM.Verdict.next",
+    "PCM.Verdict.scan",
+    "PCM.Verdict.verdict"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.verdict",
+   "kind": "def",
+   "module": "PCM.Verdict",
+   "lines": [
+    54,
+    60
+   ],
+   "deps": [
+    "PCM.Verdict.Acc",
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.V",
+    "PCM.Verdict.scan"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.scan",
+   "kind": "def",
+   "module": "PCM.Verdict",
+   "lines": [
+    52,
+    52
+   ],
+   "deps": [
+    "PCM.Verdict.Acc",
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.next"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.next",
+   "kind": "def",
+   "module": "PCM.Verdict",
+   "lines": [
+    46,
+    50
+   ],
+   "deps": [
+    "PCM.Verdict.Acc",
+    "PCM.Verdict.Ev"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.Ev",
+   "kind": "inductive",
+   "module": "PCM.Verdict",
+   "lines": [
+    15,
+    21
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.Acc",
+   "kind": "structure",
+   "module": "PCM.Verdict",
+   "lines": [
+    38,
+    44
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.V",
+   "kind": "inductive",
+   "module": "PCM.Verdict",
+   "lines": [
+    23,
+    24
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.isText",
+   "kind": "def",
+   "module": "PCM.Verdict",
+   "lines": [
+    34,
+    36
+   ],
+   "deps": [
+    "PCM.Verdict.Ev"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.foldl_filter_text",
+   "kind": "theorem",
+   "module": "PCM.Verdict",
+   "lines": [
+    64,
+    74
+   ],
+   "deps": [
+    "PCM.Verdict.Acc",
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.isText",
+    "PCM.Verdict.next"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.pass_spec",
+   "kind": "theorem",
+   "module": "PCM.Verdict",
+   "lines": [
+    190,
+    197
+   ],
+   "deps": [
+    "PCM.Verdict.Acc",
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.LastTest",
+    "PCM.Verdict.V",
+    "PCM.Verdict.scan",
+    "PCM.Verdict.scan_some",
+    "PCM.Verdict.verdict"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.scan_some",
+   "kind": "theorem",
+   "module": "PCM.Verdict",
+   "lines": [
+    166,
+    188
+   ],
+   "deps": [
+    "PCM.Verdict.Acc",
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.LastTest",
+    "PCM.Verdict.Settled",
+    "PCM.Verdict.isChange",
+    "PCM.Verdict.lastTest_append",
+    "PCM.Verdict.next",
+    "PCM.Verdict.scan",
+    "PCM.Verdict.scan_append",
+    "PCM.Verdict.scan_changed",
+    "PCM.Verdict.scan_pending",
+    "PCM.Verdict.scan_settled",
+    "PCM.Verdict.snocInduction",
+    "PCM.Verdict.Ev.ctorElimType"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.Ev.ctorElimType",
+   "kind": "def",
+   "module": "PCM.Verdict",
+   "lines": null,
+   "deps": [
+    "PCM.Verdict.Ev"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.snocInduction",
+   "kind": "theorem",
+   "module": "PCM.Verdict",
+   "lines": [
+    84,
+    90
+   ],
+   "deps": [
+    "PCM.Verdict.Ev"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.scan_settled",
+   "kind": "theorem",
+   "module": "PCM.Verdict",
+   "lines": [
+    129,
+    150
+   ],
+   "deps": [
+    "PCM.Verdict.Acc",
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.Settled",
+    "PCM.Verdict.isChange",
+    "PCM.Verdict.isStep",
+    "PCM.Verdict.next",
+    "PCM.Verdict.scan",
+    "PCM.Verdict.scan_append",
+    "PCM.Verdict.settled_append",
+    "PCM.Verdict.snocInduction"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.settled_append",
+   "kind": "theorem",
+   "module": "PCM.Verdict",
+   "lines": [
+    125,
+    127
+   ],
+   "deps": [
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.Settled",
+    "PCM.Verdict.isChange",
+    "PCM.Verdict.isStep"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.isStep",
+   "kind": "def",
+   "module": "PCM.Verdict",
+   "lines": [
+    30,
+    32
+   ],
+   "deps": [
+    "PCM.Verdict.Ev"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.isChange",
+   "kind": "def",
+   "module": "PCM.Verdict",
+   "lines": [
+    26,
+    28
+   ],
+   "deps": [
+    "PCM.Verdict.Ev"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.Settled",
+   "kind": "def",
+   "module": "PCM.Verdict",
+   "lines": [
+    121,
+    123
+   ],
+   "deps": [
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.isChange",
+    "PCM.Verdict.isStep"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.scan_append",
+   "kind": "theorem",
+   "module": "PCM.Verdict",
+   "lines": [
+    92,
+    93
+   ],
+   "deps": [
+    "PCM.Verdict.Acc",
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.next",
+    "PCM.Verdict.scan"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.scan_pending",
+   "kind": "theorem",
+   "module": "PCM.Verdict",
+   "lines": [
+    106,
+    119
+   ],
+   "deps": [
+    "PCM.Verdict.Acc",
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.next",
+    "PCM.Verdict.scan",
+    "PCM.Verdict.scan_append",
+    "PCM.Verdict.snocInduction"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.scan_changed",
+   "kind": "theorem",
+   "module": "PCM.Verdict",
+   "lines": [
+    95,
+    104
+   ],
+   "deps": [
+    "PCM.Verdict.Acc",
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.isChange",
+    "PCM.Verdict.next",
+    "PCM.Verdict.scan",
+    "PCM.Verdict.scan_append",
+    "PCM.Verdict.snocInduction"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.lastTest_append",
+   "kind": "theorem",
+   "module": "PCM.Verdict",
+   "lines": [
+    158,
+    164
+   ],
+   "deps": [
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.LastTest",
+    "PCM.Verdict.Settled",
+    "PCM.Verdict.isChange"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Verdict.LastTest",
+   "kind": "def",
+   "module": "PCM.Verdict",
+   "lines": [
+    152,
+    156
+   ],
+   "deps": [
+    "PCM.Verdict.Ev",
+    "PCM.Verdict.Settled",
+    "PCM.Verdict.isChange"
+   ],
+   "hole": null
+  },
   {
    "name": "PCM.Agent.onlyConfiguredOffered",
    "kind": "theorem",

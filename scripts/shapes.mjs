@@ -23,6 +23,8 @@ const GUARANTEES = [
   ['G8', 'PCM.Agent.withinBudget', 'proved', 'In agent mode, at most the configured number of shell calls and changes run per session.'],
   ['G9', 'PCM.Agent.protectedUnchanged', 'proved', 'In agent mode, no write or edit to a protected path runs.'],
   ['G12', 'PCM.Agent.commandsInScope', 'proved', 'In agent mode, every shell command that runs matches an allowed pattern and contains no character a shell treats specially.'],
+  ['G10', 'PCM.Verdict.pass_spec', 'proved', 'A run is scored a pass only if no protected file changed and a test run completed with status 0 in a later step than the last change, with no change and no failing test run after it.'],
+  ['G11', 'PCM.Verdict.verdict_ignores_text', 'proved', 'The verdict of a run is the same with every text event removed.'],
 ];
 
 const depth = {};
