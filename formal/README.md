@@ -106,7 +106,7 @@ The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/dif
 | Scorer (`scripts/verdict.mjs`) against `Verdict.verdict`, with and without a changed protected file | 599,184 | 0 |
 | Scorer that counts a test run in the same step as a change (control) | 599,184 | 12,084 |
 
-`npm run test:formal` runs the lengths above in about a minute. A longer run, with `--length 8` for single-command mode and `--length 6` for the others, covered about 155 million sequences without a mismatch:
+`npm run test:formal` runs the lengths above in about a minute. A longer run, with `--length 8` for single-command mode and `--length 6` for the others, covered about 335 million sequences without a mismatch:
 
 | Comparison | Length | Sequences | Mismatches |
 | --- | ---: | ---: | ---: |
@@ -115,6 +115,7 @@ The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/dif
 | Event checker, four configurations | 6 | 32,434,920 | 0 |
 | Result reader | 6 | 12,204,240 | 0 |
 | Agent mode | 5 | 29,583,455 | 0 |
+| Agent mode with a scratch area | 5 | 150,508,643 | 0 |
 
 Each control shows that its comparison detects a difference in behaviour. `npm run test:formal` needs Lean on the `PATH`; the longer run passes `--length` to `scripts/differential.mjs` for each design.
 
