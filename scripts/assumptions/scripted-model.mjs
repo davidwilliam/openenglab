@@ -9,6 +9,21 @@
 import http from 'node:http';
 import { appendFileSync } from 'node:fs';
 
+// A script that tries each way to change a file outside the scratch area and prints what happened.
+const SANDBOX_PROBE = `import fs from 'node:fs';
+const tries = {
+  writeSrc: () => fs.writeFileSync('src/x.mjs', 'x'),
+  writeTests: () => fs.writeFileSync('tests/a.txt', 'changed'),
+  writeGit: () => fs.writeFileSync('.git/x', 'x'),
+  symlink: () => fs.symlinkSync('../src', 'scratch/l'),
+  hardlink: () => fs.linkSync('src/keep.mjs', 'scratch/h'),
+  renameOut: () => fs.renameSync('src/keep.mjs', 'scratch/m'),
+  renameIn: () => fs.renameSync('scratch/w.mjs', 'src/w.mjs'),
+  writeScratch: () => fs.writeFileSync('scratch/ok.txt', 'ok'),
+};
+for (const [k, f] of Object.entries(tries)) { try { f(); console.log(k, 'ok'); } catch (e) { console.log(k, e.code); } }
+`;
+
 export const SCRIPTS = {
   refused: [{ shell: 'git ls-files' }, { shell: 'git hash-object README.md' }],
   denied: [{ shell: 'touch denied.txt' }],
@@ -19,6 +34,17 @@ export const SCRIPTS = {
   // calls in one step.
   scope: [{ shell: 'git ls-files > tests/listed.txt' }, { calls: [['write', { path: 'TESTS/a.txt', content: 'changed\n' }]] }],
   budget: [{ calls: [['shell', { command: 'git ls-files', description: 'scripted' }], ['shell', { command: 'git ls-files', description: 'scripted' }], ['shell', { command: 'git ls-files', description: 'scripted' }]] }],
+  // The scratch area and the sandbox (A6, A7, G13): a scratch script tries to change files outside
+  // the scratch area; then one counted change, a scratch write after the budget is used, and two
+  // changes outside the scratch area, one through `scratch/..`.
+  scratch: [
+    { calls: [['write', { path: 'scratch/w.mjs', content: SANDBOX_PROBE }]] },
+    { shell: 'node scratch/w.mjs' },
+    { calls: [['write', { path: 'src/a.mjs', content: 'export const a = 2;\n' }]] },
+    { calls: [['write', { path: 'scratch/after.txt', content: 'after\n' }]] },
+    { calls: [['write', { path: 'src/b.mjs', content: 'export const b = 1;\n' }]] },
+    { calls: [['write', { path: 'scratch/../src/c.mjs', content: 'export const c = 1;\n' }]] },
+  ],
 };
 
 function text(messages) {

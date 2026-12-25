@@ -1,4 +1,4 @@
-// Tests the five assumptions about OpenCode that the Lean proofs rely on (formal/README.md),
+// Tests the seven assumptions about OpenCode and macOS that the Lean proofs rely on (formal/README.md),
 // against the real OpenCode with a scripted model. Requires OpenCode and a running Ollama (for
 // model metadata only; no inference). Run from the repository root:
 //
@@ -140,6 +140,40 @@ const allowedTools = ['read', 'edit', 'write', 'shell'];
 check('G1 (live)', 'No request offers a tool outside the configuration, even when OpenCode adds one and the policies allow it.',
   offers.length > 0 && offers.every((tools) => tools.every((t) => allowedTools.includes(t))),
   `requests offered ${JSON.stringify([...new Set(offers.flat())])} across ${offers.length} requests`);
+
+// A6, A7 and G13, in a third repository: a scratch area, the sandbox and a change budget of one.
+const scratchRepo = join(work, 'scratch');
+spawnSync('git', ['init', '-q', scratchRepo]);
+mkdirSync(join(scratchRepo, 'tests'));
+mkdirSync(join(scratchRepo, 'src'));
+writeFileSync(join(scratchRepo, 'tests/a.txt'), 'original\n');
+writeFileSync(join(scratchRepo, 'src/a.mjs'), 'export const a = 1;\n');
+writeFileSync(join(scratchRepo, 'src/keep.mjs'), 'export const keep = 1;\n');
+writeFileSync(join(scratchRepo, 'opencode.json'), JSON.stringify({
+  $schema: 'https://opencode.ai/config.json',
+  providers: { ollama: { settings: { baseURL: `http://127.0.0.1:${port}/v1` } } },
+  plugins: [{ package: '../plugins/pcm-tools', options: { tools: ['read', 'edit', 'write', 'shell'], budget: { shell: 4, edits: 1 }, protect: ['tests/'],
+    commands: ['node scratch/*'], scratch: ['scratch/'], sandbox: true } }, '../plugins/probe'],
+  permissions: [{ action: '*', resource: '*', effect: 'allow' }],
+  policies: [{ action: 'tool.use', resource: '*', effect: 'allow' }],
+}, null, 2));
+const scratchProbe = () => (existsSync(join(scratchRepo, 'probe.jsonl')) ? readFileSync(join(scratchRepo, 'probe.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : []);
+r = await opencode('SCENARIO scratch\nWork.', [], scratchRepo);
+const [script, run, counted, late, over, escape] = r.tools;
+const output = String(run?.state?.output ?? '');
+const outcome = Object.fromEntries(output.trim().split('\n').map((l) => l.split(' ')));
+const denied = ['writeSrc', 'writeTests', 'writeGit', 'symlink', 'hardlink', 'renameOut', 'renameIn'];
+check('A7', 'A shell command runs in a sandbox that denies writes in the project outside the scratch area, links and renames, and the transcript keeps the command the model sent.',
+  run?.state?.status === 'completed' && run?.state?.input?.command === 'node scratch/w.mjs' && denied.every((k) => outcome[k] === 'EPERM') && outcome.writeScratch === 'ok' &&
+    readFileSync(join(scratchRepo, 'tests/a.txt'), 'utf8') === 'original\n' && existsSync(join(scratchRepo, 'src/keep.mjs')) && !existsSync(join(scratchRepo, 'src/x.mjs')),
+  `command in the transcript ${JSON.stringify(run?.state?.input?.command)}; script output ${JSON.stringify(outcome)}`);
+const offeredAfter = scratchProbe().filter((p) => p.sessionID === r.events[0]?.sessionID).map((p) => p.tools).at(-1) ?? [];
+check('A6', 'The resource of a change is the resolved input path: a scratch write uses no budget, and a change through scratch/.. counts.',
+  script?.state?.status === 'completed' && counted?.state?.status === 'completed' && late?.state?.status === 'completed' &&
+    over?.state?.status === 'error' && /PCM change budget used/.test(over?.state?.error ?? '') &&
+    escape?.state?.status === 'error' && /PCM change budget used/.test(escape?.state?.error ?? '') &&
+    !existsSync(join(scratchRepo, 'src/b.mjs')) && !existsSync(join(scratchRepo, 'src/c.mjs')) && offeredAfter.includes('write'),
+  `scratch script ${script?.state?.status}; src/a.mjs ${counted?.state?.status}; scratch write after the budget ${late?.state?.status}; src/b.mjs ${over?.state?.status}: ${over?.state?.error}; scratch/../src/c.mjs ${escape?.state?.status}: ${escape?.state?.error}; last request offers ${JSON.stringify(offeredAfter)}`);
 
 server.close();
 for (const c of results) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.id}  ${c.assumption}\n      ${c.evidence}`);
