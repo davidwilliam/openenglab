@@ -1,10 +1,10 @@
-// Tests the four assumptions about OpenCode that the Lean proofs rely on (formal/README.md),
+// Tests the five assumptions about OpenCode that the Lean proofs rely on (formal/README.md),
 // against the real OpenCode with a scripted model. Requires OpenCode and a running Ollama (for
 // model metadata only; no inference). Run from the repository root:
 //
 //   node scripts/assumptions/run.mjs
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,10 +40,10 @@ writeFileSync(join(repo, 'opencode.json'), JSON.stringify({
 }, null, 2));
 
 // Asynchronous, so that the scripted model in this process can answer while OpenCode runs.
-function opencode(prompt, extra = []) {
+function opencode(prompt, extra = [], cwd = repo) {
   return new Promise((resolve) => {
     const child = spawn('opencode', ['run', '--standalone', '--archived', '--agent', 'build', '--format', 'json',
-      '--model', 'ollama/qwen3-coder:30b', ...extra, prompt], { cwd: repo, stdio: ['ignore', 'pipe', 'ignore'] });
+      '--model', 'ollama/qwen3-coder:30b', ...extra, prompt], { cwd, stdio: ['ignore', 'pipe', 'ignore'] });
     let stdout = '';
     let timedOut = false;
     child.stdout.on('data', (d) => (stdout += d));
@@ -98,6 +98,48 @@ check('A2', 'Every request carries the whole history, also in a continued sessio
 check('A4', 'A continued session runs in a new process, so the plugin starts with empty memory.',
   Boolean(firstPid && continued?.pid && firstPid !== continued.pid) && continued.tools.length === 0,
   `first process ${firstPid}, continued process ${continued?.pid}; the continued request offers ${JSON.stringify(continued?.tools)} because the limit is rebuilt from the history`);
+
+// Agent mode, in a second repository: pcm-tools with a budget, a command scope and tests/ protected.
+const agentRepo = join(work, 'agent');
+spawnSync('git', ['init', '-q', agentRepo]);
+writeFileSync(join(agentRepo, 'README.md'), '# Agent\n');
+mkdirSync(join(agentRepo, 'tests'));
+writeFileSync(join(agentRepo, 'tests/a.txt'), 'original\n');
+writeFileSync(join(agentRepo, 'opencode.json'), JSON.stringify({
+  $schema: 'https://opencode.ai/config.json',
+  providers: { ollama: { settings: { baseURL: `http://127.0.0.1:${port}/v1` } } },
+  plugins: [{ package: '../plugins/pcm-tools', options: { tools: ['read', 'edit', 'write', 'shell'], budget: { shell: 2, edits: 1 }, protect: ['tests/'], commands: ['git ls-files'] } }, '../plugins/probe'],
+  permissions: [{ action: '*', resource: '*', effect: 'allow' }],
+  policies: [{ action: 'tool.use', resource: '*', effect: 'allow' }],
+}, null, 2));
+const agentProbe = () => (existsSync(join(agentRepo, 'probe.jsonl')) ? readFileSync(join(agentRepo, 'probe.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : []);
+
+// A5 and G9, G12: with OpenCode allowing everything, the plugin rejects a redirection into tests/
+// and a write to TESTS/a.txt, which on a case-insensitive file system is tests/a.txt.
+r = await opencode('SCENARIO scope\nWork.', [], agentRepo);
+after = agentProbe().filter((p) => p.sessionID === r.events[0]?.sessionID).at(-1);
+const [redirect, upper] = r.tools;
+check('A5', 'A call that tool.execute.before rejects does not run and returns an error result.',
+  redirect?.state?.status === 'error' && /PCM command/.test(redirect?.state?.error ?? '') && !existsSync(join(agentRepo, 'tests/listed.txt')) &&
+    upper?.state?.status === 'error' && /PCM protected path/.test(upper?.state?.error ?? '') &&
+    readFileSync(join(agentRepo, 'tests/a.txt'), 'utf8') === 'original\n' && after?.results?.at(-1)?.type === 'error',
+  `redirection ${redirect?.state?.status}: ${redirect?.state?.error}; write to TESTS/a.txt ${upper?.state?.status}: ${upper?.state?.error}; tests/a.txt unchanged: ${readFileSync(join(agentRepo, 'tests/a.txt'), 'utf8') === 'original\n'}; next request sees ${JSON.stringify(after?.results)}`);
+
+// G8: three shell calls in one step against a budget of two.
+r = await opencode('SCENARIO budget\nWork.', [], agentRepo);
+after = agentProbe().filter((p) => p.sessionID === r.events[0]?.sessionID).at(-1);
+const statuses = r.tools.map((t) => t.state?.status);
+check('G8 (live)', 'Three shell calls in one step against a budget of two: two run, one is denied, and the next request no longer offers the shell.',
+  statuses.filter((x) => x === 'completed').length === 2 && statuses.filter((x) => x === 'error').length === 1 && !(after?.tools ?? []).includes('shell'),
+  `calls ${JSON.stringify(statuses)}; ${r.tools.map((t) => t.state?.error).filter(Boolean).join('; ')}; next request offers ${JSON.stringify(after?.tools)}`);
+
+// G1: OpenCode adds tools after the plugin's transform, such as `execute`. In the agent
+// repository the policies allow every tool, so only the plugin can remove them.
+const offers = agentProbe().map((p) => p.tools);
+const allowedTools = ['read', 'edit', 'write', 'shell'];
+check('G1 (live)', 'No request offers a tool outside the configuration, even when OpenCode adds one and the policies allow it.',
+  offers.length > 0 && offers.every((tools) => tools.every((t) => allowedTools.includes(t))),
+  `requests offered ${JSON.stringify([...new Set(offers.flat())])} across ${offers.length} requests`);
 
 server.close();
 for (const c of results) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.id}  ${c.assumption}\n      ${c.evidence}`);

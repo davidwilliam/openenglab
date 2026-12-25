@@ -15,6 +15,10 @@ export const SCRIPTS = {
   asked: [{ shell: 'touch asked.txt' }],
   history: [{ shell: 'git ls-files' }],
   continued: [],
+  // Agent mode (A5 and the checks of G8, G9 and G12). An entry with `calls` makes several tool
+  // calls in one step.
+  scope: [{ shell: 'git ls-files > tests/listed.txt' }, { calls: [['write', { path: 'TESTS/a.txt', content: 'changed\n' }]] }],
+  budget: [{ calls: [['shell', { command: 'git ls-files', description: 'scripted' }], ['shell', { command: 'git ls-files', description: 'scripted' }], ['shell', { command: 'git ls-files', description: 'scripted' }]] }],
 };
 
 function text(messages) {
@@ -49,9 +53,10 @@ export function start({ port, log, ollama = 'http://127.0.0.1:11434' }) {
     const step = messages.filter((m) => m.role === 'assistant').length;
     appendFileSync(log, JSON.stringify({ scenario, step, tools: (request.tools ?? []).map((t) => t.function?.name), roles: messages.map((m) => m.role) }) + '\n');
     const entry = (SCRIPTS[scenario] ?? [])[step];
-    if (entry?.shell) {
+    const calls = entry?.shell ? [['shell', { command: entry.shell, description: 'scripted' }]] : entry?.calls;
+    if (calls) {
       sse(res, [
-        chunk({ role: 'assistant', tool_calls: [{ index: 0, id: `call_${step}`, type: 'function', function: { name: 'shell', arguments: JSON.stringify({ command: entry.shell, description: 'scripted' }) } }] }),
+        chunk({ role: 'assistant', tool_calls: calls.map(([name, args], i) => ({ index: i, id: `call_${step}_${i}`, type: 'function', function: { name, arguments: JSON.stringify(args) } })) }),
         chunk({}, 'tool_calls'),
       ]);
     } else {
