@@ -32,13 +32,22 @@ structure Event where
   deriving DecidableEq, Repr, Inhabited
 
 def isTool : Kind → Bool | .tool .. => true | _ => false
+
+/-- The run split into steps: each step ends with a step finish, and whatever follows the last
+finish forms a final, possibly empty, step. -/
+def steps : List Event → List (List Event)
+  | [] => [[]]
+  | e :: rest =>
+    match e.kind with
+    | .finish _ => [e] :: steps rest
+    | _ => match steps rest with
+      | g :: gs => (e :: g) :: gs
+      | [] => [[e]]
 def isFinish : Kind → Bool | .finish _ => true | _ => false
 def toolName : Kind → Option Tool | .tool n _ => some n | _ => none
 
 /-- G5. The runs the checker accepts. -/
 def valid (sequential : Bool) (expected : List Tool) (evs : List Event) : Bool :=
-  let n := evs.length
-  let k := fun i => (evs[i]!).kind
   -- 1. The last event is a normal stop.
   (evs.getLast?.map (·.kind) == some (.finish .stop)) &&
   -- 2. Every event belongs to the session of the first one.
@@ -51,11 +60,10 @@ def valid (sequential : Bool) (expected : List Tool) (evs : List Event) : Bool :
   evs.all (fun e => match e.kind with | .tool _ c => c | _ => true) &&
   -- 6. The tools are exactly the expected ones, in order.
   (evs.filterMap (toolName ·.kind) == expected) &&
-  -- 7. Every step except the last finishes because of tool calls.
-  (List.range n).all (fun i => i + 1 == n || match k i with | .finish r => r == .toolCalls | _ => true) &&
-  -- 8. In sequential mode, any two tool calls have a step finish between them.
-  (!sequential || (List.range n).all fun j => (List.range j).all fun i =>
-    !(isTool (k i) && isTool (k j)) || (List.range n).any fun m => i < m && m < j && isFinish (k m))
+  -- 7. Every step finish except the last event ended because of tool calls.
+  evs.dropLast.all (fun e => match e.kind with | .finish r => r == .toolCalls | _ => true) &&
+  -- 8. In sequential mode, no step contains more than one tool call.
+  (!sequential || (steps evs).all fun g => (g.filter (isTool ·.kind)).length ≤ 1)
 
 example : valid true [.shell] [⟨.s, .start⟩, ⟨.s, .tool .shell true⟩, ⟨.s, .finish .toolCalls⟩,
   ⟨.s, .text false⟩, ⟨.s, .finish .stop⟩] = true := by decide
