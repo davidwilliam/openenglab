@@ -2,6 +2,7 @@
 // kernel. Exploratory. Requires Ollama with the models below and a built formal/ project.
 //
 //   node formal/provers/run.mjs [--attempts 1] [--context source|none] [--out results.jsonl]
+//   node formal/provers/run.mjs --rejudge results.jsonl --out rejudged.jsonl
 //
 // With --context source (the default) the prompt carries the modules the task imports and the
 // task file up to the theorem, as an agent would see them. With none it carries the statement only.
@@ -92,25 +93,35 @@ theorem oel_task ${stmt} := by
 Before producing the Lean 4 code to formally prove the given theorem, provide a detailed proof plan outlining the main proof steps and strategies. Then give the complete Lean 4 code in one final \`\`\`lean4 block.`;
 }
 
-/** The proof after `:= by` in the last Lean code block of a reply. */
+/**
+ * The candidate in the last Lean code block of a reply: the declarations the model wrote before
+ * `theorem oel_task` (helper lemmas), and the proof after its `:= by`. The statement itself is
+ * always ours, so a model cannot weaken it.
+ */
 export function proofOf(reply) {
   const blocks = [...reply.matchAll(/```lean4?\n([\s\S]*?)```/g)].map((m) => m[1]);
   const last = blocks.at(-1);
   if (!last) return null;
-  const i = last.search(/:=\s*by\b/);
+  const at = last.search(/\b(?:theorem|lemma)\s+oel_task\b/);
+  const start = at < 0 ? 0 : at;
+  const i = last.slice(start).search(/:=\s*by\b/);
   if (i < 0) return null;
-  const body = last.slice(i).replace(/^:=\s*by/, '');
-  return body.replace(/\nend\s+[\w.]+\s*$/, '\n').replace(/\s+$/, '');
+  const helpers = at < 0 ? '' : last.slice(0, at).replace(/^\s*(?:import|namespace)\b.*$/gm, '').replace(/^\s*end\s+[\w.]+\s*$/gm, '').trim();
+  const body = last.slice(start + i).replace(/^:=\s*by/, '').replace(/\nend\s+[\w.]+\s*$/, '\n').replace(/\s+$/, '');
+  return { helpers, body };
 }
 
 /** Compiles the candidate in the project and reports whether the kernel accepts it. */
-export function judge(ns, stmt, name, body) {
-  if (body === null) return { ok: false, reason: 'no proof found' };
-  if (new RegExp(`\\b${name}\\b`).test(body)) return { ok: false, reason: 'cites the target lemma' };
-  if (/\bsorry\b|\badmit\b/.test(body)) return { ok: false, reason: 'uses sorry' };
+export function judge(ns, stmt, name, candidate) {
+  if (candidate === null) return { ok: false, reason: 'no proof found' };
+  const { helpers, body } = candidate;
+  const all = `${helpers}\n${body}`;
+  if (new RegExp(`\\b${name}\\b`).test(all)) return { ok: false, reason: 'cites the target lemma' };
+  if (/\bsorry\b|\badmit\b/.test(all)) return { ok: false, reason: 'uses sorry' };
+  if (/^\s*axiom\b/m.test(helpers)) return { ok: false, reason: 'declares an axiom' };
   const dir = mkdtempSync(join(tmpdir(), 'oel-judge-'));
   const file = join(dir, 'Task.lean');
-  writeFileSync(file, `import PCM\n\nnamespace ${ns}\n\ntheorem oel_task ${stmt} := by${body.startsWith('\n') ? '' : '\n  '}${body}\n\n#print axioms oel_task\n\nend ${ns}\n`);
+  writeFileSync(file, `import PCM\n\nnamespace ${ns}\n\n${helpers ? helpers + '\n\n' : ''}theorem oel_task ${stmt} := by${body.startsWith('\n') ? '' : '\n  '}${body}\n\n#print axioms oel_task\n\nend ${ns}\n`);
   const r = spawnSync('lake', ['env', 'lean', file], { cwd: formal, encoding: 'utf8', timeout: 120000 });
   const output = (r.stdout ?? '') + (r.stderr ?? '');
   if (r.status !== 0 || /error/.test(output)) return { ok: false, reason: 'does not compile', detail: output.slice(0, 400) };
@@ -147,7 +158,20 @@ async function ask(model, text) {
   return { reply: [thinking, response].filter(Boolean).join('\n'), seconds: (Date.now() - t) / 1000, tokens };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+const rejudge = option('--rejudge', null);
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1] && rejudge) {
+  // Judges the stored replies of an earlier run again, without asking the models.
+  const where = Object.fromEntries(TASKS.map(([file, ns, name]) => [name, [file, ns]]));
+  writeFileSync(out, '');
+  for (const line of readFileSync(rejudge, 'utf8').trim().split('\n')) {
+    const { ok, reason, detail, axioms, ...r } = JSON.parse(line);
+    const [file, ns] = where[r.task];
+    const verdict = judge(ns, statement(file, r.task), r.task, proofOf(r.reply));
+    appendFileSync(out, JSON.stringify({ ...r, ...verdict }) + '\n');
+  }
+  console.error('Results', out);
+} else if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   console.error('Results', out);
   // Resumable: attempts already in the output file are skipped.
   const done = new Set(existsSync(out) ? readFileSync(out, 'utf8').trim().split('\n').filter(Boolean)
