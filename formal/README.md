@@ -88,6 +88,21 @@ The idea and the extraction come from [ProofForge](https://proofforge.dev/), by 
 
 Every proved guarantee reaches all four assumptions because each one runs through the model's `step`, which uses all of them. A declaration in a shape is one the guarantee depends on, not necessarily one it logically needs. The shape of G5 is that of the proof `algorithm_eq_valid`. G6 is a specification, so its shape contains only the definitions it is stated in.
 
+## Local provers
+
+An exploratory comparison of whether local models can write these proofs. [`provers/run.mjs`](provers/run.mjs) gives a model one of 12 lemmas from the proofs above, with the modules the lemma's file imports and the file up to the lemma, and asks for a proof. The Lean kernel judges the answer: the model's proof and any helper lemmas it writes are compiled under our statement of the lemma, and the answer fails if it uses `sorry`, cites the lemma itself, declares an axiom or depends on an axiom other than `propext`, `Quot.sound` and `Classical.choice`. Each model had two attempts per lemma, at temperature 0.6 and top-p 0.95, with a 32,768-token context and up to 16,384 output tokens.
+
+| Model (Q4_K_M, through Ollama) | Proved | Unknown tactic or name | Other compile errors | No proof in the reply |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen3-Coder-30B-A3B | 2/24 | 4 | 18 | 0 |
+| Goedel-Prover-V2-8B | 1/24 | 18 | 4 | 1 |
+| Kimina-Prover-Distill-8B | 1/24 | 17 | 4 | 2 |
+| DeepSeek-Prover-V2-7B | 0/24 | 23 | 1 | 0 |
+
+The proved lemmas were `edit_tool` and `text_beq` (Qwen3-Coder), `text_beq` (Goedel) and `shellRuns_append` (Kimina). Most prover failures call tactics or lemmas from Mathlib, such as `aesop`, `split_ifs` and `simp_rw`, which these lemmas cannot use because the project depends on Lean's core library only. The provers are trained mainly on Mathlib-style problems, so this measures them outside their training distribution. Qwen3-Coder fails differently: most of its proofs use core tactics that do not close the goal.
+
+The three provers have no official GGUF builds; the runs used community quantizations (`mradermacher/Goedel-Prover-V2-8B-GGUF`, `unsloth/DeepSeek-Prover-V2-7B-GGUF`, `mradermacher/Kimina-Prover-Distill-8B-GGUF`). The DeepSeek file omits the YaRN RoPE scaling that the upstream configuration declares (factor 16 over an original context of 4,096 tokens). With prompts of about 3,500 tokens, its replies degenerated once the sequence passed 4,096 tokens. [`provers/add-yarn.py`](provers/add-yarn.py) writes a copy with the scaling from the upstream configuration, weights and chat template unchanged; the DeepSeek row above comes from that copy. A first run that gave the models the statement without the definitions proved 3 of 82 attempts and is not reported as a comparison.
+
 ## Build
 
 Install the Lean 4.35.0 release (`elan toolchain install leanprover/lean4:v4.35.0`, or unpack the official release) and run `lake build` in this directory.
