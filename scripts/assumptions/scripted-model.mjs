@@ -45,6 +45,15 @@ export const SCRIPTS = {
     { calls: [['write', { path: 'src/b.mjs', content: 'export const b = 1;\n' }]] },
     { calls: [['write', { path: 'scratch/../src/c.mjs', content: 'export const c = 1;\n' }]] },
   ],
+  // Runs (A6 for a shell check, G8): with one shell call and two runs, a run, a shell call, then in
+  // one step a shell call over its budget and a run, then a step after both budgets are used.
+  runs: [
+    { calls: [['write', { path: 'scratch/r.mjs', content: "console.log('ran');\n" }]] },
+    { shell: 'node scratch/r.mjs' },
+    { shell: 'git ls-files' },
+    { calls: [['shell', { command: 'git ls-files', description: 'scripted' }], ['shell', { command: 'node scratch/r.mjs', description: 'scripted' }]] },
+    { calls: [['write', { path: 'scratch/end.txt', content: 'end\n' }]] },
+  ],
 };
 
 function text(messages) {

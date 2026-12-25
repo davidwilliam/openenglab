@@ -175,6 +175,28 @@ check('A6', 'The resource of a change is the resolved input path: a scratch writ
     !existsSync(join(scratchRepo, 'src/b.mjs')) && !existsSync(join(scratchRepo, 'src/c.mjs')) && offeredAfter.includes('write'),
   `scratch script ${script?.state?.status}; src/a.mjs ${counted?.state?.status}; scratch write after the budget ${late?.state?.status}; src/b.mjs ${over?.state?.status}: ${over?.state?.error}; scratch/../src/c.mjs ${escape?.state?.status}: ${escape?.state?.error}; last request offers ${JSON.stringify(offeredAfter)}`);
 
+// A6 for a shell check, in a fourth repository: runs with their own budget under the sandbox.
+const runsRepo = join(work, 'runs');
+spawnSync('git', ['init', '-q', runsRepo]);
+writeFileSync(join(runsRepo, 'README.md'), 'runs\n');
+writeFileSync(join(runsRepo, 'opencode.json'), JSON.stringify({
+  $schema: 'https://opencode.ai/config.json',
+  providers: { ollama: { settings: { baseURL: `http://127.0.0.1:${port}/v1` } } },
+  plugins: [{ package: '../plugins/pcm-tools', options: { tools: ['read', 'edit', 'write', 'shell'], budget: { shell: 1, edits: 1, runs: 2 },
+    commands: ['git ls-files', 'node scratch/*'], runs: ['node scratch/*'], scratch: ['scratch/'], sandbox: true } }, '../plugins/probe'],
+  permissions: [{ action: '*', resource: '*', effect: 'allow' }],
+  policies: [{ action: 'tool.use', resource: '*', effect: 'allow' }],
+}, null, 2));
+r = await opencode('SCENARIO runs\nWork.', [], runsRepo);
+const [, run1, shell1, shell2, run2] = r.tools;
+const runsProbe = existsSync(join(runsRepo, 'probe.jsonl')) ? readFileSync(join(runsRepo, 'probe.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
+const lastOffer = runsProbe.filter((p) => p.sessionID === r.events[0]?.sessionID).map((p) => p.tools).at(-1) ?? [];
+check('A6 (shell)', 'The resource of a shell check is the command as tool.execute.before left it, so the plugin charges a run to the run budget and another command to the shell budget.',
+  run1?.state?.status === 'completed' && /ran/.test(String(run1?.state?.output ?? '')) && shell1?.state?.status === 'completed' &&
+    shell2?.state?.status === 'error' && /PCM shell budget used/.test(shell2?.state?.error ?? '') &&
+    run2?.state?.status === 'completed' && run2?.state?.input?.command === 'node scratch/r.mjs' && !lastOffer.includes('shell'),
+  `run ${run1?.state?.status}; shell ${shell1?.state?.status}; shell over its budget ${shell2?.state?.status}: ${shell2?.state?.error}; run in the same step ${run2?.state?.status}; last request offers ${JSON.stringify(lastOffer)}`);
+
 server.close();
 for (const c of results) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.id}  ${c.assumption}\n      ${c.evidence}`);
 console.log('Not tested: that a restart never happens between the permission checks of one model step (A4).');
