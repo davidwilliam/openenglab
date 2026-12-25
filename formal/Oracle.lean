@@ -143,7 +143,8 @@ change, root `/r`, `tests/` protected, commands `node --test *`. A world is prin
 `<offer>:<history>`, each history entry as a tool letter, the target's index and `+` or `!`.
 
 Mode `agent-scratch` adds three targets (a scratch write, a change that leaves the scratch area
-through `..`, and a scratch script), the pattern `node scratch/*` and the scratch area `scratch/`. -/
+through `..`, and a scratch script), the pattern `node scratch/*` and the scratch area `scratch/`.
+Mode `agent-runs` adds to it the run pattern `node scratch/*` with a budget of one run. -/
 
 def agentLetters : List Char := "abcdefghijklmnopqrstuvwxyz0123456789ABCD".toList
 
@@ -158,6 +159,9 @@ def agentConfig : Agent.Config :=
 
 def agentScratchConfig : Agent.Config :=
   { agentConfig with commands := ["node --test *", "node scratch/*"], scratch := ["scratch/"] }
+
+def agentRunsConfig : Agent.Config :=
+  { agentScratchConfig with runs := 1, runPatterns := ["node scratch/*"] }
 
 def agentStep (c : Char) : Option Agent.Step :=
   match c with
@@ -222,6 +226,7 @@ def main (args : List String) : IO Unit := do
   | some "filter" => loop filterLine stdin
   | some "agent" => loop (fun l => agentTrace agentConfig (l.toList.filterMap agentStep)) stdin
   | some "agent-scratch" => loop (fun l => agentTrace agentScratchConfig (l.toList.filterMap agentStep)) stdin
+  | some "agent-runs" => loop (fun l => agentTrace agentRunsConfig (l.toList.filterMap agentStep)) stdin
   | some "scope" => loop scopeLine stdin
   | some "verdict" => loop verdictLine stdin
   | some "reader" => loop (fun l => Reader.read (l.toList.filterMap readerSym)) stdin

@@ -11,7 +11,7 @@
     "test": "node --test scripts/*.test.mjs plugins/*/*.test.mjs",
     "test:scripts": "node --test scripts/*.test.mjs",
     "typecheck": "for p in plugins/*/index.ts; do tsc --strict --noEmit --target esnext --module preserve --moduleResolution bundler --allowImportingTsExtensions --types node \"$p\" || exit 1; done",
-    "test:formal": "cd formal && lake build && lake build oracle && cd .. && node scripts/differential.mjs && node scripts/differential.mjs --design memory && node scripts/differential.mjs --design read-edit && node scripts/differential.mjs --design write-read && node scripts/differential.mjs --design checker && node scripts/differential.mjs --design reader && node scripts/differential.mjs --design filter && node scripts/differential.mjs --design agent && node scripts/differential.mjs --design agent --scratch && node scripts/differential.mjs --design scope && node scripts/differential.mjs --design verdict",
+    "test:formal": "cd formal && lake build && lake build oracle && cd .. && node scripts/differential.mjs && node scripts/differential.mjs --design memory && node scripts/differential.mjs --design read-edit && node scripts/differential.mjs --design write-read && node scripts/differential.mjs --design checker && node scripts/differential.mjs --design reader && node scripts/differential.mjs --design filter && node scripts/differential.mjs --design agent && node scripts/differential.mjs --design agent --scratch && node scripts/differential.mjs --design agent --runs && node scripts/differential.mjs --design scope && node scripts/differential.mjs --design verdict",
     "shapes": "node scripts/shapes.mjs",
     "test:assumptions": "node scripts/assumptions/run.mjs"
   },

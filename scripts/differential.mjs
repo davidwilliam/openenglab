@@ -10,8 +10,9 @@
 // checker compares scripts/check-opencode-run.mjs with the specification in formal/PCM/Checker.lean,
 // reader compares scripts/read-shell-result.mjs with the one in the same file, and filter compares
 // plugins/pcm-filter with formal/PCM/Filter.lean. agent compares pcm-tools in agent mode with
-// formal/PCM/Agent.lean (default length 4; --control budget|protect|commands changes one setting
-// of the plugin and must produce mismatches), and scope compares plugins/pcm-tools/scope.ts with
+// formal/PCM/Agent.lean (default length 4; --scratch adds a scratch area and --runs a run budget
+// under the sandbox; --control budget|protect|commands|scratch|runs changes one setting of the
+// plugin and must produce mismatches), and scope compares plugins/pcm-tools/scope.ts with
 // formal/PCM/Scope.lean on enumerated commands and paths. verdict compares scripts/verdict.mjs with
 // formal/PCM/Verdict.lean (default length 6; --control makes the code count a test run in the same
 // step as a change, and must produce mismatches).
@@ -231,11 +232,15 @@ if (design === 'agent') {
     ['write', 'scratch/a.mjs'], ['edit', 'scratch/../src/a.mjs'], ['shell', 'node scratch/a.mjs']];
   const AGENT_EFFECTS = [['allow', 'ok'], ['allow', 'error'], ['ask', 'ok'], ['deny', 'ok']];
   // --scratch adds the scratch area, its pattern and three targets (oracle mode agent-scratch).
-  const withScratch = args.includes('--scratch');
+  // --runs adds to it the sandbox and the run pattern node scratch/* with a budget of one run
+  // (oracle mode agent-runs).
+  const withRuns = args.includes('--runs');
+  const withScratch = withRuns || args.includes('--scratch');
   const LETTERS = withScratch ? 'abcdefghijklmnopqrstuvwxyz0123456789ABCD' : 'abcdefghijklmnopqrstuvwxyz01';
   const ORDER = ['read', 'edit', 'write', 'shell'];
   const BASE = withScratch
-    ? { commands: ['node --test *', 'node scratch/*'], scratch: ['scratch/'] }
+    ? { commands: ['node --test *', 'node scratch/*'], scratch: ['scratch/'],
+      ...(withRuns ? { budget: { shell: 2, edits: 1, runs: 1 }, runs: ['node scratch/*'], sandbox: true } : {}) }
     : { commands: ['node --test *'] };
   // --control changes one setting of the plugin, so the comparison must report mismatches.
   const CONTROLS = {
@@ -243,6 +248,7 @@ if (design === 'agent') {
     protect: { protect: ['src/'] },
     commands: { commands: ['node *'] },
     scratch: { scratch: [] },
+    runs: { runs: [] },
   };
   const control = option('--control', null);
   if (control !== null && !(control in CONTROLS)) {
@@ -264,7 +270,8 @@ if (design === 'agent') {
     return hooks;
   };
   const max = Number(option('--length', '4'));
-  const [total, mismatches] = await compareAll('RIX' + LETTERS, max, [withScratch ? 'agent-scratch' : 'agent'], (s) => s, async (trace) => {
+  const mode = withRuns ? 'agent-runs' : withScratch ? 'agent-scratch' : 'agent';
+  const [total, mismatches] = await compareAll('RIX' + LETTERS, max, [mode], (s) => s, async (trace) => {
     let hooks = await setup();
     let offer = [];
     const history = [];
@@ -293,7 +300,8 @@ if (design === 'agent') {
           for (const fn of hooks.before) { try { await fn({ sessionID: 'S', tool, input }); } catch { blocked = true; } }
           if (blocked) history.push([tool, index, false]);
           else {
-            const event = { sessionID: 'S', action: tool === 'write' ? 'edit' : tool, resources: [target], effect };
+            // The resource of a shell check is the command as execute.before left it (A6).
+            const event = { sessionID: 'S', action: tool === 'write' ? 'edit' : tool, resources: [tool === 'shell' ? input.command : target], effect };
             for (const fn of hooks.evaluate) await fn(event);
             const runs = event.effect === 'allow';
             history.push([tool, index, runs && outcome === 'ok']);
@@ -304,7 +312,7 @@ if (design === 'agent') {
     }
     return worlds.join(' ');
   }, 'agent');
-  console.log(`agent${withScratch ? ' with scratch' : ''}${control ? ` (control: ${control})` : ''}: ${total} sequences up to length ${max}, ${mismatches} mismatches`);
+  console.log(`agent${withRuns ? ' with runs' : withScratch ? ' with scratch' : ''}${control ? ` (control: ${control})` : ''}: ${total} sequences up to length ${max}, ${mismatches} mismatches`);
   process.exit(control ? (mismatches ? 0 : 1) : (mismatches ? 1 : 0));
 }
 
