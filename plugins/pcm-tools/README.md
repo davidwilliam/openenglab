@@ -61,17 +61,21 @@ Setting `options.budget` turns on agent mode, which replaces the pair, single-co
   "options": {
     "tools": ["read", "edit", "write", "shell"],
     "budget": { "shell": 8, "edits": 3 },
-    "commands": ["node --test *", "git diff"],
-    "protect": ["tests/"]
+    "commands": ["node --test *", "git diff", "node scratch/*"],
+    "protect": ["tests/"],
+    "scratch": ["scratch/"],
+    "sandbox": true
   }
 }
 ```
 
-- `budget.shell` and `budget.edits` limit the shell calls and the changes (write or edit) that run per session. A permission check that is not denied reserves a unit, so the calls of one step cannot exceed the budget together. Each request resets the counts to the calls that ran, as its history shows them, so a call that failed gives its unit back and the limits hold after a restart, a continued session or a fork. A tool whose budget is used is no longer offered.
-- `commands` lists the allowed shell commands. A command may contain only letters, digits, `-_./:,+@%` and single spaces, so redirections, pipes, separators, substitutions, quotes and globs are rejected. Its words must equal a pattern's words, and a pattern ending in `*` also accepts further words that do not start with `-`. A shell call with a `workdir` other than the project root is rejected. Without `commands`, no shell command is allowed.
+- `budget.shell` and `budget.edits` limit the shell calls and the changes (write or edit) that run per session. A permission check that is not denied reserves a unit, so the calls of one step cannot exceed the budget together. Each request resets the counts to the calls that ran, as its history shows them, so a call that failed gives its unit back and the limits hold after a restart, a continued session or a fork. A tool whose budget is used is no longer offered, except write and edit while a scratch area is configured.
+- `commands` lists the allowed shell commands. A command may contain only letters, digits, `-_./:,+@%` and single spaces, so redirections, pipes, separators, substitutions, quotes and globs are rejected. Its words must equal a pattern's words, and a pattern ending in `*` also accepts further words that do not start with `-`. A pattern whose last word ends in `*` after other characters, such as `node scratch/*`, accepts exactly one further word that extends that word and has no `..` segment. A shell call with a `workdir` other than the project root is rejected. Without `commands`, no shell command is allowed.
 - `protect` lists path prefixes that write and edit may not touch. Paths are resolved against the project root, normalized and compared without case, because macOS file systems are usually case-insensitive. A path with a character outside ASCII counts as protected.
+- `scratch` lists path prefixes for files the agent writes to try code. A change to a path strictly below one of them does not use the change budget, and write and edit stay offered after the budget is used; a change elsewhere is then denied. Paths are resolved and normalized but compared with case, so a name that differs only in case counts as a change. A malformed `scratch` configures no scratch area.
+- `sandbox: true` runs each allowed shell command under the macOS sandbox (`sandbox-exec`) with a profile that denies writes in the project outside the scratch area and the creation of links. The transcript and the history keep the command the model sent.
 
-The command and path checks run in `tool.execute.before`, on the call's raw input, so they do not depend on how OpenCode's permission rules match. Malformed options fail closed: a malformed budget is zero, and a malformed `protect` protects every path. The checks cover the tools, not the programs a command runs: `node --test` runs code the agent may have changed, so verify protected files independently after a run. The guarantees and their proofs are in [formal/](../../formal/README.md).
+The command and path checks run in `tool.execute.before`, on the call's raw input, so they do not depend on how OpenCode's permission rules match. Malformed options fail closed: a malformed budget is zero, and a malformed `protect` protects every path. Without `sandbox`, the checks cover the tools, not the programs a command runs: `node --test` runs code the agent may have changed, so verify protected files independently after a run. With it, that code cannot write in the project outside the scratch area; verifying protected files afterwards remains a useful second check. The guarantees and their proofs are in [formal/](../../formal/README.md).
 
 ## Tests
 
