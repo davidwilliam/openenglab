@@ -16,7 +16,7 @@ const GUARANTEES = [
   ['G2 fails for the Part 1 design', 'PCM.memoryOnly_breaks_OneCommand', 'proved', 'The Part 1 memory-only design lets a second shell call run after a restart.'],
   ['G3 and G4, read then edit', 'PCM.readEdit_guarantees', 'proved', 'Edit never runs before a successful read, and at most one change runs per session.'],
   ['G3 and G4, write then read', 'PCM.writeRead_guarantees', 'proved', 'Read never runs before a successful write, and at most one change runs per session.'],
-  ['G5', 'PCM.Checker.valid', 'checked', 'The runs the event checker accepts.'],
+  ['G5', 'PCM.Checker.algorithm_eq_valid', 'proved', 'The checker\u2019s algorithm accepts exactly the runs that Checker.valid describes, for runs of any length.'],
   ['G6', 'PCM.Reader.read', 'checked', 'What the result reader returns.'],
   ['G7', 'PCM.Filter.filter_removes_prefix', 'proved', 'When pcm-filter edits a system part, it removes exactly the Code Mode and skill guidance texts and the blank line between them, and keeps the rest unchanged.'],
 ];

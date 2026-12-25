@@ -82,11 +82,11 @@ The idea and the extraction come from [ProofForge](https://proofforge.dev/), by 
 | G2 fails for the Part 1 design | proved | 31 | 7 | 4 | 0 |
 | G3 and G4, read then edit | proved | 66 | 11 | 4 | 0 |
 | G3 and G4, write then read | proved | 66 | 11 | 4 | 0 |
-| G5 | checked | 20 | 6 | 0 | 0 |
+| G5 | proved for the algorithm | 42 | 8 | 0 | 0 |
 | G6 | checked | 27 | 7 | 0 | 0 |
 | G7 | proved | 12 | 5 | 0 | 0 |
 
-Every proved guarantee reaches all four assumptions because each one runs through the model's `step`, which uses all of them. A declaration in a shape is one the guarantee depends on, not necessarily one it logically needs. G5 and G6 are specifications, so their shapes contain only the definitions they are stated in.
+Every proved guarantee reaches all four assumptions because each one runs through the model's `step`, which uses all of them. A declaration in a shape is one the guarantee depends on, not necessarily one it logically needs. The shape of G5 is that of the proof `algorithm_eq_valid`. G6 is a specification, so its shape contains only the definitions it is stated in.
 
 ## Build
 
