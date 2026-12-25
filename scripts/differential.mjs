@@ -205,8 +205,11 @@ async function run(trace) {
   const worlds = [];
   for (const symbol of trace) {
     if (symbol === 'R') {
-      const event = { sessionID: 'S', tools: { shell: {} }, system: [], messages: messages(history), options: {} };
+      // The current plugin must also remove tools OpenCode adds after the transform, such as
+      // `execute`. The Part 1 plugin relied on the configuration's tool policies for that.
+      const event = { sessionID: 'S', tools: design === 'memory' ? { shell: {} } : { shell: {}, execute: {} }, system: [], messages: messages(history), options: {} };
       for (const fn of hooks.context) await fn(event);
+      if (Object.keys(event.tools).some((t) => t !== 'shell')) return 'UNCONFIGURED-TOOL';
       offer = 'shell' in event.tools;
     } else if (symbol === 'I') {
       for (const fn of hooks.idle) await fn({ sessionID: 'S', background: [] });
@@ -245,9 +248,10 @@ async function runPair(trace) {
   const worlds = [];
   for (const symbol of trace) {
     if (symbol === 'R') {
-      const tools = Object.fromEntries(PAIR.map((t) => [t, {}]));
+      const tools = { ...Object.fromEntries(PAIR.map((t) => [t, {}])), execute: {} };
       const event = { sessionID: 'S', tools, system: [], messages: pairMessages(history), options: {} };
       for (const fn of hooks.context) await fn(event);
+      if (Object.keys(event.tools).some((t) => !PAIR.includes(t))) return 'UNCONFIGURED-TOOL';
       offer = ['read', 'edit', 'write', 'shell'].filter((t) => t in event.tools);
     } else if (symbol === 'I') {
       for (const fn of hooks.idle) await fn({ sessionID: 'S', background: [] });

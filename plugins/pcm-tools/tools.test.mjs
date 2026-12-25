@@ -276,8 +276,8 @@ test("singleShell limit", async () => {
   assert.equal(await decide("A", "deny"), "deny");
   assert.equal(await decide("A", "allow"), "allow");
   assert.equal(await decide("A", "allow"), "deny");
-  assert.deepEqual(await visible("A"), ["read", "edit", "write"]);
-  assert.deepEqual(await visible("B"), ["read", "edit", "write", "shell"]);
+  assert.deepEqual(await visible("A"), []);
+  assert.deepEqual(await visible("B"), ["shell"]);
   assert.equal(await decide("B", "ask"), "ask");
   assert.equal(await decide("B", "allow"), "deny");
 
@@ -300,14 +300,14 @@ const prompt = { role: "user", content: [{ type: "text", text: "Run it." }] };
 test("singleShell keeps the limit after a restart, a continued session or a fork", async () => {
   const history = [prompt, call("shell"), result("shell"), prompt];
   const { visible, decide } = await setupShell({ tools: ["shell"], singleShell: true });
-  assert.deepEqual(await visible("A", history), ["read", "edit", "write"]);
+  assert.deepEqual(await visible("A", history), []);
   assert.equal(await decide("A", "allow"), "deny");
-  assert.deepEqual(await visible("B", [prompt]), ["read", "edit", "write", "shell"]);
+  assert.deepEqual(await visible("B", [prompt]), ["shell"]);
 });
 
 test("a denied or unavailable shell call in the history does not use the slot", async () => {
   const { visible, decide } = await setupShell({ tools: ["shell"], singleShell: true });
-  assert.deepEqual(await visible("A", [prompt, call("shell"), result("shell", "error")]), ["read", "edit", "write", "shell"]);
+  assert.deepEqual(await visible("A", [prompt, call("shell"), result("shell", "error")]), ["shell"]);
   assert.equal(await decide("A", "allow"), "allow");
 });
 
@@ -315,7 +315,7 @@ test("an idle session is forgotten and rebuilt from its history", async () => {
   const { visible, decide, forget } = await setupShell({ tools: ["shell"], singleShell: true });
   assert.equal(await decide("A", "allow"), "allow");
   await forget("A");
-  assert.deepEqual(await visible("A", [prompt, call("shell"), result("shell")]), ["read", "edit", "write"]);
+  assert.deepEqual(await visible("A", [prompt, call("shell"), result("shell")]), []);
   assert.equal(await decide("A", "allow"), "deny");
 });
 
@@ -367,5 +367,21 @@ test("reporting: exact changes only the reporting instruction", async () => {
     assert.deepEqual(event.tools, {});
     assert.match(event.system.at(-1).text, pattern);
     if (reporting === "exact") assert.doesNotMatch(event.system.at(-1).text, /No output/);
+  }
+});
+
+test("every mode removes tools outside the configuration, such as execute", async () => {
+  for (const options of [{ tools: ["shell"], singleShell: true }, { tools: ["read", "edit"] }, { tools: ["read", "write", "shell"] },
+    { tools: ["read", "edit", "write", "shell"], budget: { shell: 1, edits: 1 }, commands: ["x"] }]) {
+    const contexts = [];
+    await plugin.setup({
+      options, location: { project: { directory: "/r" } },
+      tool: { transform: async () => {}, hook: async () => {} },
+      permission: { hook: async () => {} },
+      session: { hook: async (name, fn) => { if (name === "context") contexts.push(fn); } },
+    });
+    const event = { sessionID: "A", tools: { read: {}, edit: {}, write: {}, shell: {}, execute: {}, glob: {} }, system: [], messages: [prompt] };
+    for (const fn of contexts) await fn(event);
+    assert.ok(Object.keys(event.tools).every((t) => options.tools.includes(t)), JSON.stringify(options));
   }
 });

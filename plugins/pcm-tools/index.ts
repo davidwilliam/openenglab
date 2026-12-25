@@ -165,6 +165,12 @@ export default Plugin.define({
     });
     forget.push((sessionID) => used.delete(sessionID));
 
+    // Every request offers only configured tools. OpenCode adds some tools after the transform
+    // above, such as the code-mode tool `execute`, so the transform alone does not remove them.
+    contextSteps.unshift((event) => {
+      for (const key of Object.keys(event.tools)) if (!permitted.has(key)) delete event.tools[key];
+    });
+
     if (ctx.session) {
       await ctx.session.hook("context", (event) => {
         for (const step of contextSteps) step(event);
