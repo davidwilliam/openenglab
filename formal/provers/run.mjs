@@ -6,7 +6,7 @@
 // With --context source (the default) the prompt carries the modules the task imports and the
 // task file up to the theorem, as an agent would see them. With none it carries the statement only.
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -122,25 +122,49 @@ export function judge(ns, stmt, name, body) {
 
 async function ask(model, text) {
   const t = Date.now();
+  // Streamed, so a long reply does not hit the client's timeout for response headers.
   const r = await fetch('http://127.0.0.1:11434/api/generate', {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ model, prompt: text, stream: false, keep_alive: '10m',
+    body: JSON.stringify({ model, prompt: text, stream: true, keep_alive: '10m',
       options: { temperature: 0.6, top_p: 0.95, num_ctx: 32768, num_predict: 16384 } }),
   });
-  const j = await r.json();
+  if (!r.ok) throw Error(`Ollama returned ${r.status}`);
+  let thinking = '', response = '', tokens, buffer = '';
+  const take = (line) => {
+    if (!line.trim()) return;
+    const j = JSON.parse(line);
+    if (j.error) throw Error(j.error);
+    thinking += j.thinking ?? ''; response += j.response ?? '';
+    if (j.done) tokens = j.eval_count;
+  };
+  for await (const chunk of r.body) {
+    buffer += Buffer.from(chunk).toString('utf8');
+    const lines = buffer.split('\n'); buffer = lines.pop();
+    lines.forEach(take);
+  }
+  take(buffer);
   // Reasoning models answer in `thinking`, sometimes with the final Lean block there too.
-  return { reply: [j.thinking, j.response].filter(Boolean).join('\n'), seconds: (Date.now() - t) / 1000, tokens: j.eval_count };
+  return { reply: [thinking, response].filter(Boolean).join('\n'), seconds: (Date.now() - t) / 1000, tokens };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   console.error('Results', out);
+  // Resumable: attempts already in the output file are skipped.
+  const done = new Set(existsSync(out) ? readFileSync(out, 'utf8').trim().split('\n').filter(Boolean)
+    .map((l) => JSON.parse(l)).filter((r) => r.context === contextMode).map((r) => `${r.model} ${r.task} ${r.attempt}`) : []);
   for (const model of MODELS) {
     for (const [file, ns, name] of TASKS) {
       const stmt = statement(file, name);
       const ctx = contextMode === 'source' ? context(file, name) : null;
       for (let a = 1; a <= attempts; a++) {
-        const { reply, seconds, tokens } = await ask(model, prompt(ns, stmt, ctx));
-        const verdict = judge(ns, stmt, name, proofOf(reply));
+        if (done.has(`${model} ${name} ${a}`)) continue;
+        let reply = '', seconds = 0, tokens, verdict;
+        try {
+          ({ reply, seconds, tokens } = await ask(model, prompt(ns, stmt, ctx)));
+          verdict = judge(ns, stmt, name, proofOf(reply));
+        } catch (e) {
+          verdict = { ok: false, reason: 'request failed', detail: String(e.cause ?? e).slice(0, 400) };
+        }
         appendFileSync(out, JSON.stringify({ model, context: contextMode, task: name, attempt: a, seconds, tokens, ...verdict, reply }) + '\n');
         console.log(`${verdict.ok ? 'PROVED' : 'failed'}  ${model.split('/').pop()}  ${name}  ${Math.round(seconds)} s  ${verdict.reason ?? ''}`);
       }
