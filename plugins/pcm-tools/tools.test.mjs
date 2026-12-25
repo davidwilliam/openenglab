@@ -370,6 +370,69 @@ test("reporting: exact changes only the reporting instruction", async () => {
   }
 });
 
+test("scope: commands outside the patterns and protected paths are recognized", async () => {
+  const { allowed, isProtected } = await import("./scope.ts");
+  const patterns = ["node --test *", "git diff"];
+  const commands = {
+    "node --test": true, "node --test tests/a.test.mjs": true, "git diff": true,
+    "node --test x > tests/r.txt": false, "node --test --test-reporter-destination tests/a": false,
+    "node  --test x": false, "node --test x; touch y": false, "git diff x": false,
+    "FOO=1 node --test": false, "node --testx": false, "node --test $(x)": false, "": false,
+  };
+  for (const [cmd, expected] of Object.entries(commands)) assert.equal(allowed(patterns, cmd), expected, cmd);
+  const root = "/Users/Me/trial";
+  const paths = {
+    "tests/a.test.mjs": true, "TESTS/a.test.mjs": true, "./tests/a": true, "src/../tests/a": true, "tests": true,
+    "/Users/Me/trial/tests/a": true, "/users/me/TRIAL/Tests/a": true, "te\u017fts/a": true, "src/../../trial/tests/a": true,
+    "src/a.mjs": false, "testsx/a": false, "../tests/a": false, "/tmp/tests/a": false,
+  };
+  for (const [p, expected] of Object.entries(paths)) assert.equal(isProtected(root, ["tests/"], p), expected, p);
+});
+
+async function agent(options) {
+  const hooks = { before: [], evaluate: [], context: [] };
+  await plugin.setup({
+    options: { tools: ["read", "edit", "write", "shell"], ...options },
+    location: { project: { directory: "/r" } },
+    tool: { transform: async () => {}, hook: async (name, fn) => { if (name === "execute.before") hooks.before.push(fn); } },
+    permission: { hook: async (name, fn) => hooks.evaluate.push(fn) },
+    session: { hook: async (name, fn) => { if (name === "context") hooks.context.push(fn); } },
+  });
+  const blocked = async (tool, input) => {
+    try { for (const fn of hooks.before) await fn({ sessionID: "A", tool, input }); return false; } catch { return true; }
+  };
+  const evaluate = async (action) => {
+    const event = { sessionID: "A", action, resources: [], effect: "allow" };
+    for (const fn of hooks.evaluate) await fn(event);
+    return event.effect;
+  };
+  return { hooks, blocked, evaluate };
+}
+
+test("agent mode: budgets, scope and protected paths", async () => {
+  const a = await agent({ budget: { shell: 2, edits: 1 }, protect: ["tests/"], commands: ["node --test *"] });
+  assert.equal(await a.blocked("shell", { command: "node --test" }), false);
+  assert.equal(await a.blocked("shell", { command: "node --test > tests/x" }), true);
+  assert.equal(await a.blocked("shell", { command: "node --test", workdir: "tests" }), true);
+  assert.equal(await a.blocked("write", { path: "TESTS/a.test.mjs" }), true);
+  assert.equal(await a.blocked("edit", { path: "src/a.mjs" }), false);
+  assert.equal(await a.blocked("read", { path: "tests/a.test.mjs" }), false);
+  assert.deepEqual([await a.evaluate("shell"), await a.evaluate("shell"), await a.evaluate("shell")], ["allow", "allow", "deny"]);
+  assert.deepEqual([await a.evaluate("edit"), await a.evaluate("edit"), await a.evaluate("read")], ["allow", "deny", "allow"]);
+  const event = { sessionID: "B", tools: { read: {}, edit: {}, write: {}, shell: {} }, system: [],
+    messages: [prompt, call("edit"), result("edit"), call("shell"), result("shell"), call("shell"), result("shell", "error")] };
+  for (const fn of a.hooks.context) await fn(event);
+  assert.deepEqual(Object.keys(event.tools), ["read", "shell"]);
+});
+
+test("agent mode: malformed options fail closed", async () => {
+  const a = await agent({ budget: { shell: "eight", edits: -1 }, protect: "tests/" });
+  assert.equal(await a.blocked("shell", { command: "node --test" }), true);
+  assert.equal(await a.blocked("edit", { path: "src/a.mjs" }), true);
+  assert.equal(await a.evaluate("shell"), "deny");
+  assert.equal(await a.evaluate("edit"), "deny");
+});
+
 test("every mode removes tools outside the configuration, such as execute", async () => {
   for (const options of [{ tools: ["shell"], singleShell: true }, { tools: ["read", "edit"] }, { tools: ["read", "write", "shell"] },
     { tools: ["read", "edit", "write", "shell"], budget: { shell: 1, edits: 1 }, commands: ["x"] }]) {

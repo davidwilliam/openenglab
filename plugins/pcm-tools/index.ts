@@ -1,7 +1,25 @@
 import { Plugin } from "@opencode/plugin";
+import { allowed, isProtected } from "./scope.ts";
 
 type Part = { type?: string; name?: string; result?: { type?: string } };
 type HistoryMessage = { role?: string; content?: ReadonlyArray<Part> };
+
+// Results of the tools that did not fail, in the request history.
+function successes(messages: ReadonlyArray<HistoryMessage>, tools: ReadonlyArray<string>) {
+  let n = 0;
+  for (const message of messages) {
+    if (message.role !== "tool") continue;
+    for (const part of message.content ?? []) {
+      if (part.type === "tool-result" && typeof part.name === "string" && tools.includes(part.name) && part.result?.type !== "error") n++;
+    }
+  }
+  return n;
+}
+
+// A non-negative integer option, or 0 when the option is malformed (fail closed).
+const count = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 ? (x as number) : 0);
+const strings = (x: unknown): string[] | null =>
+  Array.isArray(x) && x.every((y) => typeof y === "string") ? (x as string[]) : null;
 
 // True when the request history contains a result of one of the tools that did not fail.
 // Denied or unavailable calls come back as error results and do not count.
@@ -53,7 +71,70 @@ export default Plugin.define({
     const contextSteps: Array<(event: any) => void> = [];
     const forget: Array<(sessionID: string) => void> = [];
 
+    // Agent mode: a budget of shell calls and changes per session, a command scope and protected
+    // paths (formal/PCM/Agent.lean). It replaces the other modes and the single-change limit.
+    const agent = ctx.options.budget !== undefined;
+    if (agent) {
+      const budget = (ctx.options.budget ?? {}) as { shell?: unknown; edits?: unknown };
+      const limit = { shell: count(budget.shell), edits: count(budget.edits) };
+      const commands = strings(ctx.options.commands) ?? [];
+      const protect = strings(ctx.options.protect ?? []);
+      const root: string = ctx.location?.project?.directory ?? "";
+      const counts = new Map<string, { shell: number; edits: number }>();
+      const of = (sessionID: string) => {
+        if (!counts.has(sessionID)) counts.set(sessionID, { shell: 0, edits: 0 });
+        return counts.get(sessionID)!;
+      };
+
+      // Rejects a command outside the patterns, a shell call in another directory and a change
+      // to a protected path, before OpenCode evaluates the call. A malformed protect option
+      // protects every path.
+      await ctx.tool.hook("execute.before", (event) => {
+        const input = (event.input ?? {}) as { command?: unknown; workdir?: unknown; path?: unknown };
+        if (event.tool === "shell") {
+          const here = input.workdir === undefined || input.workdir === "." || input.workdir === root;
+          if (!here || typeof input.command !== "string" || !allowed(commands, input.command)) {
+            throw new Error("PCM command outside the allowed commands");
+          }
+        }
+        if (event.tool === "edit" || event.tool === "write") {
+          if (typeof input.path !== "string" || protect === null || isProtected(root, protect, input.path)) {
+            throw new Error("PCM protected path");
+          }
+        }
+      });
+
+      await ctx.permission.hook("evaluate", (event) => {
+        if (event.effect === "deny") return;
+        const c = of(event.sessionID);
+        if (event.action === "shell") {
+          if (c.shell >= limit.shell) {
+            event.effect = "deny";
+            event.message = "PCM shell budget used";
+          } else c.shell++;
+        } else if (event.action === "edit") {
+          if (c.edits >= limit.edits) {
+            event.effect = "deny";
+            event.message = "PCM change budget used";
+          } else c.edits++;
+        }
+      });
+
+      contextSteps.push((event) => {
+        const c = of(event.sessionID);
+        c.shell = Math.max(c.shell, successes(event.messages ?? [], ["shell"]));
+        c.edits = Math.max(c.edits, successes(event.messages ?? [], ["edit", "write"]));
+        if (c.shell >= limit.shell) delete event.tools.shell;
+        if (c.edits >= limit.edits) {
+          delete event.tools.edit;
+          delete event.tools.write;
+        }
+      });
+      forget.push((sessionID) => counts.delete(sessionID));
+    }
+
     const pair =
+      !agent &&
       permitted.size === 2 &&
       permitted.has("read") &&
       (permitted.has("edit") || permitted.has("write"));
@@ -119,7 +200,7 @@ export default Plugin.define({
       });
     }
 
-    if (ctx.options.singleShell === true && permitted.size === 1 && permitted.has("shell")) {
+    if (!agent && ctx.options.singleShell === true && permitted.size === 1 && permitted.has("shell")) {
       const usedSessionIDs = new Set<string>();
 
       await ctx.permission.hook("evaluate", (event) => {
@@ -150,7 +231,7 @@ export default Plugin.define({
     }
 
     const used = new Set<string>();
-    await ctx.permission.hook("evaluate", (event) => {
+    if (!agent) await ctx.permission.hook("evaluate", (event) => {
       // First evaluation per session consumes the slot, even if the tool fails later
       if (event.action !== "edit" || event.effect === "deny") return;
       if (used.has(event.sessionID)) {
@@ -160,10 +241,12 @@ export default Plugin.define({
         used.add(event.sessionID);
       }
     });
-    contextSteps.unshift((event) => {
-      if (ran(event.messages ?? [], ["edit", "write"])) used.add(event.sessionID);
-    });
-    forget.push((sessionID) => used.delete(sessionID));
+    if (!agent) {
+      contextSteps.unshift((event) => {
+        if (ran(event.messages ?? [], ["edit", "write"])) used.add(event.sessionID);
+      });
+      forget.push((sessionID) => used.delete(sessionID));
+    }
 
     // Every request offers only configured tools. OpenCode adds some tools after the transform
     // above, such as the code-mode tool `execute`, so the transform alone does not remove them.
