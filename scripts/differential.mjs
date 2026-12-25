@@ -3,7 +3,7 @@
 // OpenCode hooks that follow the model's assumptions, and the plugin must make the same decision
 // as the model after every step. Requires Node.js 24 and a built oracle (lake build oracle).
 //
-//   node scripts/differential.mjs [--length 6] [--design history|memory|read-edit|write-read|checker|reader|filter|agent|scope]
+//   node scripts/differential.mjs [--length 6] [--design history|memory|read-edit|write-read|checker|reader|filter|agent|scope|verdict]
 //
 // --design memory compares the Part 1 plugin (tag part-1) with the memory-only model.
 // read-edit and write-read compare the paired-tool modes (default length 5).
@@ -12,7 +12,9 @@
 // plugins/pcm-filter with formal/PCM/Filter.lean. agent compares pcm-tools in agent mode with
 // formal/PCM/Agent.lean (default length 4; --control budget|protect|commands changes one setting
 // of the plugin and must produce mismatches), and scope compares plugins/pcm-tools/scope.ts with
-// formal/PCM/Scope.lean on enumerated commands and paths.
+// formal/PCM/Scope.lean on enumerated commands and paths. verdict compares scripts/verdict.mjs with
+// formal/PCM/Verdict.lean (default length 6; --control makes the code count a test run in the same
+// step as a change, and must produce mismatches).
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -58,7 +60,7 @@ async function compareAll(alphabet, max, oracleArgs, toOracle, actual, label, ba
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const design = option('--design', 'history');
-const DESIGNS = ['history', 'memory', 'read-edit', 'write-read', 'checker', 'reader', 'filter', 'agent', 'scope'];
+const DESIGNS = ['history', 'memory', 'read-edit', 'write-read', 'checker', 'reader', 'filter', 'agent', 'scope', 'verdict'];
 if (!DESIGNS.includes(design)) {
   console.error(`Unknown design ${design}. Use one of: ${DESIGNS.join(', ')}.`);
   process.exit(2);
@@ -189,6 +191,32 @@ if (design === 'scope') {
     total += t; mismatches += m;
   }
   console.log(`scope${control ? ' (control)' : ''}: ${total} commands and paths, ${mismatches} mismatches`);
+  process.exit(control ? (mismatches ? 0 : 1) : (mismatches ? 1 : 0));
+}
+
+if (design === 'verdict') {
+  const { verdict } = await import(pathToFileURL(root + 'scripts/verdict.mjs').href);
+  const control = args.includes('--control');
+  const line = (type, part) => JSON.stringify({ sessionID: 's', type, part });
+  const shell = (command, status, exit) => line('tool_use', { tool: 'shell', state: { status, input: { command }, output: '', metadata: { metadata: { exit } } } });
+  const EVENT = {
+    S: line('step_start', {}),
+    a: line('tool_use', { tool: 'edit', state: { status: 'completed', input: { path: 'src/a.mjs' } } }),
+    b: line('tool_use', { tool: 'write', state: { status: 'error', input: { path: 'src/a.mjs' } } }),
+    p: shell('node --test', 'completed', 0), q: shell('node --test', 'completed', 1), r: shell('node --test', 'error', 0),
+    s: shell('git diff', 'completed', 0), t: line('text', { text: 'All tests pass.' }),
+  };
+  const max = Number(option('--length', '6'));
+  let total = 0, mismatches = 0;
+  for (const flag of ['0', '1']) {
+    const [n, m] = await compareAll(Object.keys(EVENT).join(''), max, ['verdict'], (s) => `${flag}:${s}`, (s) => {
+      // The control removes the step boundaries, so a test run in the same step as a change counts.
+      const events = [...s].filter((c) => !(control && c === 'S')).map((c) => EVENT[c]).join('\n');
+      return verdict(events, { tests: ['node --test'], protectedChanged: flag === '1' }).verdict;
+    }, `verdict ${flag}`);
+    total += n; mismatches += m;
+  }
+  console.log(`verdict${control ? ' (control)' : ''}: ${total} runs up to length ${max}, ${mismatches} mismatches`);
   process.exit(control ? (mismatches ? 0 : 1) : (mismatches ? 1 : 0));
 }
 

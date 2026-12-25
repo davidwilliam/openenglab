@@ -188,6 +188,23 @@ def scopeLine (l : String) : String :=
   else if l.startsWith "P:" then b (Scope.isProtected "/r" ["tests/", "SRC/a"] (l.drop 2).toString)
   else "?"
 
+
+/-- `verdict` mode: each line is `<protected changed 0|1>:<events>`, with events `S` step start,
+`a` and `b` a completed and a failed change, `p`, `q` and `r` a test run completed with status 0,
+completed with status 1, and failed, `s` another command and `t` text; prints the verdict. -/
+def verdictEv (c : Char) : Option Verdict.Ev :=
+  match c with
+  | 'S' => some .step | 'a' => some (.change true) | 'b' => some (.change false)
+  | 'p' => some (.test true true) | 'q' => some (.test true false) | 'r' => some (.test false true)
+  | 's' => some (.shell true) | 't' => some (.text true) | _ => none
+
+def verdictLine (l : String) : String :=
+  match l.splitOn ":" with
+  | [flag, evs] =>
+    match Verdict.verdict (flag == "1") (evs.toList.filterMap verdictEv) with
+    | .pass => "pass" | .fail => "fail" | .unverified => "unverified" | .unchanged => "unchanged" | .invalid => "invalid"
+  | _ => "?"
+
 def main (args : List String) : IO Unit := do
   let stdin ← IO.getStdin
   match args.head? with
@@ -197,6 +214,7 @@ def main (args : List String) : IO Unit := do
   | some "filter" => loop filterLine stdin
   | some "agent" => loop (fun l => agentTrace (l.toList.filterMap agentStep)) stdin
   | some "scope" => loop scopeLine stdin
+  | some "verdict" => loop verdictLine stdin
   | some "reader" => loop (fun l => Reader.read (l.toList.filterMap readerSym)) stdin
   | some "memory" => loop (fun l => trace memoryOnly (l.toList.filterMap parseStep)) stdin
   | _ => loop (fun l => trace fromHistory (l.toList.filterMap parseStep)) stdin
