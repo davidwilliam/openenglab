@@ -20,9 +20,10 @@ const GUARANTEES = [
   ['G6', 'PCM.Reader.read', 'checked', 'What the result reader returns.'],
   ['G7', 'PCM.Filter.filter_removes_prefix', 'proved', 'When pcm-filter edits a system part, it removes exactly the Code Mode and skill guidance texts and the blank line between them, and keeps the rest unchanged.'],
   ['G1, agent mode', 'PCM.Agent.onlyConfiguredOffered', 'proved', 'In agent mode, no request offers a tool outside the configuration.'],
-  ['G8', 'PCM.Agent.withinBudget', 'proved', 'In agent mode, at most the configured number of shell calls and changes run per session.'],
+  ['G8', 'PCM.Agent.withinBudget', 'proved', 'In agent mode, at most the configured number of shell calls and of changes outside the scratch area run per session.'],
   ['G9', 'PCM.Agent.protectedUnchanged', 'proved', 'In agent mode, no write or edit to a protected path runs.'],
   ['G12', 'PCM.Agent.commandsInScope', 'proved', 'In agent mode, every shell command that runs matches an allowed pattern and contains no character a shell treats specially.'],
+  ['G13', 'PCM.Agent.outsideScratch', 'proved', 'In agent mode with the sandbox, at most the configured number of files outside the scratch area change per session, and none of them is protected.'],
   ['G10', 'PCM.Verdict.pass_spec', 'proved', 'A run is scored a pass only if no protected file changed and a test run completed with status 0 in a later step than the last change, with no change and no failing test run after it.'],
   ['G11', 'PCM.Verdict.verdict_ignores_text', 'proved', 'The verdict of a run is the same with every text event removed.'],
 ];

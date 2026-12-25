@@ -104,7 +104,7 @@ def strs (ns : Array Name) : String :=
     `PCM.memoryOnly_breaks_OneCommand, `PCM.inOrder, `PCM.oneChange,
     `PCM.readEdit_guarantees, `PCM.writeRead_guarantees, `PCM.Checker.valid, `PCM.Reader.read, `PCM.Checker.algorithm_eq_valid,
     `PCM.Filter.filter_removes_prefix, `PCM.Agent.withinBudget, `PCM.Agent.protectedUnchanged,
-    `PCM.Agent.commandsInScope, `PCM.Agent.onlyConfiguredOffered, `PCM.Verdict.pass_spec,
+    `PCM.Agent.commandsInScope, `PCM.Agent.onlyConfiguredOffered, `PCM.Agent.outsideScratch, `PCM.Verdict.pass_spec,
     `PCM.Verdict.verdict_ignores_text]
   let mut queue : Array Name := roots
   let mut done : NameSet := {}
