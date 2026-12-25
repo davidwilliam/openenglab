@@ -1,0 +1,115 @@
+// Asks local models to prove lemmas from the PCM proofs and judges each answer with the Lean
+// kernel. Exploratory. Requires Ollama with the models below and a built formal/ project.
+//
+//   node formal/provers/run.mjs [--attempts 1] [--out results.jsonl]
+import { spawnSync } from 'node:child_process';
+import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const formal = fileURLToPath(new URL('../', import.meta.url));
+const args = process.argv.slice(2);
+const option = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d);
+const attempts = Number(option('--attempts', '1'));
+const out = option('--out', join(mkdtempSync(join(tmpdir(), 'oel-provers-')), 'results.jsonl'));
+
+export const MODELS = [
+  'qwen3-coder:30b',
+  'hf.co/mradermacher/Goedel-Prover-V2-8B-GGUF:Q4_K_M',
+  'hf.co/unsloth/DeepSeek-Prover-V2-7B-GGUF:Q4_K_M',
+  'hf.co/mradermacher/Kimina-Prover-Distill-8B-GGUF:Q4_K_M',
+];
+
+// [file, namespace, theorem]
+export const TASKS = [
+  ['PCM/Proofs.lean', 'PCM', 'shellRuns_append'],
+  ['PCM/Proofs.lean', 'PCM', 'ranShell_of_runs'],
+  ['PCM/PairProofs.lean', 'PCM.Pair', 'ran_append'],
+  ['PCM/PairProofs.lean', 'PCM.Pair', 'changes_append'],
+  ['PCM/PairProofs.lean', 'PCM.Pair', 'stage_onPermission'],
+  ['PCM/PairProofs.lean', 'PCM.Pair', 'edit_tool'],
+  ['PCM/PairProofs.lean', 'PCM.Pair', 'changedIn_of_changes'],
+  ['PCM/CheckerProof.lean', 'PCM.Checker', 'text_beq'],
+  ['PCM/CheckerProof.lean', 'PCM.Checker', 'dropLast_all_cons'],
+  ['PCM/CheckerProof.lean', 'PCM.Checker', 'steps_ne_nil'],
+  ['PCM/CheckerProof.lean', 'PCM.Checker', 'not_any_markup'],
+  ['PCM/Filter.lean', 'PCM.Filter', 'sep_cons'],
+];
+
+/** The statement of a theorem as written in the source: from its name to `:= by`. */
+export function statement(file, name) {
+  const src = readFileSync(join(formal, file), 'utf8');
+  const m = new RegExp(`theorem ${name}\\b([\\s\\S]*?):= by`).exec(src);
+  if (!m) throw Error(`No theorem ${name} in ${file}`);
+  return m[1].trim();
+}
+
+function prompt(ns, stmt) {
+  return `Complete the following Lean 4 code. It uses only Lean's core library (no Mathlib). The definitions it mentions are in scope.
+
+\`\`\`lean4
+import PCM
+
+namespace ${ns}
+
+theorem oel_task ${stmt} := by
+  sorry
+\`\`\`
+
+Before producing the Lean 4 code to formally prove the given theorem, provide a detailed proof plan outlining the main proof steps and strategies. Then give the complete Lean 4 code in one final \`\`\`lean4 block.`;
+}
+
+/** The proof after `:= by` in the last Lean code block of a reply. */
+export function proofOf(reply) {
+  const blocks = [...reply.matchAll(/```lean4?\n([\s\S]*?)```/g)].map((m) => m[1]);
+  const last = blocks.at(-1);
+  if (!last) return null;
+  const i = last.search(/:=\s*by\b/);
+  if (i < 0) return null;
+  const body = last.slice(i).replace(/^:=\s*by/, '');
+  return body.replace(/\nend\s+[\w.]+\s*$/, '\n').replace(/\s+$/, '');
+}
+
+/** Compiles the candidate in the project and reports whether the kernel accepts it. */
+export function judge(ns, stmt, name, body) {
+  if (body === null) return { ok: false, reason: 'no proof found' };
+  if (new RegExp(`\\b${name}\\b`).test(body)) return { ok: false, reason: 'cites the target lemma' };
+  if (/\bsorry\b|\badmit\b/.test(body)) return { ok: false, reason: 'uses sorry' };
+  const dir = mkdtempSync(join(tmpdir(), 'oel-judge-'));
+  const file = join(dir, 'Task.lean');
+  writeFileSync(file, `import PCM\n\nnamespace ${ns}\n\ntheorem oel_task ${stmt} := by${body.startsWith('\n') ? '' : '\n  '}${body}\n\n#print axioms oel_task\n\nend ${ns}\n`);
+  const r = spawnSync('lake', ['env', 'lean', file], { cwd: formal, encoding: 'utf8', timeout: 120000 });
+  const output = (r.stdout ?? '') + (r.stderr ?? '');
+  if (r.status !== 0 || /error/.test(output)) return { ok: false, reason: 'does not compile', detail: output.slice(0, 400) };
+  const axioms = /depends on axioms: \[([^\]]*)\]/.exec(output)?.[1]?.split(',').map((s) => s.trim()).filter(Boolean) ?? [];
+  const extra = axioms.filter((a) => !['propext', 'Quot.sound', 'Classical.choice'].includes(a));
+  if (extra.length) return { ok: false, reason: `uses axioms ${extra.join(', ')}` };
+  return { ok: true, axioms };
+}
+
+async function ask(model, text) {
+  const t = Date.now();
+  const r = await fetch('http://127.0.0.1:11434/api/generate', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ model, prompt: text, stream: false, keep_alive: '10m',
+      options: { temperature: 0.6, top_p: 0.95, num_ctx: 16384, num_predict: 8192 } }),
+  });
+  const j = await r.json();
+  return { reply: j.response ?? '', seconds: (Date.now() - t) / 1000, tokens: j.eval_count };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  console.error('Results', out);
+  for (const model of MODELS) {
+    for (const [file, ns, name] of TASKS) {
+      const stmt = statement(file, name);
+      for (let a = 1; a <= attempts; a++) {
+        const { reply, seconds, tokens } = await ask(model, prompt(ns, stmt));
+        const verdict = judge(ns, stmt, name, proofOf(reply));
+        appendFileSync(out, JSON.stringify({ model, task: name, attempt: a, seconds, tokens, ...verdict, reply }) + '\n');
+        console.log(`${verdict.ok ? 'PROVED' : 'failed'}  ${model.split('/').pop()}  ${name}  ${Math.round(seconds)} s  ${verdict.reason ?? ''}`);
+      }
+    }
+  }
+}
