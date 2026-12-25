@@ -108,7 +108,7 @@ writeFileSync(join(agentRepo, 'tests/a.txt'), 'original\n');
 writeFileSync(join(agentRepo, 'opencode.json'), JSON.stringify({
   $schema: 'https://opencode.ai/config.json',
   providers: { ollama: { settings: { baseURL: `http://127.0.0.1:${port}/v1` } } },
-  plugins: [{ package: '../plugins/pcm-tools', options: { tools: ['read', 'edit', 'write', 'shell'], budget: { shell: 2, edits: 1 }, protect: ['tests/'], commands: ['git ls-files'] } }, '../plugins/probe'],
+  plugins: [{ package: '../plugins/pcm-tools', options: { tools: ['read', 'edit', 'write', 'shell'], budget: { shell: 2, edits: 1 }, protect: ['tests/'], commands: ['git ls-files'], ledger: join(work, 'ledger-agent') } }, '../plugins/probe'],
   permissions: [{ action: '*', resource: '*', effect: 'allow' }],
   policies: [{ action: 'tool.use', resource: '*', effect: 'allow' }],
 }, null, 2));
@@ -153,7 +153,7 @@ writeFileSync(join(scratchRepo, 'opencode.json'), JSON.stringify({
   $schema: 'https://opencode.ai/config.json',
   providers: { ollama: { settings: { baseURL: `http://127.0.0.1:${port}/v1` } } },
   plugins: [{ package: '../plugins/pcm-tools', options: { tools: ['read', 'edit', 'write', 'shell'], budget: { shell: 4, edits: 1 }, protect: ['tests/'],
-    commands: ['node scratch/*'], scratch: ['scratch/'], sandbox: true } }, '../plugins/probe'],
+    commands: ['node scratch/*'], scratch: ['scratch/'], sandbox: true, ledger: join(work, 'ledger-scratch') } }, '../plugins/probe'],
   permissions: [{ action: '*', resource: '*', effect: 'allow' }],
   policies: [{ action: 'tool.use', resource: '*', effect: 'allow' }],
 }, null, 2));
@@ -183,7 +183,7 @@ writeFileSync(join(runsRepo, 'opencode.json'), JSON.stringify({
   $schema: 'https://opencode.ai/config.json',
   providers: { ollama: { settings: { baseURL: `http://127.0.0.1:${port}/v1` } } },
   plugins: [{ package: '../plugins/pcm-tools', options: { tools: ['read', 'edit', 'write', 'shell'], budget: { shell: 1, edits: 1, runs: 2 },
-    commands: ['git ls-files', 'node scratch/*'], runs: ['node scratch/*'], scratch: ['scratch/'], sandbox: true } }, '../plugins/probe'],
+    commands: ['git ls-files', 'node scratch/*'], runs: ['node scratch/*'], scratch: ['scratch/'], sandbox: true, ledger: join(work, 'ledger-runs') } }, '../plugins/probe'],
   permissions: [{ action: '*', resource: '*', effect: 'allow' }],
   policies: [{ action: 'tool.use', resource: '*', effect: 'allow' }],
 }, null, 2));
