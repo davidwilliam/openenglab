@@ -19,6 +19,10 @@ const GUARANTEES = [
   ['G5', 'PCM.Checker.algorithm_eq_valid', 'proved', 'The checker\u2019s algorithm accepts exactly the runs that Checker.valid describes, for runs of any length.'],
   ['G6', 'PCM.Reader.read', 'checked', 'What the result reader returns.'],
   ['G7', 'PCM.Filter.filter_removes_prefix', 'proved', 'When pcm-filter edits a system part, it removes exactly the Code Mode and skill guidance texts and the blank line between them, and keeps the rest unchanged.'],
+  ['G1, agent mode', 'PCM.Agent.onlyConfiguredOffered', 'proved', 'In agent mode, no request offers a tool outside the configuration.'],
+  ['G8', 'PCM.Agent.withinBudget', 'proved', 'In agent mode, at most the configured number of shell calls and changes run per session.'],
+  ['G9', 'PCM.Agent.protectedUnchanged', 'proved', 'In agent mode, no write or edit to a protected path runs.'],
+  ['G12', 'PCM.Agent.commandsInScope', 'proved', 'In agent mode, every shell command that runs matches an allowed pattern and contains no character a shell treats specially.'],
 ];
 
 const depth = {};
