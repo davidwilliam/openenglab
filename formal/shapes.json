@@ -558,16 +558,18 @@
    "root": "PCM.Agent.onlyConfiguredOffered",
    "status": "proved",
    "statement": "In agent mode, no request offers a tool outside the configuration.",
-   "size": 47,
-   "depth": 11,
+   "size": 57,
+   "depth": 13,
    "width": [
-    15,
-    10,
-    8,
+    16,
+    14,
+    9,
+    4,
+    1,
     3,
+    1,
     2,
     3,
-    2,
     1,
     1,
     1,
@@ -584,16 +586,21 @@
    "holes": [],
    "kinds": {
     "structure": 5,
-    "def": 35,
-    "inductive": 4,
-    "theorem": 3
+    "def": 43,
+    "inductive": 5,
+    "theorem": 4
    },
    "members": [
     "PCM.Agent.Config",
     "PCM.Agent.History",
+    "PCM.Agent.Kind",
+    "PCM.Agent.Kind.ofNat",
+    "PCM.Agent.Kind.ofNat_ctorIdx",
     "PCM.Agent.OnlyConfiguredOffered",
     "PCM.Agent.Result",
     "PCM.Agent.State",
+    "PCM.Agent.State.bump",
+    "PCM.Agent.State.get",
     "PCM.Agent.Step",
     "PCM.Agent.World",
     "PCM.Agent.assumeBlocked",
@@ -605,13 +612,18 @@
     "PCM.Agent.blocks",
     "PCM.Agent.changes",
     "PCM.Agent.counted",
+    "PCM.Agent.instDecidableEqKind",
     "PCM.Agent.isChange",
+    "PCM.Agent.kind",
+    "PCM.Agent.limit",
     "PCM.Agent.offered",
     "PCM.Agent.onPermission",
     "PCM.Agent.onRequest",
     "PCM.Agent.run",
+    "PCM.Agent.scratchRuns",
     "PCM.Agent.shellRuns",
     "PCM.Agent.step",
+    "PCM.Agent.uses",
     "PCM.Effect",
     "PCM.Effect.ofNat",
     "PCM.Effect.ofNat_ctorIdx",
@@ -642,19 +654,21 @@
    "id": "G8",
    "root": "PCM.Agent.withinBudget",
    "status": "proved",
-   "statement": "In agent mode, at most the configured number of shell calls and of changes outside the scratch area run per session.",
-   "size": 55,
-   "depth": 11,
+   "statement": "In agent mode, at most the configured number of shell calls, of runs and of changes outside the scratch area run per session.",
+   "size": 69,
+   "depth": 13,
    "width": [
-    15,
-    10,
-    8,
-    3,
-    2,
+    16,
+    14,
+    11,
     4,
-    2,
-    6,
     1,
+    4,
+    1,
+    3,
+    7,
+    2,
+    2,
     2,
     2
    ],
@@ -669,16 +683,21 @@
    "holes": [],
    "kinds": {
     "structure": 5,
-    "def": 36,
-    "inductive": 4,
-    "theorem": 10
+    "def": 45,
+    "inductive": 5,
+    "theorem": 14
    },
    "members": [
     "PCM.Agent.Config",
     "PCM.Agent.History",
     "PCM.Agent.Inv",
+    "PCM.Agent.Kind",
+    "PCM.Agent.Kind.ofNat",
+    "PCM.Agent.Kind.ofNat_ctorIdx",
     "PCM.Agent.Result",
     "PCM.Agent.State",
+    "PCM.Agent.State.bump",
+    "PCM.Agent.State.get",
     "PCM.Agent.Step",
     "PCM.Agent.WithinBudget",
     "PCM.Agent.World",
@@ -689,22 +708,31 @@
     "PCM.Agent.assumeResource",
     "PCM.Agent.assumeRestart",
     "PCM.Agent.blocks",
-    "PCM.Agent.change_allowed",
     "PCM.Agent.changes",
-    "PCM.Agent.changes_append",
     "PCM.Agent.counted",
     "PCM.Agent.counts_mono",
+    "PCM.Agent.get_bump",
+    "PCM.Agent.get_bump_le",
+    "PCM.Agent.instDecidableEqKind",
     "PCM.Agent.inv_run",
     "PCM.Agent.inv_step",
     "PCM.Agent.isChange",
+    "PCM.Agent.kind",
+    "PCM.Agent.limit",
+    "PCM.Agent.mayUse",
+    "PCM.Agent.mayUse_of_kind",
     "PCM.Agent.offered",
     "PCM.Agent.onPermission",
     "PCM.Agent.onRequest",
+    "PCM.Agent.onRequest_get",
+    "PCM.Agent.permit",
     "PCM.Agent.run",
+    "PCM.Agent.scratchRuns",
     "PCM.Agent.shellRuns",
-    "PCM.Agent.shellRuns_append",
-    "PCM.Agent.shell_allowed",
     "PCM.Agent.step",
+    "PCM.Agent.uses",
+    "PCM.Agent.uses_append",
+    "PCM.Agent.uses_error",
     "PCM.Effect",
     "PCM.Effect.ofNat",
     "PCM.Effect.ofNat_ctorIdx",
@@ -736,15 +764,17 @@
    "root": "PCM.Agent.protectedUnchanged",
    "status": "proved",
    "statement": "In agent mode, no write or edit to a protected path runs.",
-   "size": 51,
-   "depth": 12,
+   "size": 61,
+   "depth": 14,
    "width": [
-    15,
-    10,
-    8,
+    16,
+    14,
+    9,
+    4,
+    1,
     3,
     2,
-    3,
+    2,
     3,
     1,
     1,
@@ -763,17 +793,22 @@
    "holes": [],
    "kinds": {
     "structure": 5,
-    "def": 36,
-    "inductive": 4,
-    "theorem": 6
+    "def": 44,
+    "inductive": 5,
+    "theorem": 7
    },
    "members": [
     "PCM.Agent.Config",
     "PCM.Agent.History",
+    "PCM.Agent.Kind",
+    "PCM.Agent.Kind.ofNat",
+    "PCM.Agent.Kind.ofNat_ctorIdx",
     "PCM.Agent.Passed",
     "PCM.Agent.ProtectedUnchanged",
     "PCM.Agent.Result",
     "PCM.Agent.State",
+    "PCM.Agent.State.bump",
+    "PCM.Agent.State.get",
     "PCM.Agent.Step",
     "PCM.Agent.World",
     "PCM.Agent.assumeBlocked",
@@ -785,7 +820,10 @@
     "PCM.Agent.blocks",
     "PCM.Agent.changes",
     "PCM.Agent.counted",
+    "PCM.Agent.instDecidableEqKind",
     "PCM.Agent.isChange",
+    "PCM.Agent.kind",
+    "PCM.Agent.limit",
     "PCM.Agent.offered",
     "PCM.Agent.onPermission",
     "PCM.Agent.onRequest",
@@ -793,8 +831,10 @@
     "PCM.Agent.passed_run",
     "PCM.Agent.passed_step",
     "PCM.Agent.run",
+    "PCM.Agent.scratchRuns",
     "PCM.Agent.shellRuns",
     "PCM.Agent.step",
+    "PCM.Agent.uses",
     "PCM.Effect",
     "PCM.Effect.ofNat",
     "PCM.Effect.ofNat_ctorIdx",
@@ -826,15 +866,17 @@
    "root": "PCM.Agent.commandsInScope",
    "status": "proved",
    "statement": "In agent mode, every shell command that runs matches an allowed pattern and contains no character a shell treats specially.",
-   "size": 51,
-   "depth": 12,
+   "size": 61,
+   "depth": 14,
    "width": [
-    15,
-    10,
-    8,
+    16,
+    14,
+    9,
+    4,
+    1,
     3,
     2,
-    3,
+    2,
     3,
     1,
     1,
@@ -852,18 +894,23 @@
    ],
    "holes": [],
    "kinds": {
-    "def": 36,
+    "def": 44,
     "structure": 5,
-    "inductive": 4,
-    "theorem": 6
+    "inductive": 5,
+    "theorem": 7
    },
    "members": [
     "PCM.Agent.CommandsInScope",
     "PCM.Agent.Config",
     "PCM.Agent.History",
+    "PCM.Agent.Kind",
+    "PCM.Agent.Kind.ofNat",
+    "PCM.Agent.Kind.ofNat_ctorIdx",
     "PCM.Agent.Passed",
     "PCM.Agent.Result",
     "PCM.Agent.State",
+    "PCM.Agent.State.bump",
+    "PCM.Agent.State.get",
     "PCM.Agent.Step",
     "PCM.Agent.World",
     "PCM.Agent.assumeBlocked",
@@ -875,7 +922,10 @@
     "PCM.Agent.blocks",
     "PCM.Agent.changes",
     "PCM.Agent.counted",
+    "PCM.Agent.instDecidableEqKind",
     "PCM.Agent.isChange",
+    "PCM.Agent.kind",
+    "PCM.Agent.limit",
     "PCM.Agent.offered",
     "PCM.Agent.onPermission",
     "PCM.Agent.onRequest",
@@ -883,8 +933,10 @@
     "PCM.Agent.passed_run",
     "PCM.Agent.passed_step",
     "PCM.Agent.run",
+    "PCM.Agent.scratchRuns",
     "PCM.Agent.shellRuns",
     "PCM.Agent.step",
+    "PCM.Agent.uses",
     "PCM.Effect",
     "PCM.Effect.ofNat",
     "PCM.Effect.ofNat_ctorIdx",
@@ -916,17 +968,19 @@
    "root": "PCM.Agent.outsideScratch",
    "status": "proved",
    "statement": "In agent mode with the sandbox, at most the configured number of files outside the scratch area change per session, and none of them is protected.",
-   "size": 67,
-   "depth": 13,
+   "size": 82,
+   "depth": 15,
    "width": [
+    16,
     15,
     11,
-    8,
+    4,
+    1,
+    4,
     3,
-    2,
-    4,
-    4,
+    5,
     7,
+    3,
     2,
     3,
     5,
@@ -945,19 +999,24 @@
    "holes": [],
    "kinds": {
     "structure": 5,
-    "def": 41,
-    "inductive": 4,
-    "theorem": 17
+    "def": 50,
+    "inductive": 5,
+    "theorem": 22
    },
    "members": [
     "PCM.Agent.Config",
     "PCM.Agent.History",
     "PCM.Agent.Inv",
+    "PCM.Agent.Kind",
+    "PCM.Agent.Kind.ofNat",
+    "PCM.Agent.Kind.ofNat_ctorIdx",
     "PCM.Agent.OutsideScratch",
     "PCM.Agent.Passed",
     "PCM.Agent.ProtectedUnchanged",
     "PCM.Agent.Result",
     "PCM.Agent.State",
+    "PCM.Agent.State.bump",
+    "PCM.Agent.State.get",
     "PCM.Agent.Step",
     "PCM.Agent.WithinBudget",
     "PCM.Agent.World",
@@ -969,29 +1028,39 @@
     "PCM.Agent.assumeRestart",
     "PCM.Agent.assumeSandboxed",
     "PCM.Agent.blocks",
-    "PCM.Agent.change_allowed",
     "PCM.Agent.changedOutside",
     "PCM.Agent.changedOutside_length",
     "PCM.Agent.changes",
-    "PCM.Agent.changes_append",
     "PCM.Agent.counted",
     "PCM.Agent.counts_mono",
     "PCM.Agent.flatMap_changedOutside",
+    "PCM.Agent.get_bump",
+    "PCM.Agent.get_bump_le",
+    "PCM.Agent.instDecidableEqKind",
     "PCM.Agent.inv_run",
     "PCM.Agent.inv_step",
     "PCM.Agent.isChange",
+    "PCM.Agent.kind",
+    "PCM.Agent.kind_change",
+    "PCM.Agent.limit",
+    "PCM.Agent.mayUse",
+    "PCM.Agent.mayUse_of_kind",
     "PCM.Agent.offered",
     "PCM.Agent.onPermission",
     "PCM.Agent.onRequest",
+    "PCM.Agent.onRequest_get",
     "PCM.Agent.passed",
     "PCM.Agent.passed_run",
     "PCM.Agent.passed_step",
+    "PCM.Agent.permit",
     "PCM.Agent.protectedUnchanged",
     "PCM.Agent.run",
+    "PCM.Agent.scratchRuns",
     "PCM.Agent.shellRuns",
-    "PCM.Agent.shellRuns_append",
-    "PCM.Agent.shell_allowed",
     "PCM.Agent.step",
+    "PCM.Agent.uses",
+    "PCM.Agent.uses_append",
+    "PCM.Agent.uses_error",
     "PCM.Agent.withinBudget",
     "PCM.Effect",
     "PCM.Effect.ofNat",
@@ -1023,7 +1092,7 @@
    "id": "G10",
    "root": "PCM.Verdict.pass_spec",
    "status": "proved",
-   "statement": "A run is scored a pass only if no protected file changed and a test run completed with status 0 in a later step than the last change, with no change and no failing test run after it.",
+   "statement": "A run is scored a pass only if no protected file changed and a test run completed with status 0 in a later step than the last change outside the scratch area, with no change and no failing test run after it.",
    "size": 19,
    "depth": 6,
    "width": [
@@ -1103,8 +1172,8 @@
    "kind": "theorem",
    "module": "PCM.Verdict",
    "lines": [
-    76,
-    80
+    88,
+    92
    ],
    "deps": [
     "PCM.Verdict.Acc",
@@ -1123,8 +1192,8 @@
    "kind": "def",
    "module": "PCM.Verdict",
    "lines": [
-    54,
-    60
+    66,
+    72
    ],
    "deps": [
     "PCM.Verdict.Acc",
@@ -1139,8 +1208,8 @@
    "kind": "def",
    "module": "PCM.Verdict",
    "lines": [
-    52,
-    52
+    64,
+    64
    ],
    "deps": [
     "PCM.Verdict.Acc",
@@ -1154,8 +1223,8 @@
    "kind": "def",
    "module": "PCM.Verdict",
    "lines": [
-    46,
-    50
+    58,
+    62
    ],
    "deps": [
     "PCM.Verdict.Acc",
@@ -1168,8 +1237,8 @@
    "kind": "inductive",
    "module": "PCM.Verdict",
    "lines": [
-    15,
-    21
+    21,
+    28
    ],
    "deps": [],
    "hole": null
@@ -1179,8 +1248,8 @@
    "kind": "structure",
    "module": "PCM.Verdict",
    "lines": [
-    38,
-    44
+    50,
+    56
    ],
    "deps": [],
    "hole": null
@@ -1190,8 +1259,8 @@
    "kind": "inductive",
    "module": "PCM.Verdict",
    "lines": [
-    23,
-    24
+    30,
+    31
    ],
    "deps": [],
    "hole": null
@@ -1201,8 +1270,8 @@
    "kind": "def",
    "module": "PCM.Verdict",
    "lines": [
-    34,
-    36
+    46,
+    48
    ],
    "deps": [
     "PCM.Verdict.Ev"
@@ -1214,8 +1283,8 @@
    "kind": "theorem",
    "module": "PCM.Verdict",
    "lines": [
-    64,
-    74
+    76,
+    86
    ],
    "deps": [
     "PCM.Verdict.Acc",
@@ -1230,8 +1299,8 @@
    "kind": "theorem",
    "module": "PCM.Verdict",
    "lines": [
-    190,
-    197
+    206,
+    213
    ],
    "deps": [
     "PCM.Verdict.Acc",
@@ -1249,8 +1318,8 @@
    "kind": "theorem",
    "module": "PCM.Verdict",
    "lines": [
-    166,
-    188
+    181,
+    204
    ],
    "deps": [
     "PCM.Verdict.Acc",
@@ -1285,8 +1354,8 @@
    "kind": "theorem",
    "module": "PCM.Verdict",
    "lines": [
-    84,
-    90
+    96,
+    102
    ],
    "deps": [
     "PCM.Verdict.Ev"
@@ -1298,8 +1367,8 @@
    "kind": "theorem",
    "module": "PCM.Verdict",
    "lines": [
-    129,
-    150
+    143,
+    165
    ],
    "deps": [
     "PCM.Verdict.Acc",
@@ -1320,8 +1389,8 @@
    "kind": "theorem",
    "module": "PCM.Verdict",
    "lines": [
-    125,
-    127
+    139,
+    141
    ],
    "deps": [
     "PCM.Verdict.Ev",
@@ -1336,8 +1405,8 @@
    "kind": "def",
    "module": "PCM.Verdict",
    "lines": [
-    30,
-    32
+    42,
+    44
    ],
    "deps": [
     "PCM.Verdict.Ev"
@@ -1349,8 +1418,8 @@
    "kind": "def",
    "module": "PCM.Verdict",
    "lines": [
-    26,
-    28
+    38,
+    40
    ],
    "deps": [
     "PCM.Verdict.Ev"
@@ -1362,8 +1431,8 @@
    "kind": "def",
    "module": "PCM.Verdict",
    "lines": [
-    121,
-    123
+    135,
+    137
    ],
    "deps": [
     "PCM.Verdict.Ev",
@@ -1377,8 +1446,8 @@
    "kind": "theorem",
    "module": "PCM.Verdict",
    "lines": [
-    92,
-    93
+    104,
+    105
    ],
    "deps": [
     "PCM.Verdict.Acc",
@@ -1393,8 +1462,8 @@
    "kind": "theorem",
    "module": "PCM.Verdict",
    "lines": [
-    106,
-    119
+    119,
+    133
    ],
    "deps": [
     "PCM.Verdict.Acc",
@@ -1411,8 +1480,8 @@
    "kind": "theorem",
    "module": "PCM.Verdict",
    "lines": [
-    95,
-    104
+    107,
+    117
    ],
    "deps": [
     "PCM.Verdict.Acc",
@@ -1430,8 +1499,8 @@
    "kind": "theorem",
    "module": "PCM.Verdict",
    "lines": [
-    158,
-    164
+    173,
+    179
    ],
    "deps": [
     "PCM.Verdict.Ev",
@@ -1446,8 +1515,8 @@
    "kind": "def",
    "module": "PCM.Verdict",
    "lines": [
-    152,
-    156
+    167,
+    171
    ],
    "deps": [
     "PCM.Verdict.Ev",
@@ -1461,8 +1530,8 @@
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
-    226,
-    240
+    199,
+    213
    ],
    "deps": [
     "PCM.Outcome",
@@ -1482,6 +1551,7 @@
     "PCM.Agent.isChange",
     "PCM.Agent.protectedUnchanged",
     "PCM.Agent.run",
+    "PCM.Agent.scratchRuns",
     "PCM.Agent.shellRuns",
     "PCM.Agent.withinBudget",
     "PCM.Scope.inScratch",
@@ -1558,13 +1628,14 @@
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
-    130,
-    134
+    103,
+    107
    ],
    "deps": [
     "PCM.Tool",
     "PCM.Agent.Config",
     "PCM.Agent.Inv",
+    "PCM.Agent.Kind",
     "PCM.Agent.Result",
     "PCM.Agent.State",
     "PCM.Agent.Step",
@@ -1572,256 +1643,29 @@
     "PCM.Agent.World",
     "PCM.Agent.changes",
     "PCM.Agent.inv_run",
-    "PCM.Agent.isChange",
+    "PCM.Agent.limit",
+    "PCM.Agent.mayUse",
     "PCM.Agent.run",
+    "PCM.Agent.scratchRuns",
     "PCM.Agent.shellRuns",
-    "PCM.Agent.step"
+    "PCM.Agent.step",
+    "PCM.Agent.uses",
+    "PCM.Agent.State.get"
    ],
    "hole": null
   },
   {
-   "name": "PCM.Agent.step",
+   "name": "PCM.Agent.State.get",
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    108,
-    119
+    79,
+    82
    ],
    "deps": [
-    "PCM.Effect",
-    "PCM.Outcome",
-    "PCM.Tool",
-    "PCM.instDecidableEqEffect",
-    "PCM.instDecidableEqTool",
-    "PCM.Agent.Config",
-    "PCM.Agent.History",
-    "PCM.Agent.Result",
-    "PCM.Agent.State",
-    "PCM.Agent.Step",
-    "PCM.Agent.World",
-    "PCM.Agent.assumeBlocked",
-    "PCM.Agent.assumeDeniedIsError",
-    "PCM.Agent.assumeFullHistory",
-    "PCM.Agent.assumeRefused",
-    "PCM.Agent.assumeResource",
-    "PCM.Agent.assumeRestart",
-    "PCM.Agent.blocks",
-    "PCM.Agent.offered",
-    "PCM.Agent.onPermission",
-    "PCM.Agent.onRequest"
+    "PCM.Agent.Kind",
+    "PCM.Agent.State"
    ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Agent.onRequest",
-   "kind": "def",
-   "module": "PCM.Agent",
-   "lines": [
-    61,
-    64
-   ],
-   "deps": [
-    "PCM.Agent.Config",
-    "PCM.Agent.History",
-    "PCM.Agent.State",
-    "PCM.Agent.changes",
-    "PCM.Agent.shellRuns"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Agent.shellRuns",
-   "kind": "def",
-   "module": "PCM.Agent",
-   "lines": [
-    58,
-    58
-   ],
-   "deps": [
-    "PCM.Outcome",
-    "PCM.Tool",
-    "PCM.instDecidableEqOutcome",
-    "PCM.instDecidableEqTool",
-    "PCM.Agent.History",
-    "PCM.Agent.Result"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Agent.Result",
-   "kind": "structure",
-   "module": "PCM.Agent",
-   "lines": [
-    33,
-    37
-   ],
-   "deps": [],
-   "hole": null
-  },
-  {
-   "name": "PCM.Agent.History",
-   "kind": "def",
-   "module": "PCM.Agent",
-   "lines": [
-    39,
-    39
-   ],
-   "deps": [
-    "PCM.Agent.Result"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.instDecidableEqTool",
-   "kind": "def",
-   "module": "PCM.Model",
-   "lines": [
-    11,
-    11
-   ],
-   "deps": [
-    "PCM.Tool",
-    "PCM.Tool.ofNat",
-    "PCM.Tool.ofNat_ctorIdx"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Tool.ofNat_ctorIdx",
-   "kind": "theorem",
-   "module": "PCM.Model",
-   "lines": null,
-   "deps": [
-    "PCM.Tool",
-    "PCM.Tool.ofNat"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Tool.ofNat",
-   "kind": "def",
-   "module": "PCM.Model",
-   "lines": null,
-   "deps": [
-    "PCM.Tool"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Tool",
-   "kind": "inductive",
-   "module": "PCM.Model",
-   "lines": [
-    10,
-    11
-   ],
-   "deps": [],
-   "hole": null
-  },
-  {
-   "name": "PCM.instDecidableEqOutcome",
-   "kind": "def",
-   "module": "PCM.Model",
-   "lines": [
-    14,
-    14
-   ],
-   "deps": [
-    "PCM.Outcome",
-    "PCM.Outcome.ofNat",
-    "PCM.Outcome.ofNat_ctorIdx"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Outcome.ofNat_ctorIdx",
-   "kind": "theorem",
-   "module": "PCM.Model",
-   "lines": null,
-   "deps": [
-    "PCM.Outcome",
-    "PCM.Outcome.ofNat"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Outcome.ofNat",
-   "kind": "def",
-   "module": "PCM.Model",
-   "lines": null,
-   "deps": [
-    "PCM.Outcome"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Outcome",
-   "kind": "inductive",
-   "module": "PCM.Model",
-   "lines": [
-    13,
-    14
-   ],
-   "deps": [],
-   "hole": null
-  },
-  {
-   "name": "PCM.Agent.changes",
-   "kind": "def",
-   "module": "PCM.Agent",
-   "lines": [
-    59,
-    59
-   ],
-   "deps": [
-    "PCM.Outcome",
-    "PCM.instDecidableEqOutcome",
-    "PCM.Agent.Config",
-    "PCM.Agent.History",
-    "PCM.Agent.Result",
-    "PCM.Agent.counted"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Agent.counted",
-   "kind": "def",
-   "module": "PCM.Agent",
-   "lines": [
-    55,
-    56
-   ],
-   "deps": [
-    "PCM.Tool",
-    "PCM.Agent.Config",
-    "PCM.Agent.isChange",
-    "PCM.Scope.inScratch"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Agent.isChange",
-   "kind": "def",
-   "module": "PCM.Agent",
-   "lines": [
-    53,
-    53
-   ],
-   "deps": [
-    "PCM.Tool",
-    "PCM.instDecidableEqTool"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Agent.Config",
-   "kind": "structure",
-   "module": "PCM.Agent",
-   "lines": [
-    24,
-    31
-   ],
-   "deps": [],
    "hole": null
   },
   {
@@ -1829,110 +1673,58 @@
    "kind": "structure",
    "module": "PCM.Agent",
    "lines": [
-    48,
-    51
+    54,
+    58
    ],
    "deps": [],
    "hole": null
   },
   {
-   "name": "PCM.Agent.onPermission",
-   "kind": "def",
-   "module": "PCM.Agent",
-   "lines": [
-    74,
-    80
-   ],
-   "deps": [
-    "PCM.Effect",
-    "PCM.Tool",
-    "PCM.instDecidableEqEffect",
-    "PCM.instDecidableEqTool",
-    "PCM.Agent.Config",
-    "PCM.Agent.State",
-    "PCM.Agent.counted"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.instDecidableEqEffect",
-   "kind": "def",
-   "module": "PCM.Model",
-   "lines": [
-    26,
-    26
-   ],
-   "deps": [
-    "PCM.Effect",
-    "PCM.Effect.ofNat",
-    "PCM.Effect.ofNat_ctorIdx"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Effect.ofNat_ctorIdx",
-   "kind": "theorem",
-   "module": "PCM.Model",
-   "lines": null,
-   "deps": [
-    "PCM.Effect",
-    "PCM.Effect.ofNat"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Effect.ofNat",
-   "kind": "def",
-   "module": "PCM.Model",
-   "lines": null,
-   "deps": [
-    "PCM.Effect"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Effect",
+   "name": "PCM.Agent.Kind",
    "kind": "inductive",
-   "module": "PCM.Model",
+   "module": "PCM.Agent",
    "lines": [
-    24,
-    26
+    65,
+    67
    ],
    "deps": [],
    "hole": null
   },
   {
-   "name": "PCM.Agent.offered",
+   "name": "PCM.Agent.uses",
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    66,
-    68
+    89,
+    91
    ],
    "deps": [
-    "PCM.Tool",
-    "PCM.instDecidableEqTool",
+    "PCM.Outcome",
+    "PCM.instDecidableEqOutcome",
     "PCM.Agent.Config",
-    "PCM.Agent.State",
-    "PCM.Agent.isChange"
+    "PCM.Agent.History",
+    "PCM.Agent.Kind",
+    "PCM.Agent.Result",
+    "PCM.Agent.instDecidableEqKind",
+    "PCM.Agent.kind"
    ],
    "hole": null
   },
   {
-   "name": "PCM.Agent.blocks",
+   "name": "PCM.Agent.kind",
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    70,
+    69,
     72
    ],
    "deps": [
     "PCM.Tool",
     "PCM.instDecidableEqTool",
     "PCM.Agent.Config",
-    "PCM.Agent.isChange",
-    "PCM.Scope.allowed",
-    "PCM.Scope.isProtected"
+    "PCM.Agent.Kind",
+    "PCM.Agent.counted",
+    "PCM.Scope.allowed"
    ],
    "hole": null
   },
@@ -2025,12 +1817,438 @@
    "hole": null
   },
   {
+   "name": "PCM.Agent.counted",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": [
+    62,
+    63
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Agent.Config",
+    "PCM.Agent.isChange",
+    "PCM.Scope.inScratch"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.isChange",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": [
+    60,
+    60
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.instDecidableEqTool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.instDecidableEqTool",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    11,
+    11
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.Tool.ofNat",
+    "PCM.Tool.ofNat_ctorIdx"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Tool.ofNat_ctorIdx",
+   "kind": "theorem",
+   "module": "PCM.Model",
+   "lines": null,
+   "deps": [
+    "PCM.Tool",
+    "PCM.Tool.ofNat"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Tool.ofNat",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": null,
+   "deps": [
+    "PCM.Tool"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Tool",
+   "kind": "inductive",
+   "module": "PCM.Model",
+   "lines": [
+    10,
+    11
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.Config",
+   "kind": "structure",
+   "module": "PCM.Agent",
+   "lines": [
+    28,
+    37
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.instDecidableEqKind",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": [
+    67,
+    67
+   ],
+   "deps": [
+    "PCM.Agent.Kind",
+    "PCM.Agent.Kind.ofNat",
+    "PCM.Agent.Kind.ofNat_ctorIdx"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.Kind.ofNat_ctorIdx",
+   "kind": "theorem",
+   "module": "PCM.Agent",
+   "lines": null,
+   "deps": [
+    "PCM.Agent.Kind",
+    "PCM.Agent.Kind.ofNat"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.Kind.ofNat",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": null,
+   "deps": [
+    "PCM.Agent.Kind"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.Result",
+   "kind": "structure",
+   "module": "PCM.Agent",
+   "lines": [
+    39,
+    43
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.History",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": [
+    45,
+    45
+   ],
+   "deps": [
+    "PCM.Agent.Result"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.instDecidableEqOutcome",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    14,
+    14
+   ],
+   "deps": [
+    "PCM.Outcome",
+    "PCM.Outcome.ofNat",
+    "PCM.Outcome.ofNat_ctorIdx"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Outcome.ofNat_ctorIdx",
+   "kind": "theorem",
+   "module": "PCM.Model",
+   "lines": null,
+   "deps": [
+    "PCM.Outcome",
+    "PCM.Outcome.ofNat"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Outcome.ofNat",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": null,
+   "deps": [
+    "PCM.Outcome"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Outcome",
+   "kind": "inductive",
+   "module": "PCM.Model",
+   "lines": [
+    13,
+    14
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.step",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": [
+    149,
+    160
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.Outcome",
+    "PCM.Tool",
+    "PCM.instDecidableEqEffect",
+    "PCM.instDecidableEqTool",
+    "PCM.Agent.Config",
+    "PCM.Agent.History",
+    "PCM.Agent.Result",
+    "PCM.Agent.State",
+    "PCM.Agent.Step",
+    "PCM.Agent.World",
+    "PCM.Agent.assumeBlocked",
+    "PCM.Agent.assumeDeniedIsError",
+    "PCM.Agent.assumeFullHistory",
+    "PCM.Agent.assumeRefused",
+    "PCM.Agent.assumeResource",
+    "PCM.Agent.assumeRestart",
+    "PCM.Agent.blocks",
+    "PCM.Agent.offered",
+    "PCM.Agent.onPermission",
+    "PCM.Agent.onRequest"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.onRequest",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": [
+    97,
+    100
+   ],
+   "deps": [
+    "PCM.Agent.Config",
+    "PCM.Agent.History",
+    "PCM.Agent.State",
+    "PCM.Agent.changes",
+    "PCM.Agent.scratchRuns",
+    "PCM.Agent.shellRuns"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.shellRuns",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": [
+    93,
+    93
+   ],
+   "deps": [
+    "PCM.Agent.Config",
+    "PCM.Agent.History",
+    "PCM.Agent.Kind",
+    "PCM.Agent.uses"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.scratchRuns",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": [
+    94,
+    94
+   ],
+   "deps": [
+    "PCM.Agent.Config",
+    "PCM.Agent.History",
+    "PCM.Agent.Kind",
+    "PCM.Agent.uses"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.changes",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": [
+    95,
+    95
+   ],
+   "deps": [
+    "PCM.Agent.Config",
+    "PCM.Agent.History",
+    "PCM.Agent.Kind",
+    "PCM.Agent.uses"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.onPermission",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": [
+    112,
+    119
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.Tool",
+    "PCM.instDecidableEqEffect",
+    "PCM.Agent.Config",
+    "PCM.Agent.Kind",
+    "PCM.Agent.State",
+    "PCM.Agent.kind",
+    "PCM.Agent.limit",
+    "PCM.Agent.State.bump",
+    "PCM.Agent.State.get"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.State.bump",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": [
+    84,
+    87
+   ],
+   "deps": [
+    "PCM.Agent.Kind",
+    "PCM.Agent.State"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.limit",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": [
+    74,
+    77
+   ],
+   "deps": [
+    "PCM.Agent.Config",
+    "PCM.Agent.Kind"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.instDecidableEqEffect",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": [
+    26,
+    26
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.Effect.ofNat",
+    "PCM.Effect.ofNat_ctorIdx"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Effect.ofNat_ctorIdx",
+   "kind": "theorem",
+   "module": "PCM.Model",
+   "lines": null,
+   "deps": [
+    "PCM.Effect",
+    "PCM.Effect.ofNat"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Effect.ofNat",
+   "kind": "def",
+   "module": "PCM.Model",
+   "lines": null,
+   "deps": [
+    "PCM.Effect"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Effect",
+   "kind": "inductive",
+   "module": "PCM.Model",
+   "lines": [
+    24,
+    26
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.offered",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": [
+    102,
+    106
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.instDecidableEqTool",
+    "PCM.Agent.Config",
+    "PCM.Agent.State",
+    "PCM.Agent.isChange"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.blocks",
+   "kind": "def",
+   "module": "PCM.Agent",
+   "lines": [
+    108,
+    110
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.instDecidableEqTool",
+    "PCM.Agent.Config",
+    "PCM.Agent.isChange",
+    "PCM.Scope.allowed",
+    "PCM.Scope.isProtected"
+   ],
+   "hole": null
+  },
+  {
    "name": "PCM.Agent.assumeRestart",
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    89,
-    89
+    128,
+    128
    ],
    "deps": [
     "PCM.Agent.State"
@@ -2042,8 +2260,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    95,
-    97
+    134,
+    138
    ],
    "deps": [],
    "hole": null
@@ -2053,8 +2271,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    86,
-    86
+    125,
+    125
    ],
    "deps": [
     "PCM.Outcome",
@@ -2069,8 +2287,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    87,
-    87
+    126,
+    126
    ],
    "deps": [
     "PCM.Agent.History"
@@ -2082,8 +2300,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    88,
-    88
+    127,
+    127
    ],
    "deps": [
     "PCM.Outcome"
@@ -2095,8 +2313,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    91,
-    93
+    130,
+    132
    ],
    "deps": [
     "PCM.Outcome",
@@ -2111,8 +2329,8 @@
    "kind": "structure",
    "module": "PCM.Agent",
    "lines": [
-    103,
-    106
+    144,
+    147
    ],
    "deps": [],
    "hole": null
@@ -2122,8 +2340,8 @@
    "kind": "inductive",
    "module": "PCM.Agent",
    "lines": [
-    41,
-    46
+    47,
+    52
    ],
    "deps": [],
    "hole": null
@@ -2133,8 +2351,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    121,
-    121
+    162,
+    162
    ],
    "deps": [
     "PCM.Tool",
@@ -2148,12 +2366,28 @@
    "hole": null
   },
   {
+   "name": "PCM.Agent.mayUse",
+   "kind": "def",
+   "module": "PCM.AgentProofs",
+   "lines": [
+    18,
+    22
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.instDecidableEqTool",
+    "PCM.Agent.Kind",
+    "PCM.Agent.isChange"
+   ],
+   "hole": null
+  },
+  {
    "name": "PCM.Agent.inv_run",
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
-    125,
-    128
+    98,
+    101
    ],
    "deps": [
     "PCM.Agent.Config",
@@ -2170,8 +2404,8 @@
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
-    38,
-    123
+    53,
+    96
    ],
    "deps": [
     "PCM.Effect",
@@ -2183,6 +2417,7 @@
     "PCM.Agent.Config",
     "PCM.Agent.History",
     "PCM.Agent.Inv",
+    "PCM.Agent.Kind",
     "PCM.Agent.Result",
     "PCM.Agent.State",
     "PCM.Agent.Step",
@@ -2192,43 +2427,50 @@
     "PCM.Agent.assumeRefused",
     "PCM.Agent.assumeResource",
     "PCM.Agent.blocks",
-    "PCM.Agent.change_allowed",
-    "PCM.Agent.changes",
-    "PCM.Agent.changes_append",
-    "PCM.Agent.counted",
     "PCM.Agent.counts_mono",
-    "PCM.Agent.isChange",
+    "PCM.Agent.get_bump",
+    "PCM.Agent.instDecidableEqKind",
+    "PCM.Agent.kind",
+    "PCM.Agent.limit",
+    "PCM.Agent.mayUse",
+    "PCM.Agent.mayUse_of_kind",
     "PCM.Agent.onPermission",
-    "PCM.Agent.shellRuns",
-    "PCM.Agent.shellRuns_append",
-    "PCM.Agent.shell_allowed",
+    "PCM.Agent.onRequest_get",
+    "PCM.Agent.permit",
     "PCM.Agent.step",
-    "PCM.Scope.inScratch"
+    "PCM.Agent.uses",
+    "PCM.Agent.uses_append",
+    "PCM.Agent.uses_error",
+    "PCM.Agent.State.bump",
+    "PCM.Agent.State.get"
    ],
    "hole": null
   },
   {
-   "name": "PCM.Agent.shell_allowed",
+   "name": "PCM.Agent.uses_error",
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
-    12,
-    17
+    49,
+    51
    ],
    "deps": [
-    "PCM.Effect",
+    "PCM.Outcome",
     "PCM.Tool",
-    "PCM.instDecidableEqEffect",
-    "PCM.instDecidableEqTool",
+    "PCM.instDecidableEqOutcome",
     "PCM.Agent.Config",
-    "PCM.Agent.State",
-    "PCM.Agent.counted",
-    "PCM.Agent.onPermission"
+    "PCM.Agent.History",
+    "PCM.Agent.Kind",
+    "PCM.Agent.Result",
+    "PCM.Agent.instDecidableEqKind",
+    "PCM.Agent.kind",
+    "PCM.Agent.uses",
+    "PCM.Agent.uses_append"
    ],
    "hole": null
   },
   {
-   "name": "PCM.Agent.shellRuns_append",
+   "name": "PCM.Agent.uses_append",
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
@@ -2237,12 +2479,94 @@
    ],
    "deps": [
     "PCM.Outcome",
-    "PCM.Tool",
     "PCM.instDecidableEqOutcome",
-    "PCM.instDecidableEqTool",
+    "PCM.Agent.Config",
     "PCM.Agent.History",
+    "PCM.Agent.Kind",
     "PCM.Agent.Result",
-    "PCM.Agent.shellRuns"
+    "PCM.Agent.instDecidableEqKind",
+    "PCM.Agent.kind",
+    "PCM.Agent.uses"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.permit",
+   "kind": "theorem",
+   "module": "PCM.AgentProofs",
+   "lines": [
+    33,
+    38
+   ],
+   "deps": [
+    "PCM.Effect",
+    "PCM.Tool",
+    "PCM.instDecidableEqEffect",
+    "PCM.Agent.Config",
+    "PCM.Agent.Kind",
+    "PCM.Agent.State",
+    "PCM.Agent.kind",
+    "PCM.Agent.limit",
+    "PCM.Agent.onPermission",
+    "PCM.Agent.State.bump",
+    "PCM.Agent.State.get"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.onRequest_get",
+   "kind": "theorem",
+   "module": "PCM.AgentProofs",
+   "lines": [
+    14,
+    16
+   ],
+   "deps": [
+    "PCM.Agent.Config",
+    "PCM.Agent.History",
+    "PCM.Agent.Kind",
+    "PCM.Agent.State",
+    "PCM.Agent.onRequest",
+    "PCM.Agent.uses",
+    "PCM.Agent.State.get"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.mayUse_of_kind",
+   "kind": "theorem",
+   "module": "PCM.AgentProofs",
+   "lines": [
+    24,
+    27
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.instDecidableEqTool",
+    "PCM.Agent.Config",
+    "PCM.Agent.Kind",
+    "PCM.Agent.counted",
+    "PCM.Agent.isChange",
+    "PCM.Agent.kind",
+    "PCM.Agent.mayUse",
+    "PCM.Scope.allowed",
+    "PCM.Scope.inScratch"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.get_bump",
+   "kind": "theorem",
+   "module": "PCM.AgentProofs",
+   "lines": [
+    8,
+    9
+   ],
+   "deps": [
+    "PCM.Agent.Kind",
+    "PCM.Agent.State",
+    "PCM.Agent.State.bump",
+    "PCM.Agent.State.get"
    ],
    "hole": null
   },
@@ -2251,58 +2575,38 @@
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
-    27,
-    31
+    40,
+    44
    ],
    "deps": [
     "PCM.Effect",
     "PCM.Tool",
     "PCM.instDecidableEqEffect",
-    "PCM.instDecidableEqTool",
     "PCM.Agent.Config",
+    "PCM.Agent.Kind",
     "PCM.Agent.State",
-    "PCM.Agent.counted",
-    "PCM.Agent.onPermission"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Agent.changes_append",
-   "kind": "theorem",
-   "module": "PCM.AgentProofs",
-   "lines": [
-    8,
-    10
-   ],
-   "deps": [
-    "PCM.Outcome",
-    "PCM.instDecidableEqOutcome",
-    "PCM.Agent.Config",
-    "PCM.Agent.History",
-    "PCM.Agent.Result",
-    "PCM.Agent.changes",
-    "PCM.Agent.counted"
-   ],
-   "hole": null
-  },
-  {
-   "name": "PCM.Agent.change_allowed",
-   "kind": "theorem",
-   "module": "PCM.AgentProofs",
-   "lines": [
-    19,
-    25
-   ],
-   "deps": [
-    "PCM.Effect",
-    "PCM.Tool",
-    "PCM.instDecidableEqEffect",
-    "PCM.instDecidableEqTool",
-    "PCM.Agent.Config",
-    "PCM.Agent.State",
-    "PCM.Agent.counted",
+    "PCM.Agent.get_bump_le",
+    "PCM.Agent.kind",
+    "PCM.Agent.limit",
     "PCM.Agent.onPermission",
-    "PCM.Scope.inScratch"
+    "PCM.Agent.State.bump",
+    "PCM.Agent.State.get"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.get_bump_le",
+   "kind": "theorem",
+   "module": "PCM.AgentProofs",
+   "lines": [
+    11,
+    12
+   ],
+   "deps": [
+    "PCM.Agent.Kind",
+    "PCM.Agent.State",
+    "PCM.Agent.State.bump",
+    "PCM.Agent.State.get"
    ],
    "hole": null
   },
@@ -2311,17 +2615,18 @@
    "kind": "def",
    "module": "PCM.AgentProofs",
    "lines": [
-    33,
-    36
+    46,
+    47
    ],
    "deps": [
     "PCM.Tool",
     "PCM.Agent.Config",
-    "PCM.Agent.State",
+    "PCM.Agent.Kind",
     "PCM.Agent.World",
-    "PCM.Agent.changes",
-    "PCM.Agent.isChange",
-    "PCM.Agent.shellRuns"
+    "PCM.Agent.limit",
+    "PCM.Agent.mayUse",
+    "PCM.Agent.uses",
+    "PCM.Agent.State.get"
    ],
    "hole": null
   },
@@ -2330,8 +2635,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    125,
-    127
+    166,
+    170
    ],
    "deps": [
     "PCM.Agent.Config",
@@ -2339,6 +2644,7 @@
     "PCM.Agent.World",
     "PCM.Agent.changes",
     "PCM.Agent.run",
+    "PCM.Agent.scratchRuns",
     "PCM.Agent.shellRuns"
    ],
    "hole": null
@@ -2348,8 +2654,8 @@
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
-    176,
-    181
+    149,
+    154
    ],
    "deps": [
     "PCM.Outcome",
@@ -2375,8 +2681,8 @@
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
-    173,
-    174
+    146,
+    147
    ],
    "deps": [
     "PCM.Outcome",
@@ -2398,8 +2704,8 @@
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
-    167,
-    171
+    140,
+    144
    ],
    "deps": [
     "PCM.Agent.Config",
@@ -2416,8 +2722,8 @@
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
-    139,
-    165
+    112,
+    138
    ],
    "deps": [
     "PCM.Effect",
@@ -2447,8 +2753,8 @@
    "kind": "def",
    "module": "PCM.AgentProofs",
    "lines": [
-    136,
-    137
+    109,
+    110
    ],
    "deps": [
     "PCM.Outcome",
@@ -2464,8 +2770,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    129,
-    132
+    172,
+    175
    ],
    "deps": [
     "PCM.Outcome",
@@ -2485,19 +2791,45 @@
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
-    217,
-    224
+    190,
+    197
    ],
    "deps": [
     "PCM.Outcome",
     "PCM.instDecidableEqOutcome",
     "PCM.Agent.Config",
     "PCM.Agent.History",
+    "PCM.Agent.Kind",
     "PCM.Agent.Result",
     "PCM.Agent.changedOutside",
     "PCM.Agent.changedOutside_length",
     "PCM.Agent.changes",
-    "PCM.Agent.counted"
+    "PCM.Agent.counted",
+    "PCM.Agent.instDecidableEqKind",
+    "PCM.Agent.kind",
+    "PCM.Agent.kind_change"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Agent.kind_change",
+   "kind": "theorem",
+   "module": "PCM.AgentProofs",
+   "lines": [
+    29,
+    31
+   ],
+   "deps": [
+    "PCM.Tool",
+    "PCM.instDecidableEqTool",
+    "PCM.Agent.Config",
+    "PCM.Agent.Kind",
+    "PCM.Agent.counted",
+    "PCM.Agent.instDecidableEqKind",
+    "PCM.Agent.isChange",
+    "PCM.Agent.kind",
+    "PCM.Scope.allowed",
+    "PCM.Scope.inScratch"
    ],
    "hole": null
   },
@@ -2506,8 +2838,8 @@
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
-    211,
-    215
+    184,
+    188
    ],
    "deps": [
     "PCM.Outcome",
@@ -2527,8 +2859,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    139,
-    143
+    182,
+    186
    ],
    "deps": [
     "PCM.Outcome",
@@ -2547,8 +2879,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    99,
-    101
+    140,
+    142
    ],
    "deps": [
     "PCM.Agent.Result"
@@ -2560,8 +2892,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    145,
-    149
+    188,
+    192
    ],
    "deps": [
     "PCM.Agent.Config",
@@ -2579,8 +2911,8 @@
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
-    190,
-    209
+    163,
+    182
    ],
    "deps": [
     "PCM.Effect",
@@ -2613,8 +2945,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    151,
-    152
+    194,
+    195
    ],
    "deps": [
     "PCM.Tool",
@@ -2630,8 +2962,8 @@
    "kind": "theorem",
    "module": "PCM.AgentProofs",
    "lines": [
-    183,
-    188
+    156,
+    161
    ],
    "deps": [
     "PCM.Outcome",
@@ -2657,8 +2989,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    134,
-    137
+    177,
+    180
    ],
    "deps": [
     "PCM.Outcome",
