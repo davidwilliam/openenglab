@@ -5,3 +5,4 @@ import PCM.PairProofs
 import PCM.Checker
 import PCM.CheckerProof
 import PCM.Filter
+import PCM.Scope
