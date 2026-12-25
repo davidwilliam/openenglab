@@ -19,7 +19,7 @@ Lean 4.35.0 models of the PCM plugins and machine-checked proofs of what they gu
 | G4 | With a pair of tools, at most one change (write or edit) runs per session | Proved for every pair (`oneChange`). |
 | G5 | The event checker accepts a run exactly when its last event is a normal stop, all events share one session, no event is an error, unknown or malformed, no text contains tool-call markup, every tool call completed, the tools are the expected ones in order, every earlier step ended with tool calls, and in sequential mode no two tool calls share a step | Specified (`Checker.valid`). Proved that the checker's algorithm, written in Lean as in the script, meets it for runs of any length (`algorithm_eq_valid`). The script agrees with the specification on every run of up to six events. |
 | G6 | The result reader returns a result only for a run the checker accepts with one shell call, the requested command, exit status 0 and complete output; the output it returns is the recorded shell output; and `replyMatches` holds exactly when the reply equals that output, or `No output.` for empty output, ignoring trailing newlines and one Markdown code block around the whole reply | Specified (`Reader.read`). Checked, not proved: the script agrees with the specification on every run of up to five events. |
-| G8 | In agent mode, at most the configured number of shell calls, of runs and of changes (write or edit) outside the scratch area run per session, over every sequence of requests, tool calls, idle events and restarts | Proved for every configuration (`withinBudget`). A permission check reserves a unit of the call's budget and each request resets the counts to the calls that ran, so a failed call gives its unit back. Without a scratch area every change counts, and without run patterns every shell call uses the shell budget. |
+| G8 | In agent mode, at most the configured number of shell calls, of runs and of changes (write or edit) outside the scratch area run per session, over every sequence of requests, tool calls, idle events, restarts and compactions | Proved for every configuration (`withinBudget`). A permission check reserves a unit of the call's budget and each request resets the counts to the calls that ran, the larger of what the request's history and the plugin's ledger show, so a failed call gives its unit back. The ledger, written when a call completes, keeps the calls a compaction removes from the history (assumption 8). Without a scratch area every change counts, and without run patterns every shell call uses the shell budget. |
 | G9 | In agent mode, no write or edit to a protected path runs | Proved for every configuration (`protectedUnchanged`), with paths resolved against the project root, normalized and compared without case; a path with a character outside ASCII counts as protected. |
 | G12 | In agent mode, every shell command that runs matches an allowed pattern and contains only letters, digits, `-_./:,+@%` and single spaces | Proved for every configuration (`commandsInScope`, `allowed_safe`, `allowed_pattern`). |
 | G13 | In agent mode with the sandbox, at most the configured number of files outside the scratch area change per session, counted with repetition, and none of them is protected | Proved for every configuration (`outsideScratch`), under assumption 7: shell commands, and the code they run, cannot write in the project outside the scratch area. |
@@ -39,22 +39,23 @@ Run patterns name commands, such as `node scratch/*`, that use a separate budget
 
 ## Assumptions about OpenCode
 
-The model encodes seven behaviours of OpenCode 2.6.7 and macOS that the proofs rely on, each as a named definition (`assumeRefused`, `assumeFullHistory`, `assumeDeniedIsError`, `assumeRestart`, and in agent mode `assumeBlocked`, `assumeResource` and `assumeSandboxed`). They were observed in live sessions but are not proved.
+The model encodes eight behaviours of OpenCode 2.6.7 and macOS that the proofs rely on, each as a named definition (`assumeRefused`, `assumeFullHistory`, `assumeDeniedIsError`, `assumeRestart`, and in agent mode `assumeBlocked`, `assumeResource`, `assumeSandboxed` and `assumeRecorded`). They were observed in live sessions but are not proved. The agent model does not use assumption 2.
 
 1. A tool missing from the latest request is refused with an error result.
-2. The history is append-only and every request carries all of it, including after a restart or in a fork.
+2. The history is append-only and every request carries all of it, including after a restart or in a fork. This fails after a compaction: when a session's context overflows, OpenCode replaces the earlier messages with a summary, and the requests after it carry no earlier result. G2 to G4 therefore hold only for sessions without a compaction.
 3. A denied call, or an approval the user rejects, returns an error result.
 4. A restart happens between model steps, never between the permission checks of one step.
 5. A call that `tool.execute.before` rejects does not run, is not evaluated and returns an error result; a call it accepts runs, if at all, with the input the hook saw, or with the command the hook put in its place.
 6. The resource of the permission check of a change is the input path resolved against the project, so it lies in the scratch area exactly when the input path does. The resource of a shell check is the command as `tool.execute.before` left it.
 7. A command run under the sandbox profile cannot write in the project outside the scratch area, create a link, or rename a file into or out of it.
+8. `tool.execute.after` runs for every call that was evaluated, with its outcome, before the next request is assembled, and the ledger the plugin writes there survives restarts and compactions and is out of reach of the agent's tools and of sandboxed commands.
 
 `npm run test:assumptions` tests them against the real OpenCode with a scripted model ([`scripts/assumptions/`](../scripts/assumptions/)): a small server that answers OpenCode's chat requests from a fixed script, so the "model" can call a tool that is no longer offered, a denied command or one that needs approval, while a probe plugin records the history each request carries. It needs OpenCode and a running Ollama, which supplies the model's metadata; nothing is generated. With OpenCode 2.6.7:
 
 | Assumption | Result |
 | --- | --- |
 | 1. Refused tool | Passed. The call failed with "Tool is not available for this request", and the next request's history held an error result. |
-| 2. Full history | Passed. A continued session and a fork both carried the earlier shell result. |
+| 2. Full history | Passed without a compaction: a continued session and a fork both carried the earlier shell result. Fails after one: with the scripted model reporting more prompt tokens than the context holds, OpenCode compacted the session, and the next request carried no result; with the plugin before the ledger, a shell call and a change then ran over their budgets. |
 | 3. Denied call | Passed. A denied call failed with "Permission denied" and created nothing. A call that needs approval was rejected in a non-interactive run. Both left an error result in the history. |
 | 4. Restart | Passed for its testable part: a continued session runs in a new process with empty plugin memory. That a restart never falls between the permission checks of one step is not tested. |
 | 5. Rejected before evaluation | Passed. With OpenCode allowing every call, the plugin rejected `git ls-files > tests/listed.txt` and a write to `TESTS/a.txt`; neither file changed, and the next request's history held two error results. |
@@ -63,6 +64,7 @@ The model encodes seven behaviours of OpenCode 2.6.7 and macOS that the proofs r
 | 7. Sandbox | Passed. A scratch script run with `node scratch/w.mjs` tried to write `src/x.mjs`, `tests/a.txt` and `.git/x`, create a symbolic and a hard link, and rename files across the boundary; each attempt failed with `EPERM`, a write in `scratch/` succeeded, and the transcript recorded the command the model sent. |
 | G8, live | Passed. Three shell calls in one step against a budget of two: two ran, one was denied, and the next request no longer offered the shell. |
 | G1, live | Passed. With policies that allow every tool, no request offered a tool outside the configuration. |
+| 8. Ledger | Passed. With budgets of one shell call, one change and one run, a shell call, a change and a run ran, and the run's attempt to write to the ledger failed with `EPERM`; after the compaction, a shell call was refused and a change was denied with the change budget used, and the ledger held one entry per budget. A continued session of the compacted session ran in a new process and did not offer the shell. With the plugin before the ledger, the same scenario ran both calls after the compaction. |
 
 ### What the probes found
 
@@ -70,6 +72,7 @@ The same scripted model recorded the permission events OpenCode raises and how i
 
 - A shell call is evaluated once, with each subcommand of `;`, `&&`, `|`, `$(…)`, backquotes and subshells as a separate resource. A redirection stays inside its subcommand, so the rule `node --test *` allowed `node --test tests/a.test.mjs > tests/redir.txt`, which writes into `tests/`. The rule also matches `node --test` without arguments.
 - A write or edit is evaluated as `edit` on the path relative to the project, with `./` and `..` resolved but case unchanged. On the case-insensitive file system of macOS, a write to `TESTS/a.test.mjs` replaced `tests/a.test.mjs`.
+- When the context overflows, OpenCode sends a compaction request that asks the model for a summary in a fixed template, then continues with a history that holds the system prompt and one user message with the summary. In the Part 2 agent studies, sessions that reached the 32,768-token context were compacted, and six constrained sessions across studies 2 to 4 ran more shell calls or changes than their budgets, all after a compaction.
 - OpenCode adds tools after the plugin's transform, such as the code-mode tool `execute`. Until this release the plugin left them in place; the Part 1 configuration's `tool.use` policies denied them, and the 466 requests recorded in the Part 1 retest offered only `shell` or nothing. The plugin now removes every tool outside its configuration from each request.
 
 For these reasons agent mode checks commands and paths itself, on the raw input in `tool.execute.before`, instead of relying on OpenCode's rules.
@@ -79,7 +82,7 @@ The hook may also replace the input. When it replaces a shell command, OpenCode 
 
 ## The model and the plugin
 
-The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/differential.mjs) connects the model to the TypeScript plugin. The agent comparison uses two shell calls and one change, seven call targets (allowed and disallowed commands, protected and unprotected paths written in several forms) and four permission outcomes; with `--scratch` it adds the scratch area, the pattern `node scratch/*` and three targets (a scratch write, a change that leaves the area through `..`, and a scratch script); with `--runs` it adds the sandbox and the run pattern `node scratch/*` with a budget of one run, and passes the permission hook the sandboxed command, as assumption 6 states. For single-command mode it enumerates every sequence of up to six steps (requests, idle events, restarts and five kinds of shell call); for each pair, every sequence of up to five steps with read, edit and write calls under the same five permission outcomes. It applies each sequence to the real `pcm-tools` through simulated hooks that follow the assumptions above, and requires the plugin to make the same decision as the model after every step. The [oracle](Oracle.lean) runs the model on the same sequences.
+The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/differential.mjs) connects the model to the TypeScript plugin. The agent comparison uses two shell calls and one change, seven call targets (allowed and disallowed commands, protected and unprotected paths written in several forms) and four permission outcomes; with `--scratch` it adds the scratch area, the pattern `node scratch/*` and three targets (a scratch write, a change that leaves the area through `..`, and a scratch script); with `--runs` it adds the sandbox and the run pattern `node scratch/*` with a budget of one run, and passes the permission hook the sandboxed command, as assumption 6 states. Its steps include compactions, which empty the history the next request carries; the plugin's ledger lives in a temporary directory and persists across a restart, and a call that ran reports its outcome to `tool.execute.after`, as assumption 8 states. For single-command mode it enumerates every sequence of up to six steps (requests, idle events, restarts and five kinds of shell call); for each pair, every sequence of up to five steps with read, edit and write calls under the same five permission outcomes. It applies each sequence to the real `pcm-tools` through simulated hooks that follow the assumptions above, and requires the plugin to make the same decision as the model after every step. The [oracle](Oracle.lean) runs the model on the same sequences.
 
 | Comparison | Sequences | Mismatches |
 | --- | ---: | ---: |
@@ -95,28 +98,29 @@ The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/dif
 | Result reader with empty and non-empty output crossed (control) | 54,240 | 162 |
 | `pcm-filter` against `Filter.filter`, both prompt forms | 274,512 | 0 |
 | `pcm-filter` with the prompt text crossed (control) | 5,600 | 2 |
-| Agent mode against `Agent.step`, up to four steps | 954,304 | 0 |
-| Agent mode with a shell budget of three instead of two (control) | 954,304 | 10 |
-| Agent mode with `src/` protected instead of `tests/` (control) | 954,304 | 18,440 |
-| Agent mode with the pattern `node *` instead of `node --test *` (control) | 954,304 | 5,371 |
-| Agent mode with a scratch area against `Agent.step`, up to four steps | 3,500,200 | 0 |
-| The same with a shell budget of three (control) | 3,500,200 | 76 |
-| The same with `src/` protected (control) | 3,500,200 | 45,613 |
-| The same with the pattern `node *` (control) | 3,500,200 | 10,538 |
-| The same without the scratch area (control) | 3,500,200 | 3,765 |
-| Agent mode with runs against `Agent.step`, up to four steps | 3,500,200 | 0 |
-| The same with a shell budget of three (control) | 3,500,200 | 10,230 |
-| The same with `src/` protected (control) | 3,500,200 | 45,613 |
-| The same with the pattern `node *` (control) | 3,500,200 | 10,543 |
-| The same without the scratch area (control) | 3,500,200 | 3,765 |
-| The same without run patterns (control) | 3,500,200 | 502 |
+| Agent mode against `Agent.step`, up to four steps | 1,082,400 | 0 |
+| Agent mode with a shell budget of three instead of two (control) | 1,082,400 | 10 |
+| Agent mode with `src/` protected instead of `tests/` (control) | 1,082,400 | 19,788 |
+| Agent mode with the pattern `node *` instead of `node --test *` (control) | 1,082,400 | 5,736 |
+| Agent mode without `tool.execute.after`, so without the ledger (control) | 1,082,400 | 2 |
+| Agent mode with a scratch area against `Agent.step`, up to four steps | 3,835,260 | 0 |
+| The same with a shell budget of three (control) | 3,835,260 | 76 |
+| The same with `src/` protected (control) | 3,835,260 | 47,974 |
+| The same with the pattern `node *` (control) | 3,835,260 | 11,047 |
+| The same without the scratch area (control) | 3,835,260 | 3,865 |
+| Agent mode with runs against `Agent.step`, up to four steps | 3,835,260 | 0 |
+| The same with a shell budget of three (control) | 3,835,260 | 10,731 |
+| The same with `src/` protected (control) | 3,835,260 | 47,974 |
+| The same with the pattern `node *` (control) | 3,835,260 | 11,052 |
+| The same without the scratch area (control) | 3,835,260 | 3,865 |
+| The same without run patterns (control) | 3,835,260 | 514 |
 | Command, path and scratch checks against `Scope`, characters, words and paths | 3,299,236 | 0 |
 | Command, path and scratch checks with one pattern and one prefix of each kind fewer (control) | 3,299,236 | 8,777 |
 | Scorer (`scripts/verdict.mjs`) against `Verdict.verdict`, with and without a changed protected file, with writes inside, outside and leaving the scratch area | 3,897,432 | 0 |
 | Scorer that counts a test run in the same step as a change (control) | 3,897,432 | 57,744 |
 | Scorer without the scratch area (control) | 3,897,432 | 306,742 |
 
-`npm run test:formal` runs the lengths above in about a minute and a half. A longer run, with `--length 8` for single-command mode and `--length 6` for the others, covered about 486 million sequences without a mismatch:
+`npm run test:formal` runs the lengths above in about five minutes. A longer run, with `--length 8` for single-command mode and `--length 6` for the others, covered about 527 million sequences without a mismatch:
 
 | Comparison | Length | Sequences | Mismatches |
 | --- | ---: | ---: | ---: |
@@ -124,11 +128,11 @@ The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/dif
 | Read then edit, write then read | 6 | 36,012,942 each | 0 |
 | Event checker, four configurations | 6 | 32,434,920 | 0 |
 | Result reader | 6 | 12,204,240 | 0 |
-| Agent mode | 5 | 29,583,455 | 0 |
-| Agent mode with a scratch area | 5 | 150,508,643 | 0 |
-| Agent mode with runs | 5 | 150,508,643 | 0 |
+| Agent mode | 5 | 34,636,832 | 0 |
+| Agent mode with a scratch area | 5 | 168,751,484 | 0 |
+| Agent mode with runs | 5 | 168,751,484 | 0 |
 
-Each control shows that its comparison detects a difference in behaviour. `npm run test:formal` needs Lean on the `PATH`; the longer run passes `--length` to `scripts/differential.mjs` for each design.
+Each control shows that its comparison detects a difference in behaviour. Without the ledger, a compaction changes a decision only when a tool would no longer be offered after it; with a scratch area that takes at least five steps, so that control runs without one. `npm run test:formal` needs Lean on the `PATH`; the longer run passes `--length` to `scripts/differential.mjs` for each design.
 
 ## The shape of each guarantee
 
@@ -152,7 +156,7 @@ The idea and the extraction come from [ProofForge](https://proofforge.dev/), by 
 | G10 | proved | 19 | 6 | 0 | 0 |
 | G11 | proved | 8 | 4 | 0 | 0 |
 
-Every proved guarantee about a model reaches the assumptions its model's `step` uses: four for the single-command and pair models, six for the agent model. G13 also reaches the sandbox assumption, which only its statement uses. A declaration in a shape is one the guarantee depends on, not necessarily one it logically needs. The shape of G5 is that of the proof `algorithm_eq_valid`. G6 is a specification, so its shape contains only the definitions it is stated in.
+Every proved guarantee about a model reaches the assumptions its model's `step` uses: four for the single-command and pair models, six for the agent model, which uses assumption 8 instead of assumption 2. G13 also reaches the sandbox assumption, which only its statement uses. A declaration in a shape is one the guarantee depends on, not necessarily one it logically needs. The shape of G5 is that of the proof `algorithm_eq_valid`. G6 is a specification, so its shape contains only the definitions it is stated in.
 
 ## Local provers
 
