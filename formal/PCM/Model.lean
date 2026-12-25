@@ -84,7 +84,9 @@ error result. -/
 @[simp] def assumeRefused (h : History) (t : Tool) : History := h ++ [⟨t, .error⟩]
 
 /-- A2. Every request carries the whole history, which only grows, also after a restart or in a
-fork. -/
+fork. It fails after a compaction, which replaces the earlier messages with a summary, so the
+guarantees of this model and of the pair model hold for sessions without one. The agent model does
+not use it. -/
 @[simp] def assumeFullHistory (h : History) : History := h
 
 /-- A3. A denied call, or an ask the user rejects, does not run and returns an error result. -/

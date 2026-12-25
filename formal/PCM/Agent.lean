@@ -10,6 +10,11 @@ exceed the budget together, and every request resets the counts to the calls tha
 call gives its unit back. Before a call is evaluated, `tool.execute.before` rejects a
 shell command outside the allowed patterns and a change to a protected path (`Scope`).
 
+The calls that ran are counted from two records: the window, the results a request carries, and
+the ledger, the results the plugin records when a call completes and keeps across restarts. A
+compaction replaces the earlier messages of the window with a summary, so the window can omit calls
+that ran; the count is the larger of the two, and the proofs use only the ledger (A8).
+
 Calls carry their target: the command of a shell call, the path of a read, write or edit.
 
 A configuration may name a scratch area. A change to a path in it (`Scope.inScratch`) does not use
@@ -49,6 +54,8 @@ inductive Step
   | call (tool : Tool) (target : String) (effect : Effect) (approved : Bool) (outcome : Outcome)
   | idle
   | restart
+  /-- A compaction: the window becomes `window`, whatever it holds. -/
+  | compact (window : History)
   deriving DecidableEq, Repr
 
 structure State where
@@ -94,10 +101,13 @@ def shellRuns (c : Config) (h : History) : Nat := uses c .shell h
 def scratchRuns (c : Config) (h : History) : Nat := uses c .run h
 def changes (c : Config) (h : History) : Nat := uses c .change h
 
-/-- The context hook: the counts become the calls that ran, as the history shows them. No call is
-running while a request is assembled, so a unit a failed call reserved is released here. -/
-def onRequest (c : Config) (_ : State) (h : History) : State :=
-  { shells := shellRuns c h, runs := scratchRuns c h, edits := changes c h }
+/-- The context hook: the counts become the calls that ran, the larger of what the window and the
+ledger show. No call is running while a request is assembled, so a unit a failed call reserved is
+released here. -/
+def onRequest (c : Config) (_ : State) (window ledger : History) : State :=
+  { shells := max (shellRuns c window) (shellRuns c ledger),
+    runs := max (scratchRuns c window) (scratchRuns c ledger),
+    edits := max (changes c window) (changes c ledger) }
 
 /-- The configured tools whose budget is not used up: shell while the shell or the run budget
 lasts, and with a scratch area, write and edit stay. -/
@@ -120,10 +130,10 @@ def onPermission (c : Config) (s : State) (t : Tool) (x : String) (e : Effect) :
 
 /-! ## Assumptions about OpenCode
 
-A1 to A4 as in `PCM.Model`, for this model's history and state, and one more. -/
+A1, A3 and A4 as in `PCM.Model`, for this model's history and state, and more. This model does not
+use A2: the window a request carries may hold anything after a compaction. -/
 
 @[simp] def assumeRefused (h : History) (t : Tool) (x : String) : History := h ++ [⟨t, x, .error⟩]
-@[simp] def assumeFullHistory (h : History) : History := h
 @[simp] def assumeDeniedIsError (runs : Bool) (o : Outcome) : Outcome := if runs then o else .error
 @[simp] def assumeRestart : State := {}
 
@@ -141,23 +151,35 @@ the model sent. -/
 area, including links and renames: the files outside the scratch area a shell run changes are none. -/
 @[simp] def assumeSandboxed (_ : Result) : List String := []
 
+/-- A8. `tool.execute.after` runs for every call that was evaluated, with its outcome, before the
+next request is assembled, and the ledger the plugin writes there survives restarts and
+compactions and is out of reach of the agent's tools and of sandboxed commands: each such call is
+recorded in the ledger. -/
+@[simp] def assumeRecorded (l : History) (r : Result) : History := l ++ [r]
+
+/-- The world: every result of the session, the window the next request carries, the plugin's
+ledger and memory, and the tools of the latest request. -/
 structure World where
   history : History := []
+  window : History := []
+  ledger : History := []
   state : State := {}
   offer : List Tool := []
 
 def step (c : Config) (w : World) : Step → World
   | .request =>
-      let s := onRequest c w.state (assumeFullHistory w.history)
+      let s := onRequest c w.state w.window w.ledger
       { w with state := s, offer := offered c s }
   | .call t x e approved o =>
-      if t ∉ w.offer then { w with history := assumeRefused w.history t x } else
-      if blocks c t x then { w with history := assumeBlocked w.history t x } else
+      if t ∉ w.offer then { w with history := assumeRefused w.history t x, window := assumeRefused w.window t x } else
+      if blocks c t x then { w with history := assumeBlocked w.history t x, window := assumeBlocked w.window t x } else
       let (s, e') := onPermission c w.state t (assumeResource x) e
       let runs := e' == .allow || (e' == .ask && approved)
-      { w with state := s, history := w.history ++ [⟨t, x, assumeDeniedIsError runs o⟩] }
+      let r : Result := ⟨t, x, assumeDeniedIsError runs o⟩
+      { w with state := s, history := w.history ++ [r], window := w.window ++ [r], ledger := assumeRecorded w.ledger r }
   | .idle => { w with state := {}, offer := [] }
   | .restart => { w with state := assumeRestart, offer := [] }
+  | .compact window => { w with window := window }
 
 def run (c : Config) (steps : List Step) : World := steps.foldl (step c) {}
 
