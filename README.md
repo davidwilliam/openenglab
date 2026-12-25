@@ -211,7 +211,7 @@ npm test
 npm run typecheck
 ```
 
-`npm test` runs the tests for the event checker, the result reader and all four plugins. The plugin tests import the TypeScript sources directly, which requires Node.js 24. The two script suites also run on Node.js 20 with `npm run test:scripts`.
+`npm test` runs the tests for the event checker, the result reader, the scorer of agent runs and all four plugins. The plugin and scorer tests import TypeScript sources directly, which requires Node.js 24. The event checker and result reader suites also run on Node.js 20 with `npm run test:scripts`.
 
 ## Experiment records
 
