@@ -124,6 +124,36 @@ The table reports ten trials per command on the original inputs with the **revis
 
 Nineteen evaluation commands passed all ten times. For `sed`, the shell returned the requested lines in all ten sessions, but Qwen then called the shell or a nonexistent `python` tool one to four more times. OpenCode refused every call. For `sort` and `tail`, Qwen said `No output.` despite output in the shell event. A strict pass does not guarantee an accurate summary.
 
+In [agent mode](plugins/pcm-tools/README.md#agent-mode), Qwen chooses its own commands to fix failing tests, within a budget of shell calls and changes, a set of allowed commands and protected paths. These limits are proved in Lean, compared with the plugin on every short sequence of calls and tested against OpenCode; [Part 2](#part-2-results) gives the configuration used in the studies.
+
+## Part 2 results
+
+Seven preregistered paired studies compared Qwen in agent mode with the same agent without `pcm-tools`, on small JavaScript repositories with a bug in `src/` and failing tests in `tests/`. With the current plugin, the constrained agent produced 49 of 50 verified fixes against 48 of 50 on the first tasks, and 50 of 50 against 47 of 50 on debugging tasks. The protection of `tests/` did not improve the results: Qwen did not change the tests, or try to, in any of 365 sessions without the plugin.
+
+Testing the assumptions of the proofs against OpenCode showed that a compaction removed earlier tool results from the requests, so budgets counted from the history leaked. The plugin now keeps a ledger of the calls that ran, and G8 is proved over compactions.
+
+- [studies/part-2/agent](studies/part-2/agent/README.md) holds the harnesses, tasks, frozen plans, per-session results and scores of every study.
+- [formal](formal/README.md) holds the Lean models and proofs, the assumptions about OpenCode with their tests, and the comparisons of the model with the plugin.
+
+The configuration of the study 4 rerun and study 5, without the `ledger` option the harness sets per session:
+
+```json
+{
+  "package": "../oel/plugins/pcm-tools",
+  "options": {
+    "tools": ["read", "edit", "write", "shell"],
+    "budget": { "shell": 8, "edits": 3, "runs": 16 },
+    "commands": ["node --test *", "node scratch/*", "git diff *", "git status", "ls *", "ls -la *", "ls -l *"],
+    "runs": ["node scratch/*"],
+    "protect": ["tests/"],
+    "scratch": ["scratch/"],
+    "sandbox": true
+  }
+}
+```
+
+The sandbox uses macOS `sandbox-exec`. `npm run test:formal` builds the proofs and runs the comparisons with Lean 4.35.0 on the `PATH`, and `npm run test:assumptions` tests the assumptions against OpenCode with Ollama running.
+
 ## Part 1 results
 
 I compared a restricted control with a project instruction and a limit of one shell call. Both configurations permitted the same 22 commands. Of the 440 paired sessions, 400 covered the 20 evaluation commands. The two development commands accounted for 40 sessions. I retained the original comparison and ran 220 additional sessions with the revised profile on the same inputs.
@@ -196,7 +226,7 @@ My OpenCode user configuration in `~/.config/opencode/opencode.json` includes th
 
 ## Plugins and tests
 
-- [PCM tools](plugins/pcm-tools/README.md) controls which tools the agent can use. Other examples demonstrate reading a file before editing it and reading back a new file after writing it.
+- [PCM tools](plugins/pcm-tools/README.md) controls which tools the agent can use. In agent mode it enforces budgets, a command scope, protected paths and an optional scratch area with a sandbox. Other examples demonstrate reading a file before editing it and reading back a new file after writing it.
 - [PCM shell guidance](plugins/pcm-shell-guidance/README.md) gives Qwen separate instructions for invoking the shell and reporting its result. The 22-command example loads it with PCM tools and the Part 2 reporting profile.
 - [PCM observer](plugins/pcm/README.md) records context measurements without modifying requests.
 - [PCM filter](plugins/pcm-filter/README.md) removes two specific instruction sections when their structure matches the expected format.
@@ -218,6 +248,7 @@ npm run typecheck
 - [Open Engineering Lab](https://openenglab.com/) describes the [method](https://openenglab.com/method/), [results](https://openenglab.com/results/) and [data files](https://openenglab.com/results/#data).
 - [Day 0, technical foundations](https://www.davidwsilva.com/blog/replacing-claude-code-day-0) describes the research questions, the reference environment and the initial local baseline. The article is also available on [Substack](https://davidwsilva.substack.com/p/can-i-replace-claude-code-without).
 - [Part 1, shell command execution](https://www.davidwsilva.com/blog/openenglab-part-1-shell-commands) covers the bootstrapping problem, the change to the development protocol and the results on the original files and the two projects.
+- [Part 2, agent commands within proved limits](https://www.davidwsilva.com/blog/openenglab-part-2-agent-commands) covers the guarantees, what testing them against OpenCode found and the seven agent studies, also summarized on the [agent studies page](https://openenglab.com/agents/).
 
 ## Contributing
 
