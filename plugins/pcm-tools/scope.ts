@@ -9,16 +9,25 @@ function same(a: ReadonlyArray<string>, b: ReadonlyArray<string>) {
 
 const words = (s: string) => s.split(" ");
 
-type Pattern = { fixed: string[]; rest: boolean };
+type Pattern = { fixed: string[]; rest: boolean; last: string | null };
 
 function parse(p: string): Pattern {
   const ws = words(p);
-  return ws[ws.length - 1] === "*" ? { fixed: ws.slice(0, -1), rest: true } : { fixed: ws, rest: false };
+  const w = ws[ws.length - 1];
+  if (w === "*") return { fixed: ws.slice(0, -1), rest: true, last: null };
+  if (w.endsWith("*")) return { fixed: ws.slice(0, -1), rest: false, last: [...w].slice(0, -1).join("") };
+  return { fixed: ws, rest: false, last: null };
 }
+
+// A word that extends the prefix q and has no `..` segment.
+const extendsPrefix = (q: string, w: string) =>
+  w.startsWith(q) && [...q].length < [...w].length && w.split("/").every((s) => s !== "..");
 
 function matchesWords(p: Pattern, ws: string[]) {
   if (!same(ws.slice(0, p.fixed.length), p.fixed)) return false;
-  return p.rest ? ws.slice(p.fixed.length).every((w) => !w.startsWith("-")) : ws.length === p.fixed.length;
+  const after = ws.slice(p.fixed.length);
+  if (p.last !== null) return after.length === 1 && extendsPrefix(p.last, after[0]);
+  return p.rest ? after.every((w) => !w.startsWith("-")) : ws.length === p.fixed.length;
 }
 
 /** A command made of safe characters and single spaces whose words match a pattern. */
@@ -61,4 +70,19 @@ export function isProtected(root: string, protect: ReadonlyArray<string>, p: str
       return qs !== null && qs.length > 0 && same(segs.slice(rs.length).slice(0, qs.length), qs);
     })
   );
+}
+
+/** A path of ASCII characters that, resolved against the root without lower-casing, lies strictly
+ * below the root and a scratch prefix. */
+export function inScratch(root: string, scratch: ReadonlyArray<string>, p: string) {
+  if ([...p].some((c) => c.codePointAt(0)! >= 128)) return false;
+  const segs = segments(p.startsWith("/") ? p : root + "/" + p);
+  const rs = segments(root);
+  if (segs === null || rs === null) return false;
+  if (!same(segs.slice(0, rs.length), rs)) return false;
+  const below = segs.slice(rs.length);
+  return scratch.some((q) => {
+    const qs = segments(q);
+    return qs !== null && qs.length > 0 && qs.length < below.length && same(below.slice(0, qs.length), qs);
+  });
 }

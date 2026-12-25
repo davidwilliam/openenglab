@@ -1,7 +1,8 @@
 import { Plugin } from "@opencode/plugin";
-import { allowed, isProtected } from "./scope.ts";
+import { realpathSync } from "node:fs";
+import { allowed, inScratch, isProtected } from "./scope.ts";
 
-type Part = { type?: string; name?: string; result?: { type?: string } };
+type Part = { type?: string; id?: string; name?: string; input?: { path?: unknown }; result?: { type?: string } };
 type HistoryMessage = { role?: string; content?: ReadonlyArray<Part> };
 
 // Results of the tools that did not fail, in the request history.
@@ -15,6 +16,42 @@ function successes(messages: ReadonlyArray<HistoryMessage>, tools: ReadonlyArray
   }
   return n;
 }
+
+// Results of write and edit that did not fail and whose path, in the matching call, is outside the
+// scratch area.
+function countedChanges(messages: ReadonlyArray<HistoryMessage>, outside: (path: unknown) => boolean) {
+  const paths = new Map<string, unknown>();
+  for (const message of messages) {
+    if (message.role !== "assistant") continue;
+    for (const part of message.content ?? []) {
+      if (part.type === "tool-call" && typeof part.id === "string") paths.set(part.id, part.input?.path);
+    }
+  }
+  let n = 0;
+  for (const message of messages) {
+    if (message.role !== "tool") continue;
+    for (const part of message.content ?? []) {
+      if (part.type !== "tool-result" || (part.name !== "edit" && part.name !== "write") || part.result?.type === "error") continue;
+      if (outside(typeof part.id === "string" ? paths.get(part.id) : undefined)) n++;
+    }
+  }
+  return n;
+}
+
+// The macOS sandbox profile for a shell command: no writes in the project outside the scratch
+// area, and no links, which could make a scratch path name a file outside it.
+function profile(root: string, scratch: ReadonlyArray<string>) {
+  const quote = (p: string) => JSON.stringify(p);
+  const real = (() => { try { return realpathSync(root); } catch { return root; } })();
+  const dirs = scratch.map((q) => real + "/" + q.split("/").filter((x) => x !== "" && x !== ".").join("/"));
+  return (
+    `(version 1)(allow default)(deny file-write* (subpath ${quote(real)}))` +
+    dirs.map((d) => `(allow file-write* (subpath ${quote(d)}))`).join("") +
+    `(deny file-write-create (vnode-type SYMLINK))(deny file-link)`
+  );
+}
+
+const shellQuote = (s: string) => "'" + s.replace(/'/g, "'\\''") + "'";
 
 // A non-negative integer option, or 0 when the option is malformed (fail closed).
 const count = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 ? (x as number) : 0);
@@ -80,6 +117,13 @@ export default Plugin.define({
       const commands = strings(ctx.options.commands) ?? [];
       const protect = strings(ctx.options.protect ?? []);
       const root: string = ctx.location?.project?.directory ?? "";
+      // A malformed scratch option configures no scratch area, so every change counts.
+      const scratch = (strings(ctx.options.scratch ?? []) ?? []).filter((q) => {
+        const segs = q.split("/").filter((x) => x !== "" && x !== ".");
+        return segs.length > 0 && segs.every((x) => x !== ".." && /^[A-Za-z0-9_.-]+$/.test(x));
+      });
+      const sandbox = ctx.options.sandbox === true;
+      const outside = (path: unknown) => typeof path !== "string" || !inScratch(root, scratch, path);
       const counts = new Map<string, { shell: number; edits: number }>();
       const of = (sessionID: string) => {
         if (!counts.has(sessionID)) counts.set(sessionID, { shell: 0, edits: 0 });
@@ -95,6 +139,11 @@ export default Plugin.define({
           const here = input.workdir === undefined || input.workdir === "." || input.workdir === root;
           if (!here || typeof input.command !== "string" || !allowed(commands, input.command)) {
             throw new Error("PCM command outside the allowed commands");
+          }
+          // Runs the command in the sandbox. The transcript keeps the command the model sent.
+          if (sandbox) {
+            (event.input as { command: string }).command =
+              "sandbox-exec -p " + shellQuote(profile(root, scratch)) + " sh -c " + shellQuote(input.command);
           }
         }
         if (event.tool === "edit" || event.tool === "write") {
@@ -113,6 +162,8 @@ export default Plugin.define({
             event.message = "PCM shell budget used";
           } else c.shell++;
         } else if (event.action === "edit") {
+          const resources: unknown[] = Array.isArray(event.resources) ? event.resources : [];
+          if (resources.length > 0 && !resources.some(outside)) return;
           if (c.edits >= limit.edits) {
             event.effect = "deny";
             event.message = "PCM change budget used";
@@ -126,9 +177,10 @@ export default Plugin.define({
       contextSteps.push((event) => {
         const c = of(event.sessionID);
         c.shell = successes(event.messages ?? [], ["shell"]);
-        c.edits = successes(event.messages ?? [], ["edit", "write"]);
+        c.edits = countedChanges(event.messages ?? [], outside);
         if (c.shell >= limit.shell) delete event.tools.shell;
-        if (c.edits >= limit.edits) {
+        // With a scratch area, write and edit stay offered; a change outside it is denied above.
+        if (c.edits >= limit.edits && scratch.length === 0) {
           delete event.tools.edit;
           delete event.tools.write;
         }

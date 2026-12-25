@@ -445,6 +445,58 @@ test("agent mode: malformed options fail closed", async () => {
   assert.equal(await a.evaluate("edit"), "deny");
 });
 
+test("scope: a prefix pattern allows one word that extends it, and the scratch area", async () => {
+  const { allowed, inScratch } = await import("./scope.ts");
+  const patterns = ["node --test *", "node scratch/*"];
+  const commands = {
+    "node scratch/a.mjs": true, "node scratch/d/a.mjs": true, "node scratch/": false, "node scratch/../tests/a.mjs": false,
+    "node scratch/a.mjs x": false, "node scratchy/a.mjs": false, "node src/a.mjs": false, "node --test": true,
+  };
+  for (const [cmd, expected] of Object.entries(commands)) assert.equal(allowed(patterns, cmd), expected, cmd);
+  const paths = {
+    "scratch/a.mjs": true, "./scratch/d/a": true, "/r/scratch/a": true, "src/../scratch/a": true,
+    "scratch": false, "scratch/": false, "SCRATCH/a": false, "scratch/../src/a.mjs": false, "/tmp/scratch/a": false,
+    "scratch/\u00e9": false, "../r/scratch/a": true, "../x/scratch/a": false,
+  };
+  for (const [p, expected] of Object.entries(paths)) assert.equal(inScratch("/r", ["scratch/"], p), expected, p);
+});
+
+test("agent mode: a scratch area does not use the change budget and keeps write offered", async () => {
+  const a = await agent({ budget: { shell: 4, edits: 1 }, commands: ["node scratch/*"], scratch: ["scratch/"] });
+  const evaluate = async (resources) => {
+    const event = { sessionID: "A", action: "edit", resources, effect: "allow" };
+    for (const fn of a.hooks.evaluate) await fn(event);
+    return event.effect;
+  };
+  assert.deepEqual([await evaluate(["scratch/a.mjs"]), await evaluate(["src/a.mjs"]), await evaluate(["scratch/b.mjs"]),
+    await evaluate(["src/b.mjs"]), await evaluate(["scratch/../src/a.mjs"])], ["allow", "allow", "allow", "deny", "deny"]);
+  const w = (id, path, type = "text") => [
+    { role: "assistant", content: [{ type: "tool-call", name: "write", id, input: { path, content: "x" } }] },
+    { role: "tool", content: [{ type: "tool-result", name: "write", id, result: { type, value: "x" } }] },
+  ];
+  const event = { sessionID: "A", tools: { read: {}, edit: {}, write: {}, shell: {} }, system: [],
+    messages: [prompt, ...w("1", "scratch/a.mjs"), ...w("2", "scratch/b.mjs"), ...w("3", "src/a.mjs", "error")] };
+  for (const fn of a.hooks.context) await fn(event);
+  assert.equal(await evaluate(["src/a.mjs"]), "allow");
+  const used = { sessionID: "A", tools: { read: {}, edit: {}, write: {}, shell: {} }, system: [],
+    messages: [prompt, ...w("1", "src/a.mjs"), ...w("2", "scratch/b.mjs")] };
+  for (const fn of a.hooks.context) await fn(used);
+  assert.deepEqual(Object.keys(used.tools), ["read", "edit", "write", "shell"]);
+  assert.equal(await evaluate(["src/b.mjs"]), "deny");
+  assert.equal(await evaluate(["scratch/c.mjs"]), "allow");
+});
+
+test("agent mode: the sandbox option runs an allowed command in a sandbox", async () => {
+  const a = await agent({ budget: { shell: 4, edits: 1 }, commands: ["node scratch/*"], scratch: ["scratch/"], sandbox: true });
+  const input = { command: "node scratch/a.mjs" };
+  for (const fn of a.hooks.before) await fn({ sessionID: "A", tool: "shell", input });
+  assert.match(input.command, /^sandbox-exec -p '\(version 1\)\(allow default\)\(deny file-write\* \(subpath "\/r"\)\)\(allow file-write\* \(subpath "\/r\/scratch"\)\)\(deny file-write-create \(vnode-type SYMLINK\)\)\(deny file-link\)' sh -c 'node scratch\/a.mjs'$/);
+  const plain = await agent({ budget: { shell: 4, edits: 1 }, commands: ["node scratch/*"], scratch: ["scratch/"] });
+  const unchanged = { command: "node scratch/a.mjs" };
+  for (const fn of plain.hooks.before) await fn({ sessionID: "A", tool: "shell", input: unchanged });
+  assert.equal(unchanged.command, "node scratch/a.mjs");
+});
+
 test("every mode removes tools outside the configuration, such as execute", async () => {
   for (const options of [{ tools: ["shell"], singleShell: true }, { tools: ["read", "edit"] }, { tools: ["read", "write", "shell"] },
     { tools: ["read", "edit", "write", "shell"], budget: { shell: 1, edits: 1 }, commands: ["x"] }]) {
