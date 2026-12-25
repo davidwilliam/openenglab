@@ -1362,8 +1362,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    86,
-    97
+    88,
+    99
    ],
    "deps": [
     "PCM.Effect",
@@ -1394,8 +1394,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    49,
-    51
+    50,
+    53
    ],
    "deps": [
     "PCM.Agent.History",
@@ -1410,8 +1410,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    46,
-    46
+    47,
+    47
    ],
    "deps": [
     "PCM.Outcome",
@@ -1428,8 +1428,8 @@
    "kind": "structure",
    "module": "PCM.Agent",
    "lines": [
-    24,
-    28
+    25,
+    29
    ],
    "deps": [],
    "hole": null
@@ -1439,8 +1439,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    30,
-    30
+    31,
+    31
    ],
    "deps": [
     "PCM.Agent.Result"
@@ -1546,8 +1546,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    47,
-    47
+    48,
+    48
    ],
    "deps": [
     "PCM.Outcome",
@@ -1563,8 +1563,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    44,
-    44
+    45,
+    45
    ],
    "deps": [
     "PCM.Tool",
@@ -1577,8 +1577,8 @@
    "kind": "structure",
    "module": "PCM.Agent",
    "lines": [
-    39,
-    42
+    40,
+    43
    ],
    "deps": [],
    "hole": null
@@ -1588,8 +1588,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    61,
-    66
+    63,
+    68
    ],
    "deps": [
     "PCM.Effect",
@@ -1607,8 +1607,8 @@
    "kind": "structure",
    "module": "PCM.Agent",
    "lines": [
-    16,
-    22
+    17,
+    23
    ],
    "deps": [],
    "hole": null
@@ -1665,8 +1665,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    53,
-    55
+    55,
+    57
    ],
    "deps": [
     "PCM.Tool",
@@ -1682,8 +1682,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    57,
-    59
+    59,
+    61
    ],
    "deps": [
     "PCM.Tool",
@@ -1827,8 +1827,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    75,
-    75
+    77,
+    77
    ],
    "deps": [
     "PCM.Agent.State"
@@ -1840,8 +1840,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    72,
-    72
+    74,
+    74
    ],
    "deps": [
     "PCM.Outcome",
@@ -1856,8 +1856,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    73,
-    73
+    75,
+    75
    ],
    "deps": [
     "PCM.Agent.History"
@@ -1869,8 +1869,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    74,
-    74
+    76,
+    76
    ],
    "deps": [
     "PCM.Outcome"
@@ -1882,8 +1882,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    77,
-    79
+    79,
+    81
    ],
    "deps": [
     "PCM.Outcome",
@@ -1898,8 +1898,8 @@
    "kind": "structure",
    "module": "PCM.Agent",
    "lines": [
-    81,
-    84
+    83,
+    86
    ],
    "deps": [],
    "hole": null
@@ -1909,8 +1909,8 @@
    "kind": "inductive",
    "module": "PCM.Agent",
    "lines": [
-    32,
-    37
+    33,
+    38
    ],
    "deps": [],
    "hole": null
@@ -1920,8 +1920,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    117,
-    118
+    119,
+    120
    ],
    "deps": [
     "PCM.Tool",
@@ -1937,8 +1937,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    99,
-    99
+    101,
+    101
    ],
    "deps": [
     "PCM.Tool",
@@ -2071,8 +2071,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    112,
-    115
+    114,
+    117
    ],
    "deps": [
     "PCM.Outcome",
@@ -2119,8 +2119,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    107,
-    110
+    109,
+    112
    ],
    "deps": [
     "PCM.Outcome",
@@ -2339,8 +2339,8 @@
    "kind": "def",
    "module": "PCM.Agent",
    "lines": [
-    103,
-    105
+    105,
+    107
    ],
    "deps": [
     "PCM.Agent.Config",

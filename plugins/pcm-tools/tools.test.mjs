@@ -425,6 +425,18 @@ test("agent mode: budgets, scope and protected paths", async () => {
   assert.deepEqual(Object.keys(event.tools), ["read", "shell"]);
 });
 
+test("agent mode: a failed change gives its unit back at the next request", async () => {
+  const a = await agent({ budget: { shell: 1, edits: 1 }, commands: ["x"] });
+  assert.equal(await a.evaluate("edit"), "allow");
+  assert.equal(await a.evaluate("edit"), "deny");
+  const event = { sessionID: "A", tools: { read: {}, edit: {}, write: {}, shell: {} }, system: [],
+    messages: [prompt, call("edit"), result("edit", "error")] };
+  for (const fn of a.hooks.context) await fn(event);
+  assert.deepEqual(Object.keys(event.tools), ["read", "edit", "write", "shell"]);
+  assert.equal(await a.evaluate("edit"), "allow");
+  assert.equal(await a.evaluate("edit"), "deny");
+});
+
 test("agent mode: malformed options fail closed", async () => {
   const a = await agent({ budget: { shell: "eight", edits: -1 }, protect: "tests/" });
   assert.equal(await a.blocked("shell", { command: "node --test" }), true);

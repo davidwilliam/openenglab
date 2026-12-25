@@ -4,9 +4,10 @@ import PCM.Scope
 # A model of pcm-tools for an agent
 
 Configured with several tools and a budget, the plugin offers the configured tools while their
-budget lasts: at most `shells` shell calls and `edits` changes (write or edit) per session. It
-counts permission checks that are not denied, like single-command mode, and rebuilds the counts
-from the history on every request. Before a call is evaluated, `tool.execute.before` rejects a
+budget lasts: at most `shells` shell calls and `edits` changes (write or edit) that run per
+session. A permission check that is not denied reserves a unit, so the calls of one step cannot
+exceed the budget together, and every request resets the counts to the calls that ran, so a failed
+call gives its unit back. Before a call is evaluated, `tool.execute.before` rejects a
 shell command outside the allowed patterns and a change to a protected path (`Scope`).
 
 Calls carry their target: the command of a shell call, the path of a read, write or edit.
@@ -46,9 +47,10 @@ def isChange (t : Tool) : Bool := t == .write || t == .edit
 def shellRuns (h : History) : Nat := h.countP fun r => r.tool == .shell && r.outcome == .ok
 def changes (h : History) : Nat := h.countP fun r => isChange r.tool && r.outcome == .ok
 
-/-- The context hook: the counts are at least what the history shows. -/
-def onRequest (s : State) (h : History) : State :=
-  { shells := max s.shells (shellRuns h), edits := max s.edits (changes h) }
+/-- The context hook: the counts become the calls that ran, as the history shows them. No call is
+running while a request is assembled, so a unit a failed call reserved is released here. -/
+def onRequest (_ : State) (h : History) : State :=
+  { shells := shellRuns h, edits := changes h }
 
 /-- The configured tools whose budget is not used up. -/
 def offered (c : Config) (s : State) : List Tool :=

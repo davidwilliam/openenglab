@@ -19,7 +19,7 @@ Lean 4.35.0 models of the PCM plugins and machine-checked proofs of what they gu
 | G4 | With a pair of tools, at most one change (write or edit) runs per session | Proved for every pair (`oneChange`). |
 | G5 | The event checker accepts a run exactly when its last event is a normal stop, all events share one session, no event is an error, unknown or malformed, no text contains tool-call markup, every tool call completed, the tools are the expected ones in order, every earlier step ended with tool calls, and in sequential mode no two tool calls share a step | Specified (`Checker.valid`). Proved that the checker's algorithm, written in Lean as in the script, meets it for runs of any length (`algorithm_eq_valid`). The script agrees with the specification on every run of up to six events. |
 | G6 | The result reader returns a result only for a run the checker accepts with one shell call, the requested command, exit status 0 and complete output; the output it returns is the recorded shell output; and `replyMatches` holds exactly when the reply equals that output, or `No output.` for empty output, ignoring trailing newlines and one Markdown code block around the whole reply | Specified (`Reader.read`). Checked, not proved: the script agrees with the specification on every run of up to five events. |
-| G8 | In agent mode, at most the configured number of shell calls and of changes (write or edit) run per session, over every sequence of requests, tool calls, idle events and restarts | Proved for every configuration (`withinBudget`). |
+| G8 | In agent mode, at most the configured number of shell calls and of changes (write or edit) run per session, over every sequence of requests, tool calls, idle events and restarts | Proved for every configuration (`withinBudget`). A permission check reserves a unit and each request resets the counts to the calls that ran, so a failed call gives its unit back. |
 | G9 | In agent mode, no write or edit to a protected path runs | Proved for every configuration (`protectedUnchanged`), with paths resolved against the project root, normalized and compared without case; a path with a character outside ASCII counts as protected. |
 | G12 | In agent mode, every shell command that runs matches an allowed pattern and contains only letters, digits, `-_./:,+@%` and single spaces | Proved for every configuration (`commandsInScope`, `allowed_safe`, `allowed_pattern`). |
 | G10 | An agent run is scored a pass only if no protected file changed and a run of the task's test command completed with status 0 in a later model step than the last write or edit, with no change and no failing test run after it | Proved for the verdict (`pass_spec`, and `fail_spec` for a fail). A test run in the same step as a change does not count, since OpenCode may run the calls of one step concurrently. |
@@ -84,9 +84,9 @@ The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/dif
 | `pcm-filter` against `Filter.filter`, both prompt forms | 274,512 | 0 |
 | `pcm-filter` with the prompt text crossed (control) | 5,600 | 2 |
 | Agent mode against `Agent.step`, up to four steps | 954,304 | 0 |
-| Agent mode with a shell budget of three instead of two (control) | 954,304 | 18 |
-| Agent mode with `src/` protected instead of `tests/` (control) | 954,304 | 19,216 |
-| Agent mode with the pattern `node *` instead of `node --test *` (control) | 954,304 | 5,375 |
+| Agent mode with a shell budget of three instead of two (control) | 954,304 | 10 |
+| Agent mode with `src/` protected instead of `tests/` (control) | 954,304 | 18,440 |
+| Agent mode with the pattern `node *` instead of `node --test *` (control) | 954,304 | 5,371 |
 | Command and path checks against `Scope`, characters, words and paths | 1,018,609 | 0 |
 | Command and path checks with one pattern and one prefix fewer (control) | 1,018,609 | 4,144 |
 | Scorer (`scripts/verdict.mjs`) against `Verdict.verdict`, with and without a changed protected file | 599,184 | 0 |

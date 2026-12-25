@@ -67,7 +67,7 @@ Setting `options.budget` turns on agent mode, which replaces the pair, single-co
 }
 ```
 
-- `budget.shell` and `budget.edits` limit the shell calls and the changes (write or edit) per session. Like single-command mode, a permission check that is not denied uses one unit even if the call fails, and the counts are rebuilt from each request's history, so they hold after a restart, a continued session or a fork. A tool whose budget is used is no longer offered.
+- `budget.shell` and `budget.edits` limit the shell calls and the changes (write or edit) that run per session. A permission check that is not denied reserves a unit, so the calls of one step cannot exceed the budget together. Each request resets the counts to the calls that ran, as its history shows them, so a call that failed gives its unit back and the limits hold after a restart, a continued session or a fork. A tool whose budget is used is no longer offered.
 - `commands` lists the allowed shell commands. A command may contain only letters, digits, `-_./:,+@%` and single spaces, so redirections, pipes, separators, substitutions, quotes and globs are rejected. Its words must equal a pattern's words, and a pattern ending in `*` also accepts further words that do not start with `-`. A shell call with a `workdir` other than the project root is rejected. Without `commands`, no shell command is allowed.
 - `protect` lists path prefixes that write and edit may not touch. Paths are resolved against the project root, normalized and compared without case, because macOS file systems are usually case-insensitive. A path with a character outside ASCII counts as protected.
 

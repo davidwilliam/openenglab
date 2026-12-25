@@ -120,10 +120,13 @@ export default Plugin.define({
         }
       });
 
+      // A permission check reserves a unit, so the calls of one step cannot exceed the budget
+      // together. No call is running while a request is assembled, so each request resets the
+      // counts to the calls that ran: a call that failed gives its unit back.
       contextSteps.push((event) => {
         const c = of(event.sessionID);
-        c.shell = Math.max(c.shell, successes(event.messages ?? [], ["shell"]));
-        c.edits = Math.max(c.edits, successes(event.messages ?? [], ["edit", "write"]));
+        c.shell = successes(event.messages ?? [], ["shell"]);
+        c.edits = successes(event.messages ?? [], ["edit", "write"]);
         if (c.shell >= limit.shell) delete event.tools.shell;
         if (c.edits >= limit.edits) {
           delete event.tools.edit;
