@@ -39,7 +39,7 @@ def trace (d : Design) (steps : List Step) : String :=
 partial def loop (f : String → String) (stdin : IO.FS.Stream) : IO Unit := do
   let line ← stdin.getLine
   if line.isEmpty then return
-  IO.println (f line.trimAscii.toString)
+  IO.println (f (line.dropEndWhile (fun c => c == '\n' || c == '\r')).toString)
   loop f stdin
 
 def toolLetter : Tool → String
@@ -135,6 +135,59 @@ def filterLine (l : String) : String :=
     | none => "-"
   | _ => "?"
 
+
+/-! Agent mode. A step is `R`, `I`, `X` or a call letter: the 28 letters of `agentLetters`, four per
+tool and target in the order of `agentTargets`, each as allowed and succeeding, allowed and failing,
+asked and rejected, and denied. The configuration is fixed: all four tools, two shell calls, one
+change, root `/r`, `tests/` protected, commands `node --test *`. A world is printed as
+`<offer>:<history>`, each history entry as a tool letter, the target's index and `+` or `!`. -/
+
+def agentLetters : List Char := "abcdefghijklmnopqrstuvwxyz01".toList
+
+def agentTargets : List (Tool × String) :=
+  [(.shell, "node --test"), (.shell, "node --test x > tests/t"), (.edit, "src/a.mjs"),
+   (.edit, "TESTS/a.test.mjs"), (.write, "src/b.mjs"), (.write, "src/../tests/a"), (.read, "tests/a")]
+
+def agentConfig : Agent.Config :=
+  { tools := [.read, .edit, .write, .shell], shells := 2, edits := 1, root := "/r",
+    protect := ["tests/"], commands := ["node --test *"] }
+
+def agentStep (c : Char) : Option Agent.Step :=
+  match c with
+  | 'R' => some .request
+  | 'I' => some .idle
+  | 'X' => some .restart
+  | _ =>
+    match agentLetters.idxOf? c with
+    | some n =>
+      match agentTargets[n / 4]? with
+      | some (t, x) => some (match n % 4 with
+          | 0 => .call t x .allow false .ok
+          | 1 => .call t x .allow false .error
+          | 2 => .call t x .ask false .ok
+          | _ => .call t x .deny false .ok)
+      | none => none
+    | none => none
+
+def agentEncode (w : Agent.World) : String :=
+  (if w.offer.isEmpty then "-" else String.join (w.offer.map toolLetter)) ++ ":" ++
+    String.join (w.history.map fun r =>
+      toolLetter r.tool ++ toString ((agentTargets.map (·.2)).idxOf r.target) ++ (if r.outcome == .ok then "+" else "!"))
+
+def agentTrace (steps : List Agent.Step) : String :=
+  let (_, out) := steps.foldl (fun (acc : Agent.World × List String) s =>
+    let w := Agent.step agentConfig acc.1 s
+    (w, acc.2 ++ [agentEncode w])) ({}, [])
+  " ".intercalate out
+
+/-- `scope` mode: each line is `C:<command>` or `P:<path>`; prints 1 or 0. Patterns and protected
+prefixes are fixed, the root is `/r`. -/
+def scopeLine (l : String) : String :=
+  let b := fun (x : Bool) => if x then "1" else "0"
+  if l.startsWith "C:" then b (Scope.allowed ["node --test *", "git diff", "n *", "t -", "x"] (l.drop 2).toString)
+  else if l.startsWith "P:" then b (Scope.isProtected "/r" ["tests/", "SRC/a"] (l.drop 2).toString)
+  else "?"
+
 def main (args : List String) : IO Unit := do
   let stdin ← IO.getStdin
   match args.head? with
@@ -142,6 +195,8 @@ def main (args : List String) : IO Unit := do
   | some "write-read" => loop (fun l => pairTrace Pair.writeRead (l.toList.filterMap pairStep)) stdin
   | some "checker" => loop checkerLine stdin
   | some "filter" => loop filterLine stdin
+  | some "agent" => loop (fun l => agentTrace (l.toList.filterMap agentStep)) stdin
+  | some "scope" => loop scopeLine stdin
   | some "reader" => loop (fun l => Reader.read (l.toList.filterMap readerSym)) stdin
   | some "memory" => loop (fun l => trace memoryOnly (l.toList.filterMap parseStep)) stdin
   | _ => loop (fun l => trace fromHistory (l.toList.filterMap parseStep)) stdin

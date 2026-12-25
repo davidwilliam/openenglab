@@ -3,13 +3,16 @@
 // OpenCode hooks that follow the model's assumptions, and the plugin must make the same decision
 // as the model after every step. Requires Node.js 24 and a built oracle (lake build oracle).
 //
-//   node scripts/differential.mjs [--length 6] [--design history|memory|read-edit|write-read|checker|reader|filter]
+//   node scripts/differential.mjs [--length 6] [--design history|memory|read-edit|write-read|checker|reader|filter|agent|scope]
 //
 // --design memory compares the Part 1 plugin (tag part-1) with the memory-only model.
 // read-edit and write-read compare the paired-tool modes (default length 5).
 // checker compares scripts/check-opencode-run.mjs with the specification in formal/PCM/Checker.lean,
 // reader compares scripts/read-shell-result.mjs with the one in the same file, and filter compares
-// plugins/pcm-filter with formal/PCM/Filter.lean.
+// plugins/pcm-filter with formal/PCM/Filter.lean. agent compares pcm-tools in agent mode with
+// formal/PCM/Agent.lean (default length 4; --control budget|protect|commands changes one setting
+// of the plugin and must produce mismatches), and scope compares plugins/pcm-tools/scope.ts with
+// formal/PCM/Scope.lean on enumerated commands and paths.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -55,7 +58,7 @@ async function compareAll(alphabet, max, oracleArgs, toOracle, actual, label, ba
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const design = option('--design', 'history');
-const DESIGNS = ['history', 'memory', 'read-edit', 'write-read', 'checker', 'reader', 'filter'];
+const DESIGNS = ['history', 'memory', 'read-edit', 'write-read', 'checker', 'reader', 'filter', 'agent', 'scope'];
 if (!DESIGNS.includes(design)) {
   console.error(`Unknown design ${design}. Use one of: ${DESIGNS.join(', ')}.`);
   process.exit(2);
@@ -160,6 +163,110 @@ if (design === 'filter') {
   }
   console.log(`filter: ${total} source lists up to length ${max}, ${mismatches} mismatches`);
   process.exit(mismatches ? 1 : 0);
+}
+
+if (design === 'scope') {
+  const { allowed, isProtected } = await import(pathToFileURL(root + 'plugins/pcm-tools/scope.ts').href);
+  // --control gives the code one pattern and one protected prefix fewer than the model.
+  const control = args.includes('--control');
+  const PATTERNS = ['node --test *', 'git diff', 'n *', 't -', ...(control ? [] : ['x'])];
+  const PROTECT = ['tests/', ...(control ? [] : ['SRC/a'])];
+  const b = (x) => (x ? '1' : '0');
+  const TOKENS = { A: 'node', B: '--test', C: 'git', D: 'diff', E: 'x', F: '-x', G: 'a>b', H: '', I: ';' };
+  const SEGMENTS = { a: 'tests', b: 'TESTS', c: 'src', d: '', e: '.', f: '..', g: 'r', h: 'a', i: 'te\u017fts', j: 'SRC', k: 'R' };
+  const fromTokens = (s) => [...s].map((c) => TOKENS[c]).join(' ');
+  const fromSegments = (s, abs) => (abs ? '/' : '') + [...s].map((c) => SEGMENTS[c]).join('/');
+  const max = Number(option('--length', '6'));
+  const runs = [
+    ['characters', 'n-t >x*\u00e9s', max, (s) => 'C:' + s, (s) => b(allowed(PATTERNS, s))],
+    ['words', Object.keys(TOKENS).join(''), max - 1, (s) => 'C:' + fromTokens(s), (s) => b(allowed(PATTERNS, fromTokens(s)))],
+    ['relative paths', Object.keys(SEGMENTS).join(''), max - 1, (s) => 'P:' + fromSegments(s, false), (s) => b(isProtected('/r', PROTECT, fromSegments(s, false)))],
+    ['absolute paths', Object.keys(SEGMENTS).join(''), max - 1, (s) => 'P:' + fromSegments(s, true), (s) => b(isProtected('/r', PROTECT, fromSegments(s, true)))],
+  ];
+  let total = 0, mismatches = 0;
+  for (const [label, alphabet, n, toOracle, actual] of runs) {
+    const [t, m] = await compareAll(alphabet, n, ['scope'], toOracle, actual, label);
+    total += t; mismatches += m;
+  }
+  console.log(`scope${control ? ' (control)' : ''}: ${total} commands and paths, ${mismatches} mismatches`);
+  process.exit(control ? (mismatches ? 0 : 1) : (mismatches ? 1 : 0));
+}
+
+if (design === 'agent') {
+  const { default: tools } = await import(pathToFileURL(root + 'plugins/pcm-tools/index.ts').href);
+  const TARGETS = [['shell', 'node --test'], ['shell', 'node --test x > tests/t'], ['edit', 'src/a.mjs'],
+    ['edit', 'TESTS/a.test.mjs'], ['write', 'src/b.mjs'], ['write', 'src/../tests/a'], ['read', 'tests/a']];
+  const AGENT_EFFECTS = [['allow', 'ok'], ['allow', 'error'], ['ask', 'ok'], ['deny', 'ok']];
+  const LETTERS = 'abcdefghijklmnopqrstuvwxyz01';
+  const ORDER = ['read', 'edit', 'write', 'shell'];
+  // --control changes one setting of the plugin, so the comparison must report mismatches.
+  const CONTROLS = {
+    budget: { budget: { shell: 3, edits: 1 } },
+    protect: { protect: ['src/'] },
+    commands: { commands: ['node *'] },
+  };
+  const control = option('--control', null);
+  if (control !== null && !(control in CONTROLS)) {
+    console.error(`Unknown control ${control}. Use one of: ${Object.keys(CONTROLS).join(', ')}.`);
+    process.exit(2);
+  }
+  const setup = async () => {
+    const hooks = { context: [], idle: [], evaluate: [], before: [] };
+    await tools.setup({
+      options: { tools: ORDER, budget: { shell: 2, edits: 1 }, protect: ['tests/'], commands: ['node --test *'], ...CONTROLS[control] },
+      location: { project: { directory: '/r' } },
+      tool: { transform: async () => {}, hook: async (name, fn) => { if (name === 'execute.before') hooks.before.push(fn); } },
+      permission: { hook: async (name, fn) => hooks.evaluate.push(fn) },
+      session: { hook: async (name, fn) => {
+        if (name === 'context') hooks.context.push(fn);
+        if (name === 'experimental.idle') hooks.idle.push(fn);
+      } },
+    });
+    return hooks;
+  };
+  const max = Number(option('--length', '4'));
+  const [total, mismatches] = await compareAll('RIX' + LETTERS, max, ['agent'], (s) => s, async (trace) => {
+    let hooks = await setup();
+    let offer = [];
+    const history = [];
+    const worlds = [];
+    for (const symbol of trace) {
+      if (symbol === 'R') {
+        const event = { sessionID: 'S', tools: { ...Object.fromEntries(ORDER.map((t) => [t, {}])), execute: {} }, system: [], messages: pairMessages(history.map(([t, , ok]) => [t, ok])), options: {} };
+        for (const fn of hooks.context) await fn(event);
+        if (Object.keys(event.tools).some((t) => !ORDER.includes(t))) return 'UNCONFIGURED-TOOL';
+        offer = ORDER.filter((t) => t in event.tools);
+      } else if (symbol === 'I') {
+        for (const fn of hooks.idle) await fn({ sessionID: 'S', background: [] });
+        offer = [];
+      } else if (symbol === 'X') {
+        hooks = await setup();
+        offer = [];
+      } else {
+        const n = LETTERS.indexOf(symbol);
+        const [tool, target] = TARGETS[Math.floor(n / 4)];
+        const [effect, outcome] = AGENT_EFFECTS[n % 4];
+        const index = TARGETS.findIndex(([, x]) => x === target);
+        if (!offer.includes(tool)) history.push([tool, index, false]);
+        else {
+          let blocked = false;
+          const input = tool === 'shell' ? { command: target } : { path: target };
+          for (const fn of hooks.before) { try { await fn({ sessionID: 'S', tool, input }); } catch { blocked = true; } }
+          if (blocked) history.push([tool, index, false]);
+          else {
+            const event = { sessionID: 'S', action: tool === 'write' ? 'edit' : tool, resources: [target], effect };
+            for (const fn of hooks.evaluate) await fn(event);
+            const runs = event.effect === 'allow';
+            history.push([tool, index, runs && outcome === 'ok']);
+          }
+        }
+      }
+      worlds.push((offer.length ? offer.map((t) => LETTER[t]).join('') : '-') + ':' + history.map(([t, i, ok]) => LETTER[t] + i + (ok ? '+' : '!')).join(''));
+    }
+    return worlds.join(' ');
+  }, 'agent');
+  console.log(`agent${control ? ` (control: ${control})` : ''}: ${total} sequences up to length ${max}, ${mismatches} mismatches`);
+  process.exit(control ? (mismatches ? 0 : 1) : (mismatches ? 1 : 0));
 }
 
 let source = root + 'plugins/pcm-tools/index.ts';
