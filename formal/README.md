@@ -22,7 +22,7 @@ Lean 4.35.0 models of the PCM plugins and machine-checked proofs of what they gu
 
 G1 to G4 and G7 are proved about the models for runs of any length, and G5 is proved for the checker's algorithm. G6 is a specification against which the reader is checked on every run up to a bounded length; the model abstracts assistant text to whether it contains markup, so a tag split across two text events is outside it.
 
-The proofs depend only on Lean's standard axioms `propext` and `Quot.sound`.
+The proofs depend only on Lean's standard axioms: `propext` and `Quot.sound`, and for G7 also `Classical.choice`, which Lean's string lemmas use.
 
 ## Assumptions about OpenCode
 
