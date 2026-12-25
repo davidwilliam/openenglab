@@ -56,6 +56,15 @@ The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/dif
 | Result reader against `Reader.read` | 813,615 | 0 |
 | Result reader with empty and non-empty output crossed (control) | 54,240 | 162 |
 
+`npm run test:formal` runs the lengths above in about a minute. A longer run, with `--length 8` for single-command mode and `--length 6` for the others, covered about 155 million sequences without a mismatch:
+
+| Comparison | Length | Sequences | Mismatches |
+| --- | ---: | ---: | ---: |
+| Single-command mode, current and Part 1 plugins | 8 | 19,173,960 each | 0 |
+| Read then edit, write then read | 6 | 36,012,942 each | 0 |
+| Event checker, four configurations | 6 | 32,434,920 | 0 |
+| Result reader | 6 | 12,204,240 | 0 |
+
 The control shows that the comparison detects a difference in behaviour. Run all of it with `npm run test:formal`, which needs Lean on the `PATH`.
 
 ## The shape of each guarantee

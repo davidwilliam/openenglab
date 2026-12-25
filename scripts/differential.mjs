@@ -14,9 +14,55 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+
+// Enumerates every sequence over `alphabet` up to `max` symbols in batches, asks the oracle for
+// each batch and compares with `actual`. Returns [sequences, mismatches].
+async function compareAll(alphabet, max, oracleArgs, toOracle, actual, label, batch = 400000) {
+  let total = 0;
+  let mismatches = 0;
+  let pending = [];
+  const flush = async () => {
+    if (!pending.length) return;
+    const out = spawnSync(root + 'formal/.lake/build/bin/oracle', oracleArgs, {
+      input: pending.map(toOracle).join('\n') + '\n', encoding: 'utf8', maxBuffer: 1 << 30,
+    });
+    if (out.status !== 0) throw Error('The oracle failed. Run lake build oracle in formal/.');
+    const expected = out.stdout.trimEnd().split('\n');
+    if (expected.length !== pending.length) throw Error('The oracle returned the wrong number of lines.');
+    for (let i = 0; i < pending.length; i++) {
+      const got = await actual(pending[i]);
+      if (got !== expected[i]) {
+        if (mismatches < 5) console.error(`${label} ${pending[i]}: code ${got} | model ${expected[i]}`);
+        mismatches++;
+      }
+    }
+    total += pending.length;
+    pending = [];
+  };
+  const walk = async (prefix) => {
+    for (const c of alphabet) {
+      const s = prefix + c;
+      pending.push(s);
+      if (pending.length >= batch) await flush();
+      if (s.length < max) await walk(s);
+    }
+  };
+  await walk('');
+  await flush();
+  return [total, mismatches];
+}
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const design = option('--design', 'history');
+const DESIGNS = ['history', 'memory', 'read-edit', 'write-read', 'checker', 'reader'];
+if (!DESIGNS.includes(design)) {
+  console.error(`Unknown design ${design}. Use one of: ${DESIGNS.join(', ')}.`);
+  process.exit(2);
+}
+if (args.includes('--length') && !(Number(option('--length')) >= 1)) {
+  console.error('--length needs a positive number.');
+  process.exit(2);
+}
 const paired = design === 'read-edit' || design === 'write-read';
 const length = Number(option('--length', paired ? '5' : '6'));
 const ALPHABET = paired ? 'RIXabcdefghijklmno' : 'RIXabcde';
@@ -43,29 +89,12 @@ if (design === 'checker') {
   };
   const symbols = Object.keys(EVENT).join('');
   const max = Number(option('--length', '5'));
-  const logs = [];
-  let level = [''];
-  for (let n = 1; n <= max; n++) {
-    level = level.flatMap((s) => [...symbols].map((c) => s + c));
-    for (const s of level) logs.push(s);
-  }
   const configs = [['0', 's', ['shell'], false], ['1', 's', ['shell'], true], ['0', 'rs', ['read', 'shell'], false], ['1', 'rs', ['read', 'shell'], true]];
   let total = 0, mismatches = 0;
   for (const [seqFlag, exp, expected, sequential] of configs) {
-    const oracle = spawnSync(root + 'formal/.lake/build/bin/oracle', ['checker'], {
-      input: logs.map((s) => `${seqFlag}${exp}:${s}`).join('\n') + '\n', encoding: 'utf8', maxBuffer: 1 << 30,
-    });
-    if (oracle.status !== 0) throw Error('The oracle failed. Run lake build oracle in formal/.');
-    const verdicts = oracle.stdout.trimEnd().split('\n');
-    for (let i = 0; i < logs.length; i++) {
-      const input = [...logs[i]].map((c) => EVENT[c]).join('\n');
-      const actual = checkRun(input, expected, { sequential }).ok ? '1' : '0';
-      if (actual !== verdicts[i]) {
-        if (mismatches < 5) console.error(`${seqFlag}${exp}:${logs[i]}: script ${actual} | specification ${verdicts[i]}`);
-        mismatches++;
-      }
-      total++;
-    }
+    const [n, m] = await compareAll(symbols, max, ['checker'], (s) => `${seqFlag}${exp}:${s}`,
+      (s) => (checkRun([...s].map((c) => EVENT[c]).join('\n'), expected, { sequential }).ok ? '1' : '0'), `${seqFlag}${exp}`);
+    total += n; mismatches += m;
   }
   console.log(`checker: ${total} logs up to length ${max} in 4 configurations, ${mismatches} mismatches`);
   process.exit(mismatches ? 1 : 0);
@@ -88,35 +117,19 @@ if (design === 'reader') {
   };
   const symbols = Object.keys(EVENT).join('');
   const max = Number(option('--length', '5'));
-  const logs = [];
-  let level = [''];
-  for (let n = 1; n <= max; n++) {
-    level = level.flatMap((s) => [...symbols].map((c) => s + c));
-    for (const s of level) logs.push(s);
-  }
-  const oracle = spawnSync(root + 'formal/.lake/build/bin/oracle', ['reader'], {
-    input: logs.join('\n') + '\n', encoding: 'utf8', maxBuffer: 1 << 30,
-  });
-  if (oracle.status !== 0) throw Error('The oracle failed. Run lake build oracle in formal/.');
-  const expected = oracle.stdout.trimEnd().split('\n');
-  let mismatches = 0, returned = 0;
-  for (let i = 0; i < logs.length; i++) {
-    let actual;
+  let returned = 0;
+  const [total, mismatches] = await compareAll(symbols, max, ['reader'], (s) => s, (s) => {
     try {
-      const r = readShellResult(command, [...logs[i]].map((c) => EVENT[c]).join('\n'));
-      const recorded = JSON.parse(EVENT[[...logs[i]].find((c) => 'pqruvb'.includes(c))]).part.state.output;
-      if (r.output !== recorded) throw Error('The reader returned output that is not the recorded output.');
-      actual = (r.output === '(no output, exit code 0)' ? 'E' : 'X') + (r.replyMatches ? '1' : '0');
+      const r = readShellResult(command, [...s].map((c) => EVENT[c]).join('\n'));
+      const recorded = JSON.parse(EVENT[[...s].find((c) => 'pqruvb'.includes(c))]).part.state.output;
+      if (r.output !== recorded) return 'WRONG-OUTPUT';
       returned++;
-    } catch (error) {
-      actual = error.message.startsWith('The reader returned') ? 'WRONG-OUTPUT' : '-';
+      return (r.output === '(no output, exit code 0)' ? 'E' : 'X') + (r.replyMatches ? '1' : '0');
+    } catch {
+      return '-';
     }
-    if (actual !== expected[i]) {
-      if (mismatches < 5) console.error(`${logs[i]}: script ${actual} | specification ${expected[i]}`);
-      mismatches++;
-    }
-  }
-  console.log(`reader: ${logs.length} logs up to length ${max}, ${returned} accepted, ${mismatches} mismatches`);
+  }, 'reader');
+  console.log(`reader: ${total} logs up to length ${max}, ${returned} accepted, ${mismatches} mismatches`);
   process.exit(mismatches ? 1 : 0);
 }
 
@@ -232,26 +245,6 @@ async function runPair(trace) {
   return worlds.join(' ');
 }
 
-const traces = [];
-let frontier = [''];
-for (let n = 1; n <= length; n++) {
-  frontier = frontier.flatMap((t) => [...ALPHABET].map((c) => t + c));
-  for (const t of frontier) traces.push(t);
-}
-const oracle = spawnSync(root + 'formal/.lake/build/bin/oracle', [design], {
-  input: traces.join('\n') + '\n', encoding: 'utf8', maxBuffer: 1 << 30,
-});
-if (oracle.status !== 0) throw Error('The oracle failed. Run lake build oracle in formal/.');
-const expected = oracle.stdout.trimEnd().split('\n');
-if (expected.length !== traces.length) throw Error('The oracle returned the wrong number of lines.');
-
-let mismatches = 0;
-for (let i = 0; i < traces.length; i++) {
-  const actual = await (paired ? runPair : run)(traces[i]);
-  if (actual !== expected[i]) {
-    if (mismatches < 5) console.error(`${traces[i]}: plugin ${actual} | model ${expected[i]}`);
-    mismatches++;
-  }
-}
-console.log(`${design}: ${traces.length} sequences up to length ${length}, ${mismatches} mismatches`);
+const [total, mismatches] = await compareAll(ALPHABET, length, [design], (s) => s, paired ? runPair : run, design);
+console.log(`${design}: ${total} sequences up to length ${length}, ${mismatches} mismatches`);
 process.exitCode = mismatches ? 1 : 0;
