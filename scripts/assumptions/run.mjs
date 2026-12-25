@@ -1,4 +1,4 @@
-// Tests the seven assumptions about OpenCode and macOS that the Lean proofs rely on (formal/README.md),
+// Tests the assumptions about OpenCode and macOS that the Lean proofs rely on (formal/README.md),
 // against the real OpenCode with a scripted model. Requires OpenCode and a running Ollama (for
 // model metadata only; no inference). Run from the repository root:
 //
@@ -196,6 +196,41 @@ check('A6 (shell)', 'The resource of a shell check is the command as tool.execut
     shell2?.state?.status === 'error' && /PCM shell budget used/.test(shell2?.state?.error ?? '') &&
     run2?.state?.status === 'completed' && run2?.state?.input?.command === 'node scratch/r.mjs' && !lastOffer.includes('shell'),
   `run ${run1?.state?.status}; shell ${shell1?.state?.status}; shell over its budget ${shell2?.state?.status}: ${shell2?.state?.error}; run in the same step ${run2?.state?.status}; last request offers ${JSON.stringify(lastOffer)}`);
+
+// A8, in a fifth repository: the ledger keeps the budgets after a compaction and in a continued
+// session, and a run cannot write to it. Budgets of one shell call, one change and one run.
+const compactRepo = join(work, 'compact');
+const ledgerDir = join(work, 'ledger');
+spawnSync('git', ['init', '-q', compactRepo]);
+mkdirSync(join(compactRepo, 'src'));
+writeFileSync(join(compactRepo, 'src/a.mjs'), 'export const a = 1;\n');
+writeFileSync(join(compactRepo, 'opencode.json'), JSON.stringify({
+  $schema: 'https://opencode.ai/config.json',
+  providers: { ollama: { settings: { baseURL: `http://127.0.0.1:${port}/v1` } } },
+  plugins: [{ package: '../plugins/pcm-tools', options: { tools: ['read', 'edit', 'write', 'shell'], budget: { shell: 1, edits: 1, runs: 1 },
+    commands: ['git ls-files', 'node scratch/*'], runs: ['node scratch/*'], scratch: ['scratch/'], sandbox: true, ledger: ledgerDir } }, '../plugins/probe'],
+  permissions: [{ action: '*', resource: '*', effect: 'allow' }],
+  policies: [{ action: 'tool.use', resource: '*', effect: 'allow' }],
+}, null, 2));
+const compactProbe = () => (existsSync(join(compactRepo, 'probe.jsonl')) ? readFileSync(join(compactRepo, 'probe.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : []);
+r = await opencode('SCENARIO compact\nWork.', [], compactRepo);
+const compactSession = r.events[0]?.sessionID;
+const [, , , ledgerRun, lateShell, lateWrite] = r.tools;
+const seen = compactProbe().filter((p) => p.sessionID === compactSession).map((p) => p.results.length);
+const compacted = seen.some((n, i) => i > 0 && n < seen[i - 1]);
+const ledgerFile = join(ledgerDir, encodeURIComponent(compactSession ?? '') + '.json');
+const recorded = existsSync(ledgerFile) ? JSON.parse(readFileSync(ledgerFile, 'utf8')) : null;
+check('A8', 'After a compaction, the ledger the plugin writes in tool.execute.after keeps the budgets, and a run cannot write to it.',
+  compacted && r.tools.slice(0, 4).every((t) => t?.state?.status === 'completed') && /ledger EPERM/.test(String(ledgerRun?.state?.output ?? '')) &&
+    lateShell?.state?.status === 'error' && lateWrite?.state?.status === 'error' && /PCM change budget used/.test(lateWrite?.state?.error ?? '') &&
+    !existsSync(join(compactRepo, 'src/b.mjs')) && recorded?.shell?.length === 1 && recorded?.edits?.length === 1 && recorded?.runs?.length === 1,
+  `results per request ${JSON.stringify(seen)}; run output ${JSON.stringify(String(ledgerRun?.state?.output ?? '').trim())}; shell after the compaction ${lateShell?.state?.status}: ${lateShell?.state?.error}; src/b.mjs ${lateWrite?.state?.status}: ${lateWrite?.state?.error}; ledger ${JSON.stringify(recorded && { shell: recorded.shell.length, edits: recorded.edits.length, runs: recorded.runs.length })}`);
+const beforePid = compactProbe().filter((p) => p.sessionID === compactSession).at(-1)?.pid;
+await opencode('Continue.', ['--session', compactSession], compactRepo);
+const resumed = compactProbe().filter((p) => p.sessionID === compactSession).at(-1);
+check('A8 (restart)', 'A continued session of a compacted session runs in a new process and keeps the budgets through the ledger.',
+  Boolean(beforePid && resumed?.pid && resumed.pid !== beforePid) && !(resumed?.tools ?? []).includes('shell'),
+  `first process ${beforePid}, continued process ${resumed?.pid}; the continued request carries ${JSON.stringify(resumed?.results)} and offers ${JSON.stringify(resumed?.tools)}`);
 
 server.close();
 for (const c of results) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.id}  ${c.assumption}\n      ${c.evidence}`);

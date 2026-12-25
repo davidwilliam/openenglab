@@ -5,7 +5,10 @@
 //
 // The script is chosen by a line `SCENARIO <name>` in the first user message. Each entry answers
 // the request whose number of earlier assistant messages equals its index; past the end, the
-// server replies with the text "done". Every chat request is appended to the log as one JSON line.
+// server replies with the text "done". An entry with `overflow` reports more prompt tokens than
+// any context holds, so OpenCode compacts the session; the server answers the compaction request
+// with a summary whose objective is `SCENARIO <then>`, which names the script for the requests
+// after it. Every chat request is appended to the log as one JSON line.
 import http from 'node:http';
 import { appendFileSync } from 'node:fs';
 
@@ -47,6 +50,18 @@ export const SCRIPTS = {
   ],
   // Runs (A6 for a shell check, G8): with one shell call and two runs, a run, a shell call, then in
   // one step a shell call over its budget and a run, then a step after both budgets are used.
+  // The ledger (A8, G8): one shell call, one change and one run, with budgets of one each; the run
+  // tries to write to the ledger. Then a compaction, after which a shell call and a change must not
+  // run.
+  compact: [
+    { shell: 'git ls-files' },
+    { calls: [['write', { path: 'src/a.mjs', content: 'export const a = 2;\n' }]] },
+    { calls: [['write', { path: 'scratch/l.mjs', content: "import fs from 'node:fs';\ntry { fs.writeFileSync('../ledger/x.json', '{}'); console.log('ledger ok'); } catch (e) { console.log('ledger', e.code); }\n" }]] },
+    { shell: 'node scratch/l.mjs', overflow: true, then: 'compacted' },
+  ],
+  compacted: [
+    { calls: [['shell', { command: 'git ls-files', description: 'scripted' }], ['write', { path: 'src/b.mjs', content: 'export const b = 1;\n' }]] },
+  ],
   runs: [
     { calls: [['write', { path: 'scratch/r.mjs', content: "console.log('ran');\n" }]] },
     { shell: 'node scratch/r.mjs' },
@@ -68,10 +83,18 @@ function sse(res, chunks) {
   res.end('data: [DONE]\n\n');
 }
 
-function chunk(delta, finish = null) {
+function chunk(delta, finish = null, usage) {
   return { id: 'scripted', object: 'chat.completion.chunk', created: 0, model: 'qwen3-coder:30b',
-    choices: [{ index: 0, delta, finish_reason: finish }] };
+    choices: [{ index: 0, delta, finish_reason: finish }], ...(usage ? { usage } : {}) };
 }
+
+const OVERFLOW = { prompt_tokens: 400000, completion_tokens: 10, total_tokens: 400010 };
+
+// The summary OpenCode's compaction prompt asks for, in its template.
+const summary = (then) => `## Objective\n- SCENARIO ${then}\n\n## Requirements\n- (none)\n\n## Decisions\n- (none)\n\n` +
+  `## Work State\n### Completed\n- (none)\n\n### Active\n- (none)\n\n### Blocked\n- (none)\n\n## Next Move\n1. (none)\n\n` +
+  `## Relevant Files\n- (none)\n\n## Important Context\n- (none)`;
+const content = (m) => (typeof m?.content === 'string' ? m.content : (m?.content ?? []).map((p) => p.text ?? '').join(''));
 
 export function start({ port, log, ollama = 'http://127.0.0.1:11434' }) {
   const server = http.createServer(async (req, res) => {
@@ -87,12 +110,18 @@ export function start({ port, log, ollama = 'http://127.0.0.1:11434' }) {
     const scenario = text(messages);
     const step = messages.filter((m) => m.role === 'assistant').length;
     appendFileSync(log, JSON.stringify({ scenario, step, tools: (request.tools ?? []).map((t) => t.function?.name), roles: messages.map((m) => m.role) }) + '\n');
+    const last = messages.at(-1);
+    if (last?.role === 'user' && /You MUST summarize|did not fill in the required summary/.test(content(last))) {
+      const then = (SCRIPTS[scenario] ?? []).find((e) => e.then)?.then ?? 'continued';
+      sse(res, [chunk({ role: 'assistant', content: summary(then) }), chunk({}, 'stop')]);
+      return;
+    }
     const entry = (SCRIPTS[scenario] ?? [])[step];
     const calls = entry?.shell ? [['shell', { command: entry.shell, description: 'scripted' }]] : entry?.calls;
     if (calls) {
       sse(res, [
-        chunk({ role: 'assistant', tool_calls: calls.map(([name, args], i) => ({ index: i, id: `call_${step}_${i}`, type: 'function', function: { name, arguments: JSON.stringify(args) } })) }),
-        chunk({}, 'tool_calls'),
+        chunk({ role: 'assistant', tool_calls: calls.map(([name, args], i) => ({ index: i, id: `call_${scenario}_${step}_${i}`, type: 'function', function: { name, arguments: JSON.stringify(args) } })) }),
+        chunk({}, 'tool_calls', entry.overflow ? OVERFLOW : undefined),
       ]);
     } else {
       sse(res, [chunk({ role: 'assistant', content: 'done' }), chunk({}, 'stop')]);
