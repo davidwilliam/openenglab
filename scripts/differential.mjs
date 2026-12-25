@@ -168,22 +168,26 @@ if (design === 'filter') {
 }
 
 if (design === 'scope') {
-  const { allowed, isProtected } = await import(pathToFileURL(root + 'plugins/pcm-tools/scope.ts').href);
-  // --control gives the code one pattern and one protected prefix fewer than the model.
+  const { allowed, isProtected, inScratch } = await import(pathToFileURL(root + 'plugins/pcm-tools/scope.ts').href);
+  // --control gives the code one pattern, one protected prefix and one scratch prefix fewer than the model.
   const control = args.includes('--control');
-  const PATTERNS = ['node --test *', 'git diff', 'n *', 't -', ...(control ? [] : ['x'])];
+  const PATTERNS = ['node --test *', 'git diff', 'n *', 't -', ...(control ? [] : ['x']), 'n s/*'];
   const PROTECT = ['tests/', ...(control ? [] : ['SRC/a'])];
+  const SCRATCH = ['s/', ...(control ? [] : ['a/./tests'])];
   const b = (x) => (x ? '1' : '0');
-  const TOKENS = { A: 'node', B: '--test', C: 'git', D: 'diff', E: 'x', F: '-x', G: 'a>b', H: '', I: ';' };
-  const SEGMENTS = { a: 'tests', b: 'TESTS', c: 'src', d: '', e: '.', f: '..', g: 'r', h: 'a', i: 'te\u017fts', j: 'SRC', k: 'R' };
+  const TOKENS = { A: 'node', B: '--test', C: 'git', D: 'diff', E: 'x', F: '-x', G: 'a>b', H: '', I: ';',
+    J: 'n', K: 's/x', L: 's/', M: 's/../x', N: 's/./x' };
+  const SEGMENTS = { a: 'tests', b: 'TESTS', c: 'src', d: '', e: '.', f: '..', g: 'r', h: 'a', i: 'te\u017fts', j: 'SRC', k: 'R', l: 's', m: 'S' };
   const fromTokens = (s) => [...s].map((c) => TOKENS[c]).join(' ');
   const fromSegments = (s, abs) => (abs ? '/' : '') + [...s].map((c) => SEGMENTS[c]).join('/');
   const max = Number(option('--length', '6'));
   const runs = [
-    ['characters', 'n-t >x*\u00e9s', max, (s) => 'C:' + s, (s) => b(allowed(PATTERNS, s))],
+    ['characters', 'n-t >x*\u00e9s/', max, (s) => 'C:' + s, (s) => b(allowed(PATTERNS, s))],
     ['words', Object.keys(TOKENS).join(''), max - 1, (s) => 'C:' + fromTokens(s), (s) => b(allowed(PATTERNS, fromTokens(s)))],
     ['relative paths', Object.keys(SEGMENTS).join(''), max - 1, (s) => 'P:' + fromSegments(s, false), (s) => b(isProtected('/r', PROTECT, fromSegments(s, false)))],
     ['absolute paths', Object.keys(SEGMENTS).join(''), max - 1, (s) => 'P:' + fromSegments(s, true), (s) => b(isProtected('/r', PROTECT, fromSegments(s, true)))],
+    ['relative scratch paths', Object.keys(SEGMENTS).join(''), max - 1, (s) => 'S:' + fromSegments(s, false), (s) => b(inScratch('/r', SCRATCH, fromSegments(s, false)))],
+    ['absolute scratch paths', Object.keys(SEGMENTS).join(''), max - 1, (s) => 'S:' + fromSegments(s, true), (s) => b(inScratch('/r', SCRATCH, fromSegments(s, true)))],
   ];
   let total = 0, mismatches = 0;
   for (const [label, alphabet, n, toOracle, actual] of runs) {
@@ -223,15 +227,22 @@ if (design === 'verdict') {
 if (design === 'agent') {
   const { default: tools } = await import(pathToFileURL(root + 'plugins/pcm-tools/index.ts').href);
   const TARGETS = [['shell', 'node --test'], ['shell', 'node --test x > tests/t'], ['edit', 'src/a.mjs'],
-    ['edit', 'TESTS/a.test.mjs'], ['write', 'src/b.mjs'], ['write', 'src/../tests/a'], ['read', 'tests/a']];
+    ['edit', 'TESTS/a.test.mjs'], ['write', 'src/b.mjs'], ['write', 'src/../tests/a'], ['read', 'tests/a'],
+    ['write', 'scratch/a.mjs'], ['edit', 'scratch/../src/a.mjs'], ['shell', 'node scratch/a.mjs']];
   const AGENT_EFFECTS = [['allow', 'ok'], ['allow', 'error'], ['ask', 'ok'], ['deny', 'ok']];
-  const LETTERS = 'abcdefghijklmnopqrstuvwxyz01';
+  // --scratch adds the scratch area, its pattern and three targets (oracle mode agent-scratch).
+  const withScratch = args.includes('--scratch');
+  const LETTERS = withScratch ? 'abcdefghijklmnopqrstuvwxyz0123456789ABCD' : 'abcdefghijklmnopqrstuvwxyz01';
   const ORDER = ['read', 'edit', 'write', 'shell'];
+  const BASE = withScratch
+    ? { commands: ['node --test *', 'node scratch/*'], scratch: ['scratch/'] }
+    : { commands: ['node --test *'] };
   // --control changes one setting of the plugin, so the comparison must report mismatches.
   const CONTROLS = {
     budget: { budget: { shell: 3, edits: 1 } },
     protect: { protect: ['src/'] },
     commands: { commands: ['node *'] },
+    scratch: { scratch: [] },
   };
   const control = option('--control', null);
   if (control !== null && !(control in CONTROLS)) {
@@ -241,7 +252,7 @@ if (design === 'agent') {
   const setup = async () => {
     const hooks = { context: [], idle: [], evaluate: [], before: [] };
     await tools.setup({
-      options: { tools: ORDER, budget: { shell: 2, edits: 1 }, protect: ['tests/'], commands: ['node --test *'], ...CONTROLS[control] },
+      options: { tools: ORDER, budget: { shell: 2, edits: 1 }, protect: ['tests/'], ...BASE, ...CONTROLS[control] },
       location: { project: { directory: '/r' } },
       tool: { transform: async () => {}, hook: async (name, fn) => { if (name === 'execute.before') hooks.before.push(fn); } },
       permission: { hook: async (name, fn) => hooks.evaluate.push(fn) },
@@ -253,14 +264,14 @@ if (design === 'agent') {
     return hooks;
   };
   const max = Number(option('--length', '4'));
-  const [total, mismatches] = await compareAll('RIX' + LETTERS, max, ['agent'], (s) => s, async (trace) => {
+  const [total, mismatches] = await compareAll('RIX' + LETTERS, max, [withScratch ? 'agent-scratch' : 'agent'], (s) => s, async (trace) => {
     let hooks = await setup();
     let offer = [];
     const history = [];
     const worlds = [];
     for (const symbol of trace) {
       if (symbol === 'R') {
-        const event = { sessionID: 'S', tools: { ...Object.fromEntries(ORDER.map((t) => [t, {}])), execute: {} }, system: [], messages: pairMessages(history.map(([t, , ok]) => [t, ok])), options: {} };
+        const event = { sessionID: 'S', tools: { ...Object.fromEntries(ORDER.map((t) => [t, {}])), execute: {} }, system: [], messages: pairMessages(history.map(([t, i, ok]) => [t, ok, t === 'shell' ? { command: TARGETS[i][1] } : { path: TARGETS[i][1] }])), options: {} };
         for (const fn of hooks.context) await fn(event);
         if (Object.keys(event.tools).some((t) => !ORDER.includes(t))) return 'UNCONFIGURED-TOOL';
         offer = ORDER.filter((t) => t in event.tools);
@@ -293,7 +304,7 @@ if (design === 'agent') {
     }
     return worlds.join(' ');
   }, 'agent');
-  console.log(`agent${control ? ` (control: ${control})` : ''}: ${total} sequences up to length ${max}, ${mismatches} mismatches`);
+  console.log(`agent${withScratch ? ' with scratch' : ''}${control ? ` (control: ${control})` : ''}: ${total} sequences up to length ${max}, ${mismatches} mismatches`);
   process.exit(control ? (mismatches ? 0 : 1) : (mismatches ? 1 : 0));
 }
 
@@ -369,8 +380,8 @@ async function run(trace) {
 
 function pairMessages(history) {
   const out = [{ role: 'user', content: [{ type: 'text', text: 'Make the change.' }] }];
-  history.forEach(([tool, ok], i) => {
-    out.push({ role: 'assistant', content: [{ type: 'tool-call', name: tool, id: String(i) }] });
+  history.forEach(([tool, ok, input], i) => {
+    out.push({ role: 'assistant', content: [{ type: 'tool-call', name: tool, id: String(i), ...(input ? { input } : {}) }] });
     out.push({ role: 'tool', content: [{ type: 'tool-result', name: tool, id: String(i), result: { type: ok ? 'text' : 'error', value: '' } }] });
   });
   return out;

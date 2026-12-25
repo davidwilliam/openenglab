@@ -140,17 +140,24 @@ def filterLine (l : String) : String :=
 tool and target in the order of `agentTargets`, each as allowed and succeeding, allowed and failing,
 asked and rejected, and denied. The configuration is fixed: all four tools, two shell calls, one
 change, root `/r`, `tests/` protected, commands `node --test *`. A world is printed as
-`<offer>:<history>`, each history entry as a tool letter, the target's index and `+` or `!`. -/
+`<offer>:<history>`, each history entry as a tool letter, the target's index and `+` or `!`.
 
-def agentLetters : List Char := "abcdefghijklmnopqrstuvwxyz01".toList
+Mode `agent-scratch` adds three targets (a scratch write, a change that leaves the scratch area
+through `..`, and a scratch script), the pattern `node scratch/*` and the scratch area `scratch/`. -/
+
+def agentLetters : List Char := "abcdefghijklmnopqrstuvwxyz0123456789ABCD".toList
 
 def agentTargets : List (Tool × String) :=
   [(.shell, "node --test"), (.shell, "node --test x > tests/t"), (.edit, "src/a.mjs"),
-   (.edit, "TESTS/a.test.mjs"), (.write, "src/b.mjs"), (.write, "src/../tests/a"), (.read, "tests/a")]
+   (.edit, "TESTS/a.test.mjs"), (.write, "src/b.mjs"), (.write, "src/../tests/a"), (.read, "tests/a"),
+   (.write, "scratch/a.mjs"), (.edit, "scratch/../src/a.mjs"), (.shell, "node scratch/a.mjs")]
 
 def agentConfig : Agent.Config :=
   { tools := [.read, .edit, .write, .shell], shells := 2, edits := 1, root := "/r",
     protect := ["tests/"], commands := ["node --test *"] }
+
+def agentScratchConfig : Agent.Config :=
+  { agentConfig with commands := ["node --test *", "node scratch/*"], scratch := ["scratch/"] }
 
 def agentStep (c : Char) : Option Agent.Step :=
   match c with
@@ -174,18 +181,19 @@ def agentEncode (w : Agent.World) : String :=
     String.join (w.history.map fun r =>
       toolLetter r.tool ++ toString ((agentTargets.map (·.2)).idxOf r.target) ++ (if r.outcome == .ok then "+" else "!"))
 
-def agentTrace (steps : List Agent.Step) : String :=
+def agentTrace (cfg : Agent.Config) (steps : List Agent.Step) : String :=
   let (_, out) := steps.foldl (fun (acc : Agent.World × List String) s =>
-    let w := Agent.step agentConfig acc.1 s
+    let w := Agent.step cfg acc.1 s
     (w, acc.2 ++ [agentEncode w])) ({}, [])
   " ".intercalate out
 
-/-- `scope` mode: each line is `C:<command>` or `P:<path>`; prints 1 or 0. Patterns and protected
-prefixes are fixed, the root is `/r`. -/
+/-- `scope` mode: each line is `C:<command>`, `P:<path>` or `S:<path>` (scratch area); prints 1 or 0.
+Patterns, protected prefixes and scratch prefixes are fixed, the root is `/r`. -/
 def scopeLine (l : String) : String :=
   let b := fun (x : Bool) => if x then "1" else "0"
-  if l.startsWith "C:" then b (Scope.allowed ["node --test *", "git diff", "n *", "t -", "x"] (l.drop 2).toString)
+  if l.startsWith "C:" then b (Scope.allowed ["node --test *", "git diff", "n *", "t -", "x", "n s/*"] (l.drop 2).toString)
   else if l.startsWith "P:" then b (Scope.isProtected "/r" ["tests/", "SRC/a"] (l.drop 2).toString)
+  else if l.startsWith "S:" then b (Scope.inScratch "/r" ["s/", "a/./tests"] (l.drop 2).toString)
   else "?"
 
 
@@ -212,7 +220,8 @@ def main (args : List String) : IO Unit := do
   | some "write-read" => loop (fun l => pairTrace Pair.writeRead (l.toList.filterMap pairStep)) stdin
   | some "checker" => loop checkerLine stdin
   | some "filter" => loop filterLine stdin
-  | some "agent" => loop (fun l => agentTrace (l.toList.filterMap agentStep)) stdin
+  | some "agent" => loop (fun l => agentTrace agentConfig (l.toList.filterMap agentStep)) stdin
+  | some "agent-scratch" => loop (fun l => agentTrace agentScratchConfig (l.toList.filterMap agentStep)) stdin
   | some "scope" => loop scopeLine stdin
   | some "verdict" => loop verdictLine stdin
   | some "reader" => loop (fun l => Reader.read (l.toList.filterMap readerSym)) stdin
