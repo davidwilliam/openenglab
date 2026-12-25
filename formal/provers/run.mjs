@@ -1,7 +1,7 @@
 // Asks local models to prove lemmas from the PCM proofs and judges each answer with the Lean
 // kernel. Exploratory. Requires Ollama with the models below and a built formal/ project.
 //
-//   node formal/provers/run.mjs [--attempts 1] [--context source|none] [--out results.jsonl]
+//   node formal/provers/run.mjs [--attempts 1] [--context source|none] [--models a,b] [--out results.jsonl]
 //   node formal/provers/run.mjs --rejudge results.jsonl --out rejudged.jsonl
 //
 // With --context source (the default) the prompt carries the modules the task imports and the
@@ -20,12 +20,13 @@ const contextMode = option('--context', 'source');
 if (!['source', 'none'].includes(contextMode)) { console.error(`Unknown context ${contextMode}`); process.exit(2); }
 const out = option('--out', join(mkdtempSync(join(tmpdir(), 'oel-provers-')), 'results.jsonl'));
 
-export const MODELS = [
+const DEFAULT_MODELS = [
   'qwen3-coder:30b',
   'hf.co/mradermacher/Goedel-Prover-V2-8B-GGUF:Q4_K_M',
   'hf.co/unsloth/DeepSeek-Prover-V2-7B-GGUF:Q4_K_M',
   'hf.co/mradermacher/Kimina-Prover-Distill-8B-GGUF:Q4_K_M',
 ];
+export const MODELS = option('--models', null)?.split(',') ?? DEFAULT_MODELS;
 
 // [file, namespace, theorem]
 export const TASKS = [
