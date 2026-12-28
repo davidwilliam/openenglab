@@ -224,6 +224,31 @@ def verdictLine (l : String) : String :=
     | .pass => "pass" | .fail => "fail" | .unverified => "unverified" | .unchanged => "unchanged" | .invalid => "invalid"
   | _ => "?"
 
+/-- `record` mode: each line is `<size>:<entries>:<call IDs in the history>`, with entries `a` to
+`i` as in `recordEntry` and IDs `1` to `4`; prints the record with newlines as `|`. Lengths are
+those of JavaScript, in UTF-16 units. -/
+def recordEntry (c : Char) : Option Record.Entry :=
+  match c with
+  | 'a' => some ⟨"1", "/a", .change "x"⟩
+  | 'b' => some ⟨"2", "/b", .change ""⟩
+  | 'c' => some ⟨"2", "/a", .change "def f():\n    return 1"⟩
+  | 'd' => some ⟨"1", "/a", .read 1 5⟩
+  | 'e' => some ⟨"2", "/a", .read 6 9⟩
+  | 'f' => some ⟨"1", "/a", .read 12 20⟩
+  | 'g' => some ⟨"3", "/b", .read 3 4⟩
+  | 'h' => some ⟨"1", "", .command "t => exit 1 => 1 failed"⟩
+  | 'i' => some ⟨"3", "", .command "é😀"⟩
+  | _ => none
+
+def utf16 (s : String) : Nat := s.toList.foldl (fun n c => n + if c.toNat > 0xFFFF then 2 else 1) 0
+
+def recordLine (l : String) : String :=
+  match l.splitOn ":" with
+  | [size, es, vis] =>
+    let gone := Record.hidden (es.toList.filterMap recordEntry) (vis.toList.map (·.toString))
+    ("\n".intercalate (Record.render utf16 gone (size.toNat?.getD 0) (some "T"))).replace "\n" "|"
+  | _ => "?"
+
 def main (args : List String) : IO Unit := do
   let stdin ← IO.getStdin
   match args.head? with
@@ -236,6 +261,7 @@ def main (args : List String) : IO Unit := do
   | some "agent-runs" => loop (fun l => agentTrace agentRunsConfig (l.toList.filterMap agentStep)) stdin
   | some "scope" => loop scopeLine stdin
   | some "verdict" => loop verdictLine stdin
+  | some "record" => loop recordLine stdin
   | some "reader" => loop (fun l => Reader.read (l.toList.filterMap readerSym)) stdin
   | some "memory" => loop (fun l => trace memoryOnly (l.toList.filterMap parseStep)) stdin
   | _ => loop (fun l => trace fromHistory (l.toList.filterMap parseStep)) stdin

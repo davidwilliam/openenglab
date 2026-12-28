@@ -3,7 +3,7 @@
 // OpenCode hooks that follow the model's assumptions, and the plugin must make the same decision
 // as the model after every step. Requires Node.js 24 and a built oracle (lake build oracle).
 //
-//   node scripts/differential.mjs [--length 6] [--design history|memory|read-edit|write-read|checker|reader|filter|agent|scope|verdict]
+//   node scripts/differential.mjs [--length 6] [--design history|memory|read-edit|write-read|checker|reader|filter|agent|scope|verdict|record]
 //
 // --design memory compares the Part 1 plugin (tag part-1) with the memory-only model.
 // read-edit and write-read compare the paired-tool modes (default length 5).
@@ -18,7 +18,10 @@
 // formal/PCM/Scope.lean on enumerated commands and paths. verdict compares scripts/verdict.mjs with
 // formal/PCM/Verdict.lean (default length 6; --control steps makes the code count a test run in the
 // same step as a change and --control scratch gives it no scratch area, and each must produce
-// mismatches).
+// mismatches). record compares plugins/pcm-record/record.ts with formal/PCM/Record.lean on every list
+// of up to --length entries (default 4) under eight histories and four sizes, and on 20,000 longer
+// random lists (--control first makes the code treat the oldest entries of a call ID as the visible
+// ones, --control size gives it a larger size, and each must produce mismatches).
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -66,7 +69,7 @@ async function compareAll(alphabet, max, oracleArgs, toOracle, actual, label, ba
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const design = option('--design', 'history');
-const DESIGNS = ['history', 'memory', 'read-edit', 'write-read', 'checker', 'reader', 'filter', 'agent', 'scope', 'verdict'];
+const DESIGNS = ['history', 'memory', 'read-edit', 'write-read', 'checker', 'reader', 'filter', 'agent', 'scope', 'verdict', 'record'];
 if (!DESIGNS.includes(design)) {
   console.error(`Unknown design ${design}. Use one of: ${DESIGNS.join(', ')}.`);
   process.exit(2);
@@ -201,6 +204,43 @@ if (design === 'scope') {
     total += t; mismatches += m;
   }
   console.log(`scope${control ? ' (control)' : ''}: ${total} commands and paths, ${mismatches} mismatches`);
+  process.exit(control ? (mismatches ? 0 : 1) : (mismatches ? 1 : 0));
+}
+
+if (design === 'record') {
+  const { hidden, render } = await import(pathToFileURL(root + 'plugins/pcm-record/record.ts').href);
+  const control = args.includes('--control') ? option('--control') : '';
+  const E = (call, tool, path, more) => ({ call, tool, path, ...more });
+  const ENTRIES = {
+    a: E('1', 'edit', '/a', { text: 'x' }), b: E('2', 'write', '/b', { text: '' }), c: E('2', 'write', '/a', { text: 'def f():\n    return 1' }),
+    d: E('1', 'read', '/a', { from: 1, to: 5 }), e: E('2', 'read', '/a', { from: 6, to: 9 }), f: E('1', 'read', '/a', { from: 12, to: 20 }),
+    g: E('3', 'read', '/b', { from: 3, to: 4 }), h: E('1', 'shell', undefined, { command: 't', exit: 'exit 1', last: '1 failed' }), i: E('3', 'shell', undefined, { command: '\u00e9\u{1f600}' }),
+  };
+  const code = (size, list, visible) => {
+    const entries = [...list].map((c, i) => ({ key: String(i), ...ENTRIES[c] }));
+    const history = [{ role: 'user', content: 'task' }, ...[...visible].map((id) => ({ role: 'tool', content: [{ type: 'tool-result', id }] }))];
+    const gone = control === 'first' ? hidden(entries.reverse(), history).reverse() : hidden(entries, history);
+    return render(gone, control === 'size' ? size + 60 : size, 'T').replaceAll('\n', '|');
+  };
+  const max = Number(option('--length', '4'));
+  let total = 0, mismatches = 0;
+  for (const visible of ['', '1', '2', '3', '11', '12', '1223', '4']) for (const size of [0, 200, 400, 6000]) {
+    const [t, m] = await compareAll('abcdefghi', max, ['record'], (s) => `${size}:${s}:${visible}`, (s) => code(size, s, visible), `${size} ${visible}`, 20000);
+    total += t; mismatches += m;
+  }
+  let seed = 1;
+  const next = (n) => { seed = (seed * 48271) % 2147483647; return seed % n; };
+  const word = (alphabet, n) => Array.from({ length: n }, () => alphabet[next(alphabet.length)]).join('');
+  const cases = Array.from({ length: 20000 }, () => [next(1200), word('abcdefghi', 5 + next(36)), word('1234', next(30))]);
+  const out = spawnSync(root + 'formal/.lake/build/bin/oracle', ['record'], { input: cases.map((c) => c.join(':')).join('\n') + '\n', encoding: 'utf8', maxBuffer: 1 << 30 });
+  const expected = out.stdout.split('\n');
+  if (out.status !== 0 || expected.length !== cases.length + 1) throw Error('The oracle failed. Run lake build oracle in formal/.');
+  cases.forEach((c, i) => {
+    const got = code(...c);
+    if (got !== expected[i]) { if (mismatches < 5) console.error(`${c.join(':')}: code ${got} | model ${expected[i]}`); mismatches++; }
+  });
+  total += cases.length;
+  console.log(`record${control ? ` (control ${control})` : ''}: ${total} lists, ${mismatches} mismatches`);
   process.exit(control ? (mismatches ? 0 : 1) : (mismatches ? 1 : 0));
 }
 

@@ -26,6 +26,8 @@ const GUARANTEES = [
   ['G13', 'PCM.Agent.outsideScratch', 'proved', 'In agent mode with the sandbox, at most the configured number of files outside the scratch area change per session, and none of them is protected.'],
   ['G10', 'PCM.Verdict.pass_spec', 'proved', 'A run is scored a pass only if no protected file changed and a test run completed with status 0 in a later step than the last change outside the scratch area, with no change and no failing test run after it.'],
   ['G11', 'PCM.Verdict.verdict_ignores_text', 'proved', 'The verdict of a run is the same with every text event removed.'],
+  ['G14, nothing lost', 'PCM.Record.nothing_lost', 'proved', 'Every recorded call still has a result with its ID in the history, or the session record states it or counts it among the lines it leaves out.'],
+  ['G14, nothing invented', 'PCM.Record.nothing_invented', 'proved', 'Every change, read and command line of the session record states a call that was recorded.'],
 ];
 
 const depth = {};

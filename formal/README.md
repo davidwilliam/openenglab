@@ -7,6 +7,7 @@ Lean 4.35.0 models of the PCM plugins and machine-checked proofs of what they gu
 - [`PCM/Spec.lean`](PCM/Spec.lean) states the guarantees and lists the assumptions about OpenCode they rest on.
 - [`PCM/Checker.lean`](PCM/Checker.lean) specifies which runs the event checker accepts and what the result reader returns, and [`PCM/CheckerProof.lean`](PCM/CheckerProof.lean) proves that the checker's algorithm meets that specification.
 - [`PCM/Filter.lean`](PCM/Filter.lean) specifies `pcm-filter` and proves what an edit removes.
+- [`PCM/Record.lean`](PCM/Record.lean) models the text `pcm-record` gives back after a summary and proves G14.
 - [`PCM/Agent.lean`](PCM/Agent.lean) models `pcm-tools` in agent mode, with budgets, a command scope, protected paths and an optional scratch area, and [`PCM/AgentProofs.lean`](PCM/AgentProofs.lean) proves its guarantees. [`PCM/Scope.lean`](PCM/Scope.lean) specifies the command and path checks.
 - [`PCM/Verdict.lean`](PCM/Verdict.lean) specifies how an agent run is scored and proves G10 and G11.
 - [`PCM/Proofs.lean`](PCM/Proofs.lean) and [`PCM/PairProofs.lean`](PCM/PairProofs.lean) prove them.
@@ -26,16 +27,19 @@ Lean 4.35.0 models of the PCM plugins and machine-checked proofs of what they gu
 | G10 | An agent run is scored a pass only if no protected file changed and a run of the task's test command completed with status 0 in a later model step than the last write or edit outside the scratch area, with no change and no failing test run after it | Proved for the verdict (`pass_spec`, and `fail_spec` for a fail). A test run in the same step as a change does not count, since OpenCode may run the calls of one step concurrently. A write in the scratch area is not a change, as a shell command that writes there is not: the verdict takes the scratch area to hold no code the tests depend on, and a scorer that cannot take that for granted reruns the tests after the session. |
 | G11 | The verdict comes from the recorded exit status of that test run, never from the assistant's text | Proved: the verdict is the same with every text event removed (`verdict_ignores_text`). |
 | G7 | When `pcm-filter` edits a system part, it removes exactly the Code Mode and skill guidance texts and the blank line between them, keeps the rest unchanged, and edits only when the sources have the expected structure | Proved (`filter_removes_prefix`); the plugin agrees with the specification on every source list of up to six entries. |
+| G14 | After any loss of history, every call `pcm-record` recorded still has a result with its ID in the history, is stated in the session record, or has its line in a group left out for space whose size the record gives; and every change, read and command line of the record states a recorded call | Proved for lists of any length and any size limit (`nothing_lost`, `nothing_invented`). A read is stated with ranges that contain exactly the lines returned (`ranges_covers`). The hidden entries, and so the record, stay the same while each new call's result is in the history (`hidden_stable`), and there is no record while the history carries every result (`quiet`). |
 
-G1 to G4, G7, G8, G9, G12 and G13 are proved about the models for runs of any length, and G10 and G11 about the verdict for runs of any length; G1 is also proved for agent mode (`onlyConfiguredOffered`). G5 is proved for the checker's algorithm. G6 is a specification against which the reader is checked on every run up to a bounded length; the model abstracts assistant text to whether it contains markup, so a tag split across two text events is outside it.
+G1 to G4, G7, G8, G9, G12 and G13 are proved about the models for runs of any length, G10 and G11 about the verdict for runs of any length, and G14 about the model of `record.ts` for lists of any length; G1 is also proved for agent mode (`onlyConfiguredOffered`). G5 is proved for the checker's algorithm. G6 is a specification against which the reader is checked on every run up to a bounded length; the model abstracts assistant text to whether it contains markup, so a tag split across two text events is outside it.
 
-The proofs depend only on Lean's standard axioms: `propext` and `Quot.sound`, and for G7, G8, G9, G12 and G13 also `Classical.choice`, which Lean's string lemmas and the case analysis in the agent proofs use.
+The proofs depend only on Lean's standard axioms: `propext` and `Quot.sound`, and for G7, G8, G9, G12, G13 and G14 also `Classical.choice`, which Lean's string lemmas and the case analysis in the agent and record proofs use.
 
 G9 covers the write and edit tools. A command that runs a program can still change files: `node --test` runs code the agent may have edited. With the `sandbox` option, `pcm-tools` runs each allowed command under the macOS sandbox (`sandbox-exec`) with a profile that denies writes in the project outside the scratch area, and the creation of links; G13 covers what such code can change under that assumption. Without it, or as a second check, a run is scored only if the checksums of the protected files are unchanged afterwards.
 
 The scratch area is for files the agent writes to try code, such as a script it runs with `node scratch/check.mjs`. A change to a path in it does not use the change budget, and while a scratch area is configured, write and edit stay offered after the budget is used; a change outside the area is then denied at the permission check. A path is in the scratch area when it consists of ASCII characters and, resolved and normalized without lower-casing, lies strictly below the root and a scratch prefix, so a name that differs only in case counts as a change.
 
 Run patterns name commands, such as `node scratch/*`, that use a separate budget of runs instead of the shell budget. Shell stays offered while either budget lasts, and a command whose budget is used is denied at the permission check. The plugin honours run patterns only with the sandbox, and at the permission check it recovers the command the model sent from the sandboxed command OpenCode evaluates; a resource of another form uses the shell budget, so a command the plugin does not recognize never draws on the run budget.
+
+G14 is about the list of recorded calls and the call IDs in a request. That OpenCode reports every completed call to the plugin, and that the results a request carries for an ID are those of the latest calls with that ID, are assumptions outside the proof. A command's line is taken as given. G14 says what the record contains, not whether it helps the model.
 
 ## Assumptions about OpenCode
 
@@ -116,6 +120,9 @@ The proofs are about the Lean model. [`scripts/differential.mjs`](../scripts/dif
 | The same without run patterns (control) | 3,835,260 | 514 |
 | Command, path and scratch checks against `Scope`, characters, words and paths | 3,299,236 | 0 |
 | Command, path and scratch checks with one pattern and one prefix of each kind fewer (control) | 3,299,236 | 8,777 |
+| Session record (`plugins/pcm-record/record.ts`) against `Record.render`, exact text, eight histories and four sizes, and 20,000 longer random lists | 256,160 | 0 |
+| Session record that takes the oldest entries of an ID as the visible ones (control) | 256,160 | 78,557 |
+| Session record with a larger size (control) | 256,160 | 61,375 |
 | Scorer (`scripts/verdict.mjs`) against `Verdict.verdict`, with and without a changed protected file, with writes inside, outside and leaving the scratch area | 3,897,432 | 0 |
 | Scorer that counts a test run in the same step as a change (control) | 3,897,432 | 57,744 |
 | Scorer without the scratch area (control) | 3,897,432 | 306,742 |
@@ -155,8 +162,10 @@ The idea and the extraction come from [ProofForge](https://proofforge.dev/), by 
 | G13 | proved | 82 | 15 | 7 | 0 |
 | G10 | proved | 19 | 6 | 0 | 0 |
 | G11 | proved | 8 | 4 | 0 | 0 |
+| G14, nothing lost | proved | 46 | 8 | 0 | 0 |
+| G14, nothing invented | proved | 41 | 8 | 0 | 0 |
 
-Every proved guarantee about a model reaches the assumptions its model's `step` uses: four for the single-command and pair models, six for the agent model, which uses assumption 8 instead of assumption 2. G13 also reaches the sandbox assumption, which only its statement uses. A declaration in a shape is one the guarantee depends on, not necessarily one it logically needs. The shape of G5 is that of the proof `algorithm_eq_valid`. G6 is a specification, so its shape contains only the definitions it is stated in.
+Every proved guarantee about a model of a session reaches the assumptions its model's `step` uses: four for the single-command and pair models, six for the agent model, which uses assumption 8 instead of assumption 2. G13 also reaches the sandbox assumption, which only its statement uses. A declaration in a shape is one the guarantee depends on, not necessarily one it logically needs. The shape of G5 is that of the proof `algorithm_eq_valid`. G6 is a specification, so its shape contains only the definitions it is stated in.
 
 ## Local provers
 

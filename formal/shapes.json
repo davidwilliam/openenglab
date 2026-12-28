@@ -1164,9 +1164,884 @@
     "PCM.Verdict.scan",
     "PCM.Verdict.verdict"
    ]
+  },
+  {
+   "id": "G14, nothing lost",
+   "root": "PCM.Record.nothing_lost",
+   "status": "proved",
+   "statement": "Every recorded call still has a result with its ID in the history, or the session record states it or counts it among the lines it leaves out.",
+   "size": 46,
+   "depth": 8,
+   "width": [
+    7,
+    12,
+    10,
+    6,
+    4,
+    4,
+    2,
+    1
+   ],
+   "assumptions": [],
+   "holes": [],
+   "kinds": {
+    "def": 36,
+    "structure": 1,
+    "inductive": 1,
+    "theorem": 8
+   },
+   "members": [
+    "PCM.Record.Accounted",
+    "PCM.Record.Entry",
+    "PCM.Record.Entry.isChange",
+    "PCM.Record.Entry.isRead",
+    "PCM.Record.Kind",
+    "PCM.Record.Span",
+    "PCM.Record.States",
+    "PCM.Record.changeLine",
+    "PCM.Record.changeLines",
+    "PCM.Record.changeSection",
+    "PCM.Record.changedAfter",
+    "PCM.Record.changedPaths",
+    "PCM.Record.changesOf",
+    "PCM.Record.commandLine",
+    "PCM.Record.commandLines",
+    "PCM.Record.commandSection",
+    "PCM.Record.covers",
+    "PCM.Record.fit",
+    "PCM.Record.fit_accounts",
+    "PCM.Record.hidden",
+    "PCM.Record.hidden_or_visible",
+    "PCM.Record.intro",
+    "PCM.Record.le",
+    "PCM.Record.lift",
+    "PCM.Record.linesFor",
+    "PCM.Record.merge",
+    "PCM.Record.merge_covers",
+    "PCM.Record.note",
+    "PCM.Record.ranges",
+    "PCM.Record.ranges_covers",
+    "PCM.Record.readLine",
+    "PCM.Record.readLines",
+    "PCM.Record.readPaths",
+    "PCM.Record.readSection",
+    "PCM.Record.render",
+    "PCM.Record.render_accounts",
+    "PCM.Record.scan",
+    "PCM.Record.scan_mem",
+    "PCM.Record.showRanges",
+    "PCM.Record.spansOf",
+    "PCM.Record.spend",
+    "PCM.Record.split",
+    "PCM.Record.split_append",
+    "PCM.Record.textLine",
+    "PCM.Record.textLines",
+    "PCM.Record.textSection"
+   ]
+  },
+  {
+   "id": "G14, nothing invented",
+   "root": "PCM.Record.nothing_invented",
+   "status": "proved",
+   "statement": "Every change, read and command line of the session record states a call that was recorded.",
+   "size": 41,
+   "depth": 8,
+   "width": [
+    6,
+    11,
+    8,
+    5,
+    4,
+    4,
+    2,
+    1
+   ],
+   "assumptions": [],
+   "holes": [],
+   "kinds": {
+    "def": 33,
+    "structure": 1,
+    "inductive": 1,
+    "theorem": 6
+   },
+   "members": [
+    "PCM.Record.Accounted",
+    "PCM.Record.Entry",
+    "PCM.Record.Entry.isChange",
+    "PCM.Record.Entry.isRead",
+    "PCM.Record.Kind",
+    "PCM.Record.Span",
+    "PCM.Record.States",
+    "PCM.Record.changeLine",
+    "PCM.Record.changeLines",
+    "PCM.Record.changeSection",
+    "PCM.Record.changedAfter",
+    "PCM.Record.changedPaths",
+    "PCM.Record.changesOf",
+    "PCM.Record.commandLine",
+    "PCM.Record.commandLines",
+    "PCM.Record.commandSection",
+    "PCM.Record.covers",
+    "PCM.Record.fit",
+    "PCM.Record.fit_accounts",
+    "PCM.Record.intro",
+    "PCM.Record.le",
+    "PCM.Record.lift",
+    "PCM.Record.linesFor",
+    "PCM.Record.merge",
+    "PCM.Record.merge_covers",
+    "PCM.Record.note",
+    "PCM.Record.ranges",
+    "PCM.Record.ranges_covers",
+    "PCM.Record.readLine",
+    "PCM.Record.readLines",
+    "PCM.Record.readPaths",
+    "PCM.Record.readSection",
+    "PCM.Record.render",
+    "PCM.Record.render_accounts",
+    "PCM.Record.showRanges",
+    "PCM.Record.spansOf",
+    "PCM.Record.split",
+    "PCM.Record.split_append",
+    "PCM.Record.textLine",
+    "PCM.Record.textLines",
+    "PCM.Record.textSection"
+   ]
   }
  ],
  "nodes": [
+  {
+   "name": "PCM.Record.nothing_invented",
+   "kind": "theorem",
+   "module": "PCM.Record",
+   "lines": [
+    373,
+    398
+   ],
+   "deps": [
+    "PCM.Record.Accounted",
+    "PCM.Record.Entry",
+    "PCM.Record.Kind",
+    "PCM.Record.States",
+    "PCM.Record.changeLine",
+    "PCM.Record.changeLines",
+    "PCM.Record.changesOf",
+    "PCM.Record.commandLine",
+    "PCM.Record.commandLines",
+    "PCM.Record.covers",
+    "PCM.Record.linesFor",
+    "PCM.Record.note",
+    "PCM.Record.ranges",
+    "PCM.Record.readLine",
+    "PCM.Record.readLines",
+    "PCM.Record.render",
+    "PCM.Record.render_accounts",
+    "PCM.Record.spansOf",
+    "PCM.Record.Entry.isChange",
+    "PCM.Record.Entry.isRead"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.Entry.isRead",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    24,
+    24
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.Kind"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.Kind",
+   "kind": "inductive",
+   "module": "PCM.Record",
+   "lines": [
+    11,
+    15
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.Entry",
+   "kind": "structure",
+   "module": "PCM.Record",
+   "lines": [
+    17,
+    21
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.Entry.isChange",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    23,
+    23
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.Kind"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.spansOf",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    179,
+    182
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.Kind",
+    "PCM.Record.Span"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.Span",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    118,
+    118
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.render_accounts",
+   "kind": "theorem",
+   "module": "PCM.Record",
+   "lines": [
+    326,
+    362
+   ],
+   "deps": [
+    "PCM.Record.Accounted",
+    "PCM.Record.Entry",
+    "PCM.Record.Kind",
+    "PCM.Record.Span",
+    "PCM.Record.States",
+    "PCM.Record.changeLine",
+    "PCM.Record.changeLines",
+    "PCM.Record.changeSection",
+    "PCM.Record.changesOf",
+    "PCM.Record.commandLine",
+    "PCM.Record.commandLines",
+    "PCM.Record.commandSection",
+    "PCM.Record.covers",
+    "PCM.Record.fit_accounts",
+    "PCM.Record.intro",
+    "PCM.Record.lift",
+    "PCM.Record.linesFor",
+    "PCM.Record.note",
+    "PCM.Record.ranges",
+    "PCM.Record.ranges_covers",
+    "PCM.Record.readLine",
+    "PCM.Record.readLines",
+    "PCM.Record.readSection",
+    "PCM.Record.render",
+    "PCM.Record.spansOf",
+    "PCM.Record.textSection",
+    "PCM.Record.Entry.isChange",
+    "PCM.Record.Entry.isRead"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.textSection",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    285,
+    285
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.fit",
+    "PCM.Record.textLines"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.textLines",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    210,
+    210
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.changedPaths",
+    "PCM.Record.textLine"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.textLine",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    202,
+    205
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.Kind",
+    "PCM.Record.changesOf"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.changesOf",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    177,
+    177
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.Entry.isChange"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.changedPaths",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    184,
+    184
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.Entry.isChange"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.fit",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    236,
+    239
+   ],
+   "deps": [
+    "PCM.Record.note",
+    "PCM.Record.split"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.split",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    216,
+    223
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.note",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    234,
+    234
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.render",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    289,
+    292
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.changeSection",
+    "PCM.Record.commandSection",
+    "PCM.Record.intro",
+    "PCM.Record.readSection",
+    "PCM.Record.textSection"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.readSection",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    287,
+    287
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.fit",
+    "PCM.Record.readLines"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.readLines",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    212,
+    212
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.readLine",
+    "PCM.Record.readPaths"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.readPaths",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    185,
+    185
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.Entry.isRead"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.readLine",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    199,
+    200
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.changedAfter",
+    "PCM.Record.ranges",
+    "PCM.Record.showRanges",
+    "PCM.Record.spansOf"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.showRanges",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    197,
+    197
+   ],
+   "deps": [
+    "PCM.Record.Span"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.ranges",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    128,
+    131
+   ],
+   "deps": [
+    "PCM.Record.Span",
+    "PCM.Record.le",
+    "PCM.Record.merge"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.merge",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    124,
+    126
+   ],
+   "deps": [
+    "PCM.Record.Span"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.le",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    122,
+    122
+   ],
+   "deps": [
+    "PCM.Record.Span"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.changedAfter",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    187,
+    191
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.Entry.isChange",
+    "PCM.Record.Entry.isRead"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.intro",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    282,
+    282
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.commandSection",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    286,
+    286
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.commandLines",
+    "PCM.Record.fit"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.commandLines",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    211,
+    211
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.commandLine"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.commandLine",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    207,
+    207
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.Kind"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.changeSection",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    284,
+    284
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.changeLines",
+    "PCM.Record.fit"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.changeLines",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    209,
+    209
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.changeLine",
+    "PCM.Record.changedPaths"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.changeLine",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    193,
+    195
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.changesOf"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.ranges_covers",
+   "kind": "theorem",
+   "module": "PCM.Record",
+   "lines": [
+    160,
+    173
+   ],
+   "deps": [
+    "PCM.Record.Span",
+    "PCM.Record.covers",
+    "PCM.Record.le",
+    "PCM.Record.merge",
+    "PCM.Record.merge_covers",
+    "PCM.Record.ranges"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.merge_covers",
+   "kind": "theorem",
+   "module": "PCM.Record",
+   "lines": [
+    133,
+    158
+   ],
+   "deps": [
+    "PCM.Record.Span",
+    "PCM.Record.covers",
+    "PCM.Record.merge"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.covers",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    120,
+    120
+   ],
+   "deps": [
+    "PCM.Record.Span"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.linesFor",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    305,
+    310
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.Kind",
+    "PCM.Record.changeLines",
+    "PCM.Record.commandLines",
+    "PCM.Record.readLines"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.lift",
+   "kind": "theorem",
+   "module": "PCM.Record",
+   "lines": [
+    319,
+    324
+   ],
+   "deps": [
+    "PCM.Record.note"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.fit_accounts",
+   "kind": "theorem",
+   "module": "PCM.Record",
+   "lines": [
+    241,
+    258
+   ],
+   "deps": [
+    "PCM.Record.fit",
+    "PCM.Record.note",
+    "PCM.Record.split",
+    "PCM.Record.split_append"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.split_append",
+   "kind": "theorem",
+   "module": "PCM.Record",
+   "lines": [
+    225,
+    232
+   ],
+   "deps": [
+    "PCM.Record.split"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.States",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    294,
+    303
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.Kind",
+    "PCM.Record.changeLine",
+    "PCM.Record.changesOf",
+    "PCM.Record.covers",
+    "PCM.Record.ranges",
+    "PCM.Record.readLine",
+    "PCM.Record.spansOf"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.Accounted",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    312,
+    317
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.States",
+    "PCM.Record.linesFor",
+    "PCM.Record.note"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.nothing_lost",
+   "kind": "theorem",
+   "module": "PCM.Record",
+   "lines": [
+    364,
+    371
+   ],
+   "deps": [
+    "PCM.Record.Accounted",
+    "PCM.Record.Entry",
+    "PCM.Record.hidden",
+    "PCM.Record.hidden_or_visible",
+    "PCM.Record.render",
+    "PCM.Record.render_accounts"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.hidden_or_visible",
+   "kind": "theorem",
+   "module": "PCM.Record",
+   "lines": [
+    96,
+    101
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.hidden",
+    "PCM.Record.scan",
+    "PCM.Record.scan_mem"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.scan_mem",
+   "kind": "theorem",
+   "module": "PCM.Record",
+   "lines": [
+    81,
+    94
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.scan",
+    "PCM.Record.spend"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.spend",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    28,
+    29
+   ],
+   "deps": [],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.scan",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    31,
+    34
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.spend"
+   ],
+   "hole": null
+  },
+  {
+   "name": "PCM.Record.hidden",
+   "kind": "def",
+   "module": "PCM.Record",
+   "lines": [
+    36,
+    38
+   ],
+   "deps": [
+    "PCM.Record.Entry",
+    "PCM.Record.scan"
+   ],
+   "hole": null
+  },
   {
    "name": "PCM.Verdict.verdict_ignores_text",
    "kind": "theorem",
