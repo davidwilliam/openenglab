@@ -10,6 +10,8 @@ Install OpenCode and Ollama, download Qwen3-Coder and configure OpenCode to run 
 
 The [sample configuration](plugins/pcm-tools/examples/shell-22.json) permits 22 specific commands. The optional `singleShell` setting limits each session to one permitted shell call. It also uses the reporting profile adopted in Part 2: when the command printed nothing, Qwen is asked to reply `No output.`, and otherwise to return the output exactly as the tool returned it. Part 1 used the earlier wording, kept as the plugin default and in [AGENTS.part-1.example.md](plugins/pcm-shell-guidance/AGENTS.part-1.example.md). The [repository comparison](#repository-checks) used a different list of eight commands. You can change the list for your project. Keep the default denials and specify each allowed command in both `permissions` and `policies`.
 
+The steps below set up Qwen3-Coder, the model of Parts 1 and 2, for single commands. To run the model selected in Part 3 on longer tasks, see [Run the Part 3 setup](#run-the-part-3-setup).
+
 ### Set up the local environment
 
 1. Install [OpenCode](https://opencode.ai/) and [Ollama](https://ollama.com/). Start Ollama on `127.0.0.1:11434`. I used OpenCode 2.6.7 and Ollama 0.40.14 on macOS.
@@ -92,6 +94,40 @@ The result reader uses the [event checker](scripts/check-opencode-run.mjs) to ch
 If the checker finds tool-call markup, inspect the event log before considering a rerun. An action may have completed even when the session failed the strict check. Neither example retries the command or runs text from the model’s reply.
 
 The first shell permission check that OpenCode allows or refers for approval consumes the session’s one call, even if the command fails. The plugin removes the shell from subsequent model requests and denies further shell calls. The limit applies to the whole session, including a session continued later or forked, because the plugin reads earlier shell results from the history of each request. The [other tool configurations](plugins/pcm-tools/README.md) support sequences such as reading before editing. Part 1 covered single-command requests.
+
+### Run the Part 3 setup
+
+Part 3 used Muse Glimmer 1.5 30B with Ollama 0.40.26, a context of 65,536 tokens and [`pcm-record`](plugins/pcm-record/README.md). In the scored sessions the model took between 19 and 28 GB of memory. Create a model entry with that context:
+
+```sh
+ollama pull muse-glimmer-1.5:30b-nvfp4
+printf 'FROM muse-glimmer-1.5:30b-nvfp4\nPARAMETER num_ctx 65536\n' > Modelfile
+ollama create muse-glimmer-64k -f Modelfile
+```
+
+Then add the model and the plugin to the `opencode.json` of your project, with the path to your checkout of this repository. These are the provider, limits and summary settings of the study:
+
+```json
+{
+  "model": "local/muse-glimmer-64k",
+  "plugins": [{ "package": "../openenglab/plugins/pcm-record" }],
+  "compaction": { "auto": true, "background": false, "keep": { "tokens": 8000 }, "buffer": 16384 },
+  "providers": {
+    "local": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": { "baseURL": "http://127.0.0.1:11434/v1", "headerTimeout": false, "chunkTimeout": false },
+      "models": {
+        "muse-glimmer-64k": {
+          "capabilities": { "tools": true },
+          "limit": { "context": 65536, "input": 65536, "output": 16384 }
+        }
+      }
+    }
+  }
+}
+```
+
+This configuration does not limit what the agent can do. In the study, its commands ran in a container without network access. On your own machine, keep OpenCode's permission prompts on, or limit the agent with [`pcm-tools`](plugins/pcm-tools/README.md#agent-mode). I have not tested the two plugins together.
 
 ### Commands tested
 
@@ -212,6 +248,8 @@ node scripts/read-shell-result.mjs 'git diff --name-only' < events.jsonl
 ```
 
 ## Test environment
+
+This is the environment of Parts 1 and 2. [studies/part-3](studies/part-3/README.md) and the [Part 3 page](https://openenglab.com/parts/3/#setup) describe that of Part 3.
 
 | Component | Configuration |
 | --- | --- |
