@@ -126,6 +126,23 @@ Nineteen evaluation commands passed all ten times. For `sed`, the shell returned
 
 In [agent mode](plugins/pcm-tools/README.md#agent-mode), Qwen chooses its own commands to fix failing tests, within a budget of shell calls and changes, a set of allowed commands and protected paths. These limits are proved in Lean, compared with the plugin on every short sequence of calls and tested against OpenCode; [Part 2](#part-2-results) gives the configuration used in the studies.
 
+## Part 3 results
+
+Part 3 moved to issues from real Python projects, taken from SWE-bench Verified, with a new local model.
+
+| Experiment | Pass mark, set before the run | Result |
+| --- | --- | --- |
+| Model selection on 40 issues | 28 resolved | Muse Glimmer 1.5 30B resolved 36 |
+| Lean proofs that a fix changes nothing outside a stated condition | 16 of 40 reference fixes, no planted bug accepted | 17 of 40, none accepted |
+| `pcm-record`, reliability | No fault in the audit of ten sessions | 0 faults |
+| `pcm-record`, benefit | More issues resolved than without it, or as many in at most 85% of the time | 6 of 10 against 5 of 10 |
+
+The model, OpenCode and the proofs ran on the laptop. The containers of the projects, in which the agent's commands and the tests ran, were CPU pods on Runpod.
+
+SWE-bench Verified is public, and models may have seen its fixes in training, so the 36 of 40 compares models and does not estimate how often they fix new issues. The proofs cover fixes written by the maintainers of the projects. The benefit of `pcm-record` is a difference of one issue, with one session per issue and version.
+
+[studies/part-3](studies/part-3/README.md) holds the protocols, the harness, the patches, the proofs, the audit and one row of data for each of the 200 scored sessions.
+
 ## Part 2 results
 
 Seven preregistered paired studies compared Qwen in agent mode with the same agent without `pcm-tools`, on small JavaScript repositories with a bug in `src/` and failing tests in `tests/`. With the current plugin, the constrained agent produced 49 of 50 verified fixes against 48 of 50 on the first tasks, and 50 of 50 against 47 of 50 on debugging tasks. The protection of `tests/` did not improve the results: Qwen did not change the tests, or try to, in any of 365 sessions without the plugin.
@@ -228,10 +245,11 @@ My OpenCode user configuration in `~/.config/opencode/opencode.json` includes th
 
 - [PCM tools](plugins/pcm-tools/README.md) controls which tools the agent can use. In agent mode it enforces budgets, a command scope, protected paths and an optional scratch area with a sandbox. Other examples demonstrate reading a file before editing it and reading back a new file after writing it.
 - [PCM shell guidance](plugins/pcm-shell-guidance/README.md) gives Qwen separate instructions for invoking the shell and reporting its result. The 22-command example loads it with PCM tools and the Part 2 reporting profile.
+- [PCM session record](plugins/pcm-record/README.md) records the completed calls of a session outside its history. After OpenCode replaces the history with a summary, it lists for the model the calls that the request no longer carries.
 - [PCM observer](plugins/pcm/README.md) records context measurements without modifying requests.
 - [PCM filter](plugins/pcm-filter/README.md) removes two specific instruction sections when their structure matches the expected format.
 
-PCM tools applies to every model. The other three plugins act only on `ollama/qwen3-coder:30b` unless you list other models in their `models` option.
+PCM tools and PCM session record apply to every model. The other three plugins act only on `ollama/qwen3-coder:30b` unless you list other models in their `models` option.
 
 The tests run without OpenCode or a model. With Node.js 24, install the pinned development dependencies and run every suite from the repository root.
 
@@ -241,7 +259,7 @@ npm test
 npm run typecheck
 ```
 
-`npm test` runs the tests for the event checker, the result reader, the scorer of agent runs and all four plugins. The plugin and scorer tests import TypeScript sources directly, which requires Node.js 24. The event checker and result reader suites also run on Node.js 20 with `npm run test:scripts`.
+`npm test` runs the tests for the event checker, the result reader, the scorer of agent runs and all five plugins. The plugin and scorer tests import TypeScript sources directly, which requires Node.js 24. The event checker and result reader suites also run on Node.js 20 with `npm run test:scripts`.
 
 ## Experiment records
 
@@ -249,6 +267,7 @@ npm run typecheck
 - [Day 0, technical foundations](https://www.davidwsilva.com/blog/replacing-claude-code-day-0) describes the research questions, the reference environment and the initial local baseline. The article is also available on [Substack](https://davidwsilva.substack.com/p/can-i-replace-claude-code-without).
 - [Part 1, shell command execution](https://www.davidwsilva.com/blog/openenglab-part-1-shell-commands) covers the bootstrapping problem, the change to the development protocol and the results on the original files and the two projects.
 - [Part 2, agent commands within proved limits](https://www.davidwsilva.com/blog/openenglab-part-2-agent-commands) covers the guarantees, what testing them against OpenCode found and the seven agent studies, also summarized on the [agent studies page](https://openenglab.com/agents/).
+- [Part 3, issues from real Python projects](https://www.davidwsilva.com/blog/openenglab-part-3-real-python-issues) covers the model selection, the proofs about real fixes and the session record, also summarized on the [Part 3 page](https://openenglab.com/parts/3/).
 
 ## Contributing
 
