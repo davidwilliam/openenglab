@@ -1,0 +1,38 @@
+{
+ "task": "astropy__astropy-14508",
+ "model": "qwen3-coder-30b",
+ "image": "swebench/sweb.eval.x86_64.astropy_1776_astropy-14508@sha256:1cb2289905723e150cf6b4d0645a10062f27e1c79266d2574e25d7630fe3fe26",
+ "started": "2026-12-26 02:05:18",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "ed35d626e9bbbaf1936ac82e8cf74597b696ce66"
+ },
+ "memory": {
+  "size": 22079875316,
+  "size_vram": 22079875316,
+  "context": 65536
+ },
+ "exits": [
+  0
+ ],
+ "agent_s": 251.1,
+ "timed_out": false,
+ "tool_calls": 31,
+ "patch_bytes": 751,
+ "tools_intact": true,
+ "pod_s": 634.4,
+ "cost": 0.0141,
+ "requests": 32,
+ "refused": 0,
+ "resolved": false,
+ "applied": "git apply --verbose",
+ "verify_s": 37.47164225578308,
+ "verify_exit": 0,
+ "verify_cost": 0.00186
+}

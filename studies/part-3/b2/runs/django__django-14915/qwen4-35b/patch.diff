@@ -1,0 +1,38 @@
+diff --git a/django/forms/models.py b/django/forms/models.py
+index 5dcf923c12..9bbf37fd05 100755
+--- a/django/forms/models.py
++++ b/django/forms/models.py
+@@ -1171,6 +1171,11 @@ class ModelChoiceIteratorValue:
+             other = other.value
+         return self.value == other
+ 
++    def __hash__(self):
++        if self.value.__hash__ is not None:
++            return hash(self.value)
++        return hash(self.instance)
++
+ 
+ class ModelChoiceIterator:
+     def __init__(self, field):
+diff --git a/docs/ref/forms/fields.txt b/docs/ref/forms/fields.txt
+index a4f80831ad..f9e049cccd 100755
+--- a/docs/ref/forms/fields.txt
++++ b/docs/ref/forms/fields.txt
+@@ -1462,12 +1462,16 @@ customize the yielded 2-tuple choices.
+         custom ``ChoiceWidget.create_option()`` implementations to adjust the
+         rendered HTML.
+ 
+-    ``ModelChoiceIteratorValue`` has the following method:
++    ``ModelChoiceIteratorValue`` has the following methods:
+ 
+     .. method:: __str__()
+ 
+         Return ``value`` as a string to be rendered in HTML.
+ 
++    .. method:: __hash__()
++
++        Returns a hash of ``value`` if it's hashable, otherwise of ``instance``.
++
+ Creating custom fields
+ ======================
+ 

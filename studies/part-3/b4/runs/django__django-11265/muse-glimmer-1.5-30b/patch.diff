@@ -1,0 +1,130 @@
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index d69c24419b..42303f5e3d 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -1666,6 +1666,7 @@ class Query(BaseExpression):
+             filter_expr = (filter_lhs, OuterRef(filter_rhs.name))
+         # Generate the inner query.
+         query = Query(self.model)
++        query._filtered_relations = self._filtered_relations.copy()
+         query.add_filter(filter_expr)
+         query.clear_ordering(True)
+         # Try to have as simple as possible subquery -> trim leading joins from
+@@ -2141,8 +2142,15 @@ class Query(BaseExpression):
+         trimmed_prefix = LOOKUP_SEP.join(trimmed_prefix)
+         # Lets still see if we can trim the first join from the inner query
+         # (that is, self). We can't do this for LEFT JOINs because we would
+-        # miss those rows that have nothing on the outer side.
+-        if self.alias_map[lookup_tables[trimmed_paths + 1]].join_type != LOUTER:
++        # miss those rows that have nothing on the outer side. Also don't
++        # trim if a filtered relation is involved, as converting the join
++        # to a base table would discard its ON condition and break the
++        # reuse of the filtered relation's joins when resolving it.
++        has_filtered_relation = any(
++            getattr(self.alias_map[alias], 'filtered_relation', None) is not None
++            for alias in lookup_tables[trimmed_paths + 1:]
++        )
++        if self.alias_map[lookup_tables[trimmed_paths + 1]].join_type != LOUTER and not has_filtered_relation:
+             select_fields = [r[0] for r in join_field.related_fields]
+             select_alias = lookup_tables[trimmed_paths + 1]
+             self.unref_alias(lookup_tables[trimmed_paths])
+diff --git a/tests/filtered_relation/test_debug_temp.py b/tests/filtered_relation/test_debug_temp.py
+new file mode 100644
+index 0000000000..6025ca8bff
+--- /dev/null
++++ b/tests/filtered_relation/test_debug_temp.py
+@@ -0,0 +1,41 @@
++from django.db.models import FilteredRelation, Q
++from django.test import TestCase
++from .models import Author, Book, Editor
++
++class DebugTests(TestCase):
++    @classmethod
++    def setUpTestData(cls):
++        cls.author1 = Author.objects.create(name='Alice')
++        cls.author2 = Author.objects.create(name='Jane')
++        cls.editor_a = Editor.objects.create(name='a')
++        cls.editor_b = Editor.objects.create(name='b')
++        cls.book1 = Book.objects.create(title='Poem by Alice', editor=cls.editor_a, author=cls.author1)
++        cls.book2 = Book.objects.create(title='The book by Jane A', editor=cls.editor_b, author=cls.author2)
++        cls.book3 = Book.objects.create(title='The book by Jane B', editor=cls.editor_b, author=cls.author2)
++        cls.author1.favorite_books.add(cls.book2)
++        cls.author1.favorite_books.add(cls.book3)
++
++    def test_debug_filter_book(self):
++        qs = Author.objects.annotate(book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice'))).filter(book_alice__isnull=False)
++        print("\nFILTER BOOK SQL:", str(qs.query))
++        print("RESULT", list(qs))
++
++    def test_debug_filter_m2m(self):
++        qs = Author.objects.annotate(favorite_books_written_by_jane=FilteredRelation('favorite_books', condition=Q(favorite_books__author=self.author2))).filter(favorite_books_written_by_jane__isnull=False)
++        print("\nFILTER M2M isnull SQL:", str(qs.query))
++        print("RESULT", list(qs))
++
++    def test_debug_filter_m2m_title(self):
++        qs = Author.objects.annotate(favorite_books_written_by_jane=FilteredRelation('favorite_books', condition=Q(favorite_books__author=self.author2))).filter(favorite_books_written_by_jane__title='The book by Jane B')
++        print("\nFILTER M2M title SQL:", str(qs.query))
++        print("RESULT", list(qs))
++
++    def test_debug_filter_m2m_deep(self):
++        qs = Author.objects.annotate(favorite_books_written_by_jane=FilteredRelation('favorite_books', condition=Q(favorite_books__author=self.author2))).filter(favorite_books_written_by_jane__title='The book by Jane B')
++        # already above
++        pass
++
++    def test_debug_exclude_book_title(self):
++        qs = Author.objects.annotate(book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice'))).exclude(book_alice__title='Poem by Alice')
++        print("\nEXCLUDE BOOK title SQL:", str(qs.query))
++        print("RESULT", list(qs))
+diff --git a/tests/filtered_relation/test_repro_temp.py b/tests/filtered_relation/test_repro_temp.py
+new file mode 100644
+index 0000000000..fec4d65640
+--- /dev/null
++++ b/tests/filtered_relation/test_repro_temp.py
+@@ -0,0 +1,47 @@
++from django.db.models import FilteredRelation, Q
++from django.test import TestCase
++from .models import Author, Book, Editor
++
++class ReproTests(TestCase):
++    @classmethod
++    def setUpTestData(cls):
++        cls.author1 = Author.objects.create(name='Alice')
++        cls.author2 = Author.objects.create(name='Jane')
++        cls.editor_a = Editor.objects.create(name='a')
++        cls.editor_b = Editor.objects.create(name='b')
++        cls.book1 = Book.objects.create(title='Poem by Alice', editor=cls.editor_a, author=cls.author1)
++        cls.book2 = Book.objects.create(title='The book by Jane A', editor=cls.editor_b, author=cls.author2)
++        cls.book3 = Book.objects.create(title='The book by Jane B', editor=cls.editor_b, author=cls.author2)
++        cls.book4 = Book.objects.create(title='The book by Alice', editor=cls.editor_a, author=cls.author1)
++        cls.author1.favorite_books.add(cls.book2)
++        cls.author1.favorite_books.add(cls.book3)
++
++    def test_exclude_isnull(self):
++        qs = Author.objects.annotate(
++            book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice')),
++        ).exclude(book_alice__isnull=False)
++        print("SQL:", str(qs.query))
++        self.assertSequenceEqual(list(qs), [self.author2])
++
++    def test_exclude_title(self):
++        qs = Author.objects.annotate(
++            book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice')),
++        ).exclude(book_alice__title='Poem by Alice')
++        print("SQL2:", str(qs.query))
++        self.assertSequenceEqual(list(qs), [self.author2])
++
++    def test_exclude_m2m(self):
++        qs = Author.objects.annotate(
++            favorite_books_written_by_jane=FilteredRelation(
++                'favorite_books', condition=Q(favorite_books__author=self.author2),
++            ),
++        ).exclude(favorite_books_written_by_jane__isnull=False)
++        print("SQL3:", str(qs.query))
++        self.assertSequenceEqual(list(qs), [self.author2])
++
++    def test_filter_negated_q(self):
++        qs = Author.objects.annotate(
++            book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice')),
++        ).filter(~Q(book_alice__isnull=False))
++        print("SQL4:", str(qs.query))
++        self.assertSequenceEqual(list(qs), [self.author2])

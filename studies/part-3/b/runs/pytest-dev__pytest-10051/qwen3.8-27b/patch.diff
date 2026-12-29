@@ -1,0 +1,30 @@
+diff --git a/changelog/8421.bugfix.rst b/changelog/8421.bugfix.rst
+new file mode 100644
+index 000000000..847f856f4
+--- /dev/null
++++ b/changelog/8421.bugfix.rst
+@@ -0,0 +1 @@
++Fixed ``caplog.get_records()`` and ``caplog.clear()`` falling out of sync: after ``caplog.clear()``, ``caplog.get_records()`` no longer reflects the cleared state, and it stopped picking up new records.
+diff --git a/src/_pytest/logging.py b/src/_pytest/logging.py
+index a4f4214b1..781aaf484 100644
+--- a/src/_pytest/logging.py
++++ b/src/_pytest/logging.py
+@@ -342,7 +342,7 @@ class LogCaptureHandler(logging_StreamHandler):
+         super().emit(record)
+ 
+     def reset(self) -> None:
+-        self.records = []
++        del self.records[:]
+         self.stream = StringIO()
+ 
+     def handleError(self, record: logging.LogRecord) -> None:
+@@ -694,7 +694,8 @@ class LoggingPlugin:
+             self.report_handler,
+             level=self.log_level,
+         ) as report_handler:
+-            caplog_handler.reset()
++            caplog_handler.records = []
++            caplog_handler.stream = StringIO()
+             report_handler.reset()
+             item.stash[caplog_records_key][when] = caplog_handler.records
+             item.stash[caplog_handler_key] = caplog_handler

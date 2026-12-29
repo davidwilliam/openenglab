@@ -1,0 +1,39 @@
+diff --git a/sphinx/ext/napoleon/docstring.py b/sphinx/ext/napoleon/docstring.py
+index b3daa06f1..e7d021246 100644
+--- a/sphinx/ext/napoleon/docstring.py
++++ b/sphinx/ext/napoleon/docstring.py
+@@ -337,6 +337,10 @@ class GoogleDocstring:
+             return [line[min_indent:] for line in lines]
+ 
+     def _escape_args_and_kwargs(self, name: str) -> str:
++        if ', ' in name:
++            return ', '.join(self._escape_args_and_kwargs(part)
++                             for part in name.split(', '))
++
+         if name.endswith('_') and getattr(self._config, 'strip_signature_backslash', False):
+             name = name[:-1] + r'\_'
+ 
+diff --git a/sphinx/util/docfields.py b/sphinx/util/docfields.py
+index c07bc7f66..debcc08a2 100644
+--- a/sphinx/util/docfields.py
++++ b/sphinx/util/docfields.py
+@@ -322,6 +322,19 @@ class DocFieldTransformer:
+             if typedesc.is_typed:
+                 try:
+                     argtype, argname = fieldarg.split(None, 1)
++                    if argtype.endswith(","):
++                        # ``:param x, y:`` lists several names sharing a
++                        # description (and, if present, a separate
++                        # ``:type x, y:`` field), it is not a type and a
++                        # name.  A comma in a type, e.g.
++                        # ``tuple[int, str]``, is not followed by a
++                        # comma-terminated token, so only treat the
++                        # field as a name list when every token but
++                        # the last ends with a comma.
++                        parts = fieldarg.split()
++                        if all(p.endswith(",") for p in parts[:-1]):
++                            raise ValueError
++                        argtype, argname = fieldarg.rsplit(None, 1)
+                 except ValueError:
+                     pass
+                 else:

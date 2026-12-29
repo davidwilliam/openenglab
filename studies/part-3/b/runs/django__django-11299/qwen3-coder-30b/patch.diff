@@ -1,0 +1,93 @@
+diff --git a/django/db/models/constraints.py b/django/db/models/constraints.py
+index e7f81d3ee9..70a0d7f553 100644
+--- a/django/db/models/constraints.py
++++ b/django/db/models/constraints.py
+@@ -34,7 +34,7 @@ class CheckConstraint(BaseConstraint):
+ 
+     def _get_check_sql(self, model, schema_editor):
+         query = Query(model=model)
+-        where = query.build_where(self.check)
++        where = query.build_where(self.check, simple_col=True)
+         compiler = query.get_compiler(connection=schema_editor.connection)
+         sql, params = where.as_sql(compiler, schema_editor.connection)
+         return sql % tuple(schema_editor.quote_value(p) for p in params)
+diff --git a/reproduce_issue.py b/reproduce_issue.py
+new file mode 100644
+index 0000000000..8b9fd861d0
+--- /dev/null
++++ b/reproduce_issue.py
+@@ -0,0 +1,73 @@
++#!/usr/bin/env python
++import os
++import sys
++
++# Add the project root to Python path  
++sys.path.insert(0, '/testbed')
++
++# Set up Django without full configuration 
++os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'django.conf.global_settings')
++import django
++from django.conf import settings
++
++# Configure minimal Django settings for testing
++if not settings.configured:
++    settings.configure(
++        DEBUG=True,
++        DATABASES={
++            'default': {
++                'ENGINE': 'django.db.backends.sqlite3',
++                'NAME': ':memory:',
++            }
++        },
++        INSTALLED_APPS=[
++            'django.contrib.contenttypes',
++            'django.contrib.auth',
++            'your_app',  # Placeholder for our model
++        ],
++        USE_TZ=True,
++        SECRET_KEY='test-secret-key',
++    )
++
++django.setup()
++
++from django.db import models
++
++# Create a simple model with the problematic constraint
++class TestConstraint(models.Model):
++    field_1 = models.IntegerField(blank=True, null=True)
++    flag = models.BooleanField(blank=False, null=False)
++    
++    class Meta:
++        constraints = [
++            models.CheckConstraint(
++                check=models.Q(flag__exact=True, field_1__isnull=False) | 
++                      models.Q(flag__exact=False,),
++                name='field_1_has_value_if_flag_set'
++            ),
++        ]
++
++# Test the constraint SQL generation
++def test_constraint_sql():
++    print("Testing CheckConstraint SQL generation...")
++    
++    from django.db import connection
++    
++    # Get the constraint
++    constraint = TestConstraint._meta.constraints[0]
++    
++    # Create a schema editor
++    with connection.schema_editor() as schema_editor:
++        try:
++            sql = constraint.constraint_sql(TestConstraint, schema_editor)
++            print("Generated SQL:")
++            print(sql)
++            return sql
++        except Exception as e:
++            print(f"Error generating SQL: {e}")
++            import traceback
++            traceback.print_exc()
++            return None
++
++if __name__ == "__main__":
++    test_constraint_sql()
+\ No newline at end of file

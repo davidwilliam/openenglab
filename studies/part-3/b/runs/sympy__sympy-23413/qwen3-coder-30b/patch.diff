@@ -1,0 +1,13 @@
+diff --git a/sympy/polys/matrices/normalforms.py b/sympy/polys/matrices/normalforms.py
+index 30f5534b08..c4e79db8c8 100644
+--- a/sympy/polys/matrices/normalforms.py
++++ b/sympy/polys/matrices/normalforms.py
+@@ -245,6 +245,8 @@ def _hermite_normal_form(A):
+                 add_columns(A, j, k, 1, -q, 0, 1)
+     # Finally, the HNF consists of those columns of A in which we succeeded in making
+     # a nonzero pivot.
++    # Ensure k is within valid bounds to prevent returning empty matrices
++    k = max(0, min(k, n))
+     return DomainMatrix.from_rep(A)[:, k:]
+ 
+ 

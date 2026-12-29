@@ -1,0 +1,39 @@
+diff --git a/django/core/management/commands/makemigrations.py b/django/core/management/commands/makemigrations.py
+index 2e97d9064b..e2538f8b10 100644
+--- a/django/core/management/commands/makemigrations.py
++++ b/django/core/management/commands/makemigrations.py
+@@ -70,7 +70,10 @@ class Command(BaseCommand):
+             "--check",
+             action="store_true",
+             dest="check_changes",
+-            help="Exit with a non-zero status if model changes are missing migrations.",
++            help=(
++                "Exit with a non-zero status if model changes are missing "
++                "migrations, and do not write any migration files."
++            ),
+         )
+         parser.add_argument(
+             "--scriptable",
+@@ -103,7 +106,7 @@ class Command(BaseCommand):
+         self.written_files = []
+         self.verbosity = options["verbosity"]
+         self.interactive = options["interactive"]
+-        self.dry_run = options["dry_run"]
++        self.dry_run = options["dry_run"] or options["check_changes"]
+         self.merge = options["merge"]
+         self.empty = options["empty"]
+         self.migration_name = options["name"]
+diff --git a/docs/ref/django-admin.txt b/docs/ref/django-admin.txt
+index af27e0afb5..cf72b17f57 100644
+--- a/docs/ref/django-admin.txt
++++ b/docs/ref/django-admin.txt
+@@ -823,7 +823,8 @@ Generate migration files without Django version and timestamp header.
+ .. django-admin-option:: --check
+ 
+ Makes ``makemigrations`` exit with a non-zero status when model changes without
+-migrations are detected.
++migrations are detected. Implies ``--dry-run`` and does not write any migration
++files.
+ 
+ .. django-admin-option:: --scriptable
+ 

@@ -1,0 +1,22 @@
+{
+ "task": "django__django-12754",
+ "function": "django/db/migrations/autodetector.py:MigrationAutodetector.generate_created_models",
+ "condition": "self.from_state.models.get((base_app_label, base_name)) and self.to_state.models.get((base_app_label, base_name))",
+ "assumptions": [
+  "where the changed lines run and the condition is false, the two lookups `self.from_state.models.get(...)` and `self.to_state.models.get(...)`, and testing their results, raise nothing and change nothing"
+ ],
+ "mutants": [
+  [
+   "if primary_key_rel:",
+   "if not primary_key_rel:"
+  ],
+  [
+   "old_base_model_state = self.from_state",
+   "old_base_model_state = dependencies.append(None) or self.from_state"
+  ],
+  [
+   "name=model_state.name,",
+   "name=model_name,"
+  ]
+ ]
+}

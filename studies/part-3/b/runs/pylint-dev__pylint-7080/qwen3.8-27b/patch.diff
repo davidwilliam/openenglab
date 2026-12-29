@@ -1,0 +1,8 @@
+diff --git a/pyproject.toml b/pyproject.toml
+new file mode 100644
+index 00000000..26f3d9b3
+--- /dev/null
++++ b/pyproject.toml
+@@ -0,0 +1,2 @@
++[tool.pylint.MASTER]
++ignore-paths = ["^src/gen"]

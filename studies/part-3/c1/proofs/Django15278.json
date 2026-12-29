@@ -1,0 +1,19 @@
+{
+ "task": "django__django-15278",
+ "function": "django/db/backends/sqlite3/schema.py:DatabaseSchemaEditor.add_field",
+ "condition": "field.primary_key or field.unique",
+ "mutants": [
+  [
+   "self._remake_table(model, create_field=field)",
+   "super().add_field(model, field)"
+  ],
+  [
+   "not field.null or self",
+   "not field.null and self"
+  ],
+  [
+   "field.unique or",
+   "not field.unique or"
+  ]
+ ]
+}

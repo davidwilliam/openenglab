@@ -1,0 +1,20 @@
+{
+ "task": "sphinx-doc__sphinx-9229",
+ "function": "sphinx/ext/autodoc/__init__.py:ClassDocumenter.get_doc",
+ "condition": "self.doc_as_attr",
+ "depth": 0,
+ "mutants": [
+  [
+   "            if comment:\n                return []\n            else:\n                return None\n",
+   "            if comment:\n                return []\n        if self.objpath:\n            return None\n"
+  ],
+  [
+   "if self.doc_as_attr:",
+   "if not self.doc_as_attr:"
+  ],
+  [
+   "if classdoc_from in ('both', 'init'):",
+   "if classdoc_from in ('init',):"
+  ]
+ ]
+}

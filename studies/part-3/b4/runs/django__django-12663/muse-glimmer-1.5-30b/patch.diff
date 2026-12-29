@@ -1,0 +1,72 @@
+diff --git a/tests/expressions/test_lazy_repro.py b/tests/expressions/test_lazy_repro.py
+new file mode 100644
+index 0000000000..9b4172a15b
+--- /dev/null
++++ b/tests/expressions/test_lazy_repro.py
+@@ -0,0 +1,66 @@
++from django.db.models import OuterRef, Subquery
++from django.test import TestCase
++from django.utils.functional import SimpleLazyObject
++
++from .models import Company, Employee
++
++
++class LazySubqueryReproTests(TestCase):
++    def test_lazy(self):
++        ceo = Employee.objects.create(firstname='ceo', lastname='x', salary=10)
++        poc = Employee.objects.create(firstname='poc', lastname='y', salary=20)
++        Company.objects.create(name='Acme', num_employees=1, num_chairs=1, ceo=ceo, point_of_contact=poc)
++
++        # inner: C.values("owner") -> Company.values(point_of_contact)
++        # middle: B.filter(a=OuterRef("pk")).annotate(owner=Subquery(inner)).values("owner")
++        inner = Company.objects.values('point_of_contact')
++        print("INNER select:", inner.query.select)
++        for s in inner.query.select:
++            print("  inner col target=", repr(getattr(s, 'target', None)), "output_field=", repr(s.output_field), "field=", repr(s.field))
++        print("INNER Subquery output_field:", repr(Subquery(inner).output_field))
++        print("MIDDLE where:", middle if False else "")
++        middle_qs = Company.objects.filter(ceo=OuterRef('pk'))
++        print("FILTER where children:", middle_qs.query.where.children)
++        for c in middle_qs.query.where.children:
++            print("  child lhs", repr(getattr(c, 'lhs', None)), "lhs.target=", repr(getattr(getattr(c, 'lhs', None), 'target', None)), "lhs.output_field=", repr(getattr(c.lhs, 'output_field', None)) if hasattr(c, 'lhs') else None)
++        middle = (
++            middle_qs
++            .annotate(owner=Subquery(Company.objects.values('point_of_contact')))
++            .values('owner')
++        )
++        print("MIDDLE output_field:", end=' ')
++        try:
++            print(repr(middle.query.output_field), type(middle.query.output_field))
++        except Exception as e:
++            print("ERR", type(e), e)
++        print("MIDDLE select:", middle.query.select)
++        print("MIDDLE annotation_select:", middle.query.annotation_select)
++        for k, v in middle.query.annotation_select.items():
++            try:
++                print("  ann", k, "output_field", repr(v.output_field))
++            except Exception as e:
++                print("  ann", k, "ERR", e)
++
++        lazy = SimpleLazyObject(lambda: poc)
++        # Also test with real lookup creation before evaluation
++        try:
++            qs = Employee.objects.annotate(owner=Subquery(middle)).filter(owner=lazy)
++            print("QS built OK")
++            print(list(qs.values_list('pk', 'owner', flat=False)))
++            print("PASS")
++        except Exception as e:
++            import traceback
++            traceback.print_exc()
++            raise
++
++    def test_nonlazy(self):
++        ceo = Employee.objects.create(firstname='ceo', lastname='x', salary=10)
++        poc = Employee.objects.create(firstname='poc', lastname='y', salary=20)
++        Company.objects.create(name='Acme', num_employees=1, num_chairs=1, ceo=ceo, point_of_contact=poc)
++        middle = (
++            Company.objects.filter(ceo=OuterRef('pk'))
++            .annotate(owner=Subquery(Company.objects.values('point_of_contact')))
++            .values('owner')
++        )
++        qs = Employee.objects.annotate(owner=Subquery(middle)).filter(owner=poc)
++        print("nonlazy result", list(qs.values_list('pk', flat=True)))

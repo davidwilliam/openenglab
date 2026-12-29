@@ -1,0 +1,95 @@
+diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py
+index 7c978c47be..67f8f7d52b 100755
+--- a/sympy/geometry/point.py
++++ b/sympy/geometry/point.py
+@@ -105,6 +105,11 @@ class Point(GeometryEntity):
+ 
+     is_Point = True
+ 
++    # Higher than Expr._op_priority (10.0) so that expressions such as
++    # ``2 * Point(1, 1)`` delegate to Point.__rmul__ instead of creating
++    # a Mul with a Point argument.
++    _op_priority = 11.0
++
+     def __new__(cls, *args, **kwargs):
+         evaluate = kwargs.get('evaluate', global_evaluate[0])
+         on_morph = kwargs.get('on_morph', 'ignore')
+@@ -221,6 +226,13 @@ def __add__(self, other):
+         coords = [simplify(a + b) for a, b in zip(s, o)]
+         return Point(coords, evaluate=False)
+ 
++    def __radd__(self, other):
++        # Addition is commutative, so ``other + self`` is the same as
++        # ``self + other``.  This overrides GeometryEntity.__radd__,
++        # which delegates back to ``other.__add__(self)`` and would
++        # recurse (or fail) for Expr/builtin operands.
++        return self.__add__(other)
++
+     def __contains__(self, item):
+         return item in self.args
+ 
+@@ -230,6 +242,14 @@ def __div__(self, divisor):
+         coords = [simplify(x/divisor) for x in self.args]
+         return Point(coords, evaluate=False)
+ 
++    def __rdiv__(self, other):
++        """Reverse division is not defined for a Point."""
++        # Return NotImplemented (rather than delegating back to
++        # ``other.__div__(self)`` as GeometryEntity.__rdiv__ does) so
++        # that ``other / self`` raises TypeError instead of recursing
++        # when _op_priority delegates the operation to this method.
++        return NotImplemented
++
+     def __eq__(self, other):
+         if not isinstance(other, Point) or len(self.args) != len(other.args):
+             return False
+@@ -278,6 +298,16 @@ def __mul__(self, factor):
+         coords = [simplify(x*factor) for x in self.args]
+         return Point(coords, evaluate=False)
+ 
++    def __rmul__(self, factor):
++        # Multiplication by a scalar is commutative, so
++        # ``factor * self`` is the same as ``self * factor``.  This
++        # overrides GeometryEntity.__rmul__, which delegates back to
++        # ``factor.__mul__(self)`` and would recurse (or fail) for
++        # Expr/builtin operands.
++        if getattr(factor, 'is_Matrix', False):
++            return NotImplemented
++        return self.__mul__(factor)
++
+     def __neg__(self):
+         """Negate the point."""
+         coords = [-x for x in self.args]
+@@ -286,7 +316,23 @@ def __neg__(self):
+     def __sub__(self, other):
+         """Subtract two points, or subtract a factor from this point's
+         coordinates."""
+-        return self + [-x for x in other]
++        try:
++            s, o = Point._normalize_dimension(self, Point(other, evaluate=False))
++        except TypeError:
++            raise GeometryError("Don't know how to subtract {} from a Point object".format(other))
++        coords = [simplify(a - b) for a, b in zip(s, o)]
++        return Point(coords, evaluate=False)
++
++    def __rsub__(self, other):
++        """Subtract this point from ``other``."""
++        # This overrides GeometryEntity.__rsub__, which delegates back
++        # to ``other.__sub__(self)`` and would recurse (or fail) for
++        # Expr/builtin operands.
++        try:
++            other = Point(other, evaluate=False)
++        except TypeError:
++            raise GeometryError("Don't know how to subtract a Point object from {}".format(other))
++        return other.__sub__(self)
+ 
+     @classmethod
+     def _normalize_dimension(cls, *points, **kwargs):
+@@ -853,6 +899,7 @@ def unit(self):
+     n = evalf
+ 
+     __truediv__ = __div__
++    __rtruediv__ = __rdiv__
+ 
+ class Point2D(Point):
+     """A point in a 2-dimensional Euclidean space.

@@ -1,0 +1,47 @@
+diff --git a/run_tests.py b/run_tests.py
+new file mode 100644
+index 0000000000..e36d9b6e9d
+--- /dev/null
++++ b/run_tests.py
+@@ -0,0 +1,29 @@
++import sys, traceback
++
++def run_module(modpath):
++    import importlib
++    mod = importlib.import_module(modpath)
++    passed = failed = 0
++    failures = []
++    for name in sorted(dir(mod)):
++        if name.startswith('test_'):
++            fn = getattr(mod, name)
++            if callable(fn):
++                try:
++                    fn()
++                    passed += 1
++                except Exception as e:
++                    failed += 1
++                    failures.append((name, e, traceback.format_exc()))
++    print("MODULE %s: passed=%d failed=%d" % (modpath, passed, failed))
++    for name, e, tb in failures:
++        print("FAIL %s.%s: %s" % (modpath, name, e))
++        print(tb)
++    return failed
++
++if __name__ == '__main__':
++    mods = sys.argv[1:]
++    total = 0
++    for m in mods:
++        total += run_module(m)
++    sys.exit(1 if total else 0)
+diff --git a/sympy/codegen/ast.py b/sympy/codegen/ast.py
+index a02714b174..35d0b35b41 100644
+--- a/sympy/codegen/ast.py
++++ b/sympy/codegen/ast.py
+@@ -895,7 +895,6 @@ class String(Token):
+ 
+     """
+     __slots__ = ('text',)
+-    not_in_args = ['text']
+     is_Atom = True
+ 
+     @classmethod

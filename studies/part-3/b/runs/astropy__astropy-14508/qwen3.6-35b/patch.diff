@@ -1,0 +1,33 @@
+diff --git a/astropy/io/fits/card.py b/astropy/io/fits/card.py
+index 118bfced8..c394ebb27 100644
+--- a/astropy/io/fits/card.py
++++ b/astropy/io/fits/card.py
+@@ -1299,6 +1299,28 @@ def _format_value(value):
+ 
+ def _format_float(value):
+     """Format a floating number to make sure it gets the decimal point."""
++    # First, try using str() which gives the shortest representation
++    # that uniquely identifies the float value.
++    value_str = str(value)
++
++    if len(value_str) <= 20:
++        # str() representation fits, just ensure it has a decimal point
++        # or exponent, and normalize the exponent format.
++        if "." not in value_str and "E" not in value_str and "e" not in value_str:
++            value_str += ".0"
++        elif "e" in value_str or "E" in value_str:
++            # Normalize the exponent format to use uppercase E with
++            # two-digit exponent (e.g., 1.5E+02 instead of 1.5e+2).
++            significand, exponent = value_str.split("e" if "e" in value_str else "E")
++            if exponent[0] in ("+", "-"):
++                sign = exponent[0]
++                exponent = exponent[1:]
++            else:
++                sign = ""
++            value_str = f"{significand}E{sign}{int(exponent):02d}"
++        return value_str
++
++    # str() representation is too long, fall back to .16G format
+     value_str = f"{value:.16G}"
+     if "." not in value_str and "E" not in value_str:
+         value_str += ".0"

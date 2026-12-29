@@ -1,0 +1,30 @@
+diff --git a/django/db/migrations/autodetector.py b/django/db/migrations/autodetector.py
+index 30616c0172..625b403e09 100644
+--- a/django/db/migrations/autodetector.py
++++ b/django/db/migrations/autodetector.py
+@@ -525,6 +525,9 @@ class MigrationAutodetector:
+             sorted(added_models, key=self.swappable_first_key, reverse=True),
+             sorted(added_unmanaged_models, key=self.swappable_first_key, reverse=True)
+         )
++        # Fields that are being removed from existing (kept) models, keyed by
++        # (app_label, model_name, field_name).
++        removed_fields = self.old_field_keys - self.new_field_keys
+         for app_label, model_name in all_added_models:
+             model_state = self.to_state.models[app_label, model_name]
+             model_opts = self.new_apps.get_model(app_label, model_name)._meta
+@@ -563,6 +566,15 @@ class MigrationAutodetector:
+                 if isinstance(base, str) and "." in base:
+                     base_app_label, base_name = base.split(".", 1)
+                     dependencies.append((base_app_label, base_name, None, True))
++                    # Depend on the removal of any fields the base is losing that
++                    # this model defines locally, otherwise the new model's local
++                    # field would clash with the base class' field of the same
++                    # name while the base still has it.
++                    for field_name in model_state.fields:
++                        if (base_app_label, base_name.lower(), field_name) in removed_fields:
++                            dependencies.append(
++                                (base_app_label, base_name, field_name, False)
++                            )
+             # Depend on the other end of the primary key if it's a relation
+             if primary_key_rel:
+                 dependencies.append((

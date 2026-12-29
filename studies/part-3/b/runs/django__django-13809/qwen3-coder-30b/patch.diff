@@ -1,0 +1,46 @@
+diff --git a/django/contrib/staticfiles/management/commands/runserver.py b/django/contrib/staticfiles/management/commands/runserver.py
+index fe050f4dfa..6b92f5a5a3 100644
+--- a/django/contrib/staticfiles/management/commands/runserver.py
++++ b/django/contrib/staticfiles/management/commands/runserver.py
+@@ -18,6 +18,10 @@ class Command(RunserverCommand):
+             '--insecure', action="store_true", dest='insecure_serving',
+             help='Allows serving static files even if DEBUG is False.',
+         )
++        parser.add_argument(
++            '--skip-checks', action='store_true', dest='skip_checks',
++            help='Skip system checks.',
++        )
+ 
+     def get_handler(self, *args, **options):
+         """
+diff --git a/django/core/management/commands/runserver.py b/django/core/management/commands/runserver.py
+index d9fb088350..c1e006f932 100644
+--- a/django/core/management/commands/runserver.py
++++ b/django/core/management/commands/runserver.py
+@@ -51,6 +51,10 @@ class Command(BaseCommand):
+             '--noreload', action='store_false', dest='use_reloader',
+             help='Tells Django to NOT use the auto-reloader.',
+         )
++        parser.add_argument(
++            '--skip-checks', action='store_true', dest='skip_checks',
++            help='Skip system checks.',
++        )
+ 
+     def execute(self, *args, **options):
+         if options['no_color']:
+@@ -115,10 +119,11 @@ class Command(BaseCommand):
+         quit_command = 'CTRL-BREAK' if sys.platform == 'win32' else 'CONTROL-C'
+ 
+         self.stdout.write("Performing system checks...\n\n")
+-        self.check(display_num_errors=True)
+-        # Need to check migrations here, so can't use the
+-        # requires_migrations_check attribute.
+-        self.check_migrations()
++        if not options.get('skip_checks'):
++            self.check(display_num_errors=True)
++            # Need to check migrations here, so can't use the
++            # requires_migrations_check attribute.
++            self.check_migrations()
+         now = datetime.now().strftime('%B %d, %Y - %X')
+         self.stdout.write(now)
+         self.stdout.write((

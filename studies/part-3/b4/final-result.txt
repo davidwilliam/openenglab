@@ -1,0 +1,43 @@
+django__django-12741                 muse-glimmer-1.5-30b:yes    116s 
+astropy__astropy-14508               muse-glimmer-1.5-30b:yes    975s 
+django__django-13809                 muse-glimmer-1.5-30b:yes    602s 
+sympy__sympy-24066                   muse-glimmer-1.5-30b:yes    602s 
+pydata__xarray-6599                  muse-glimmer-1.5-30b:yes    684s 
+django__django-11299                 muse-glimmer-1.5-30b:yes    373s 
+sympy__sympy-23413                   muse-glimmer-1.5-30b:yes    711s 
+django__django-15278                 muse-glimmer-1.5-30b:yes    391s 
+sympy__sympy-11618                   muse-glimmer-1.5-30b:yes    421s 
+sphinx-doc__sphinx-9367              muse-glimmer-1.5-30b:yes    263s 
+pylint-dev__pylint-7080              muse-glimmer-1.5-30b:yes   2596s 
+django__django-10097                 muse-glimmer-1.5-30b:yes   1078s 
+scikit-learn__scikit-learn-25973     muse-glimmer-1.5-30b:yes    388s 
+sphinx-doc__sphinx-8056              muse-glimmer-1.5-30b:no    1898s 
+matplotlib__matplotlib-23412         muse-glimmer-1.5-30b:yes    444s 
+astropy__astropy-13236               muse-glimmer-1.5-30b:yes   1001s 
+django__django-13786                 muse-glimmer-1.5-30b:yes    278s 
+scikit-learn__scikit-learn-14053     muse-glimmer-1.5-30b:yes    168s 
+django__django-12663                 muse-glimmer-1.5-30b:no    3001sT
+django__django-12754                 muse-glimmer-1.5-30b:yes   1004s 
+pytest-dev__pytest-10051             muse-glimmer-1.5-30b:yes    415s 
+django__django-13128                 muse-glimmer-1.5-30b:yes   1786s 
+django__django-13401                 muse-glimmer-1.5-30b:yes    812s 
+scikit-learn__scikit-learn-13328     muse-glimmer-1.5-30b:yes    219s 
+django__django-16315                 muse-glimmer-1.5-30b:yes    750s 
+pydata__xarray-4075                  muse-glimmer-1.5-30b:yes    343s 
+django__django-15252                 muse-glimmer-1.5-30b:no    3002sT
+sympy__sympy-22456                   muse-glimmer-1.5-30b:yes   3001sT
+django__django-14855                 muse-glimmer-1.5-30b:yes    610s 
+matplotlib__matplotlib-25332         muse-glimmer-1.5-30b:yes    622s 
+psf__requests-2931                   muse-glimmer-1.5-30b:yes    534s 
+sympy__sympy-15017                   muse-glimmer-1.5-30b:yes    406s 
+django__django-11265                 muse-glimmer-1.5-30b:yes   3001sT
+sphinx-doc__sphinx-9229              muse-glimmer-1.5-30b:no    2406s 
+django__django-14007                 muse-glimmer-1.5-30b:yes    976s 
+django__django-14915                 muse-glimmer-1.5-30b:yes    134s 
+sympy__sympy-17655                   muse-glimmer-1.5-30b:yes   1429s 
+matplotlib__matplotlib-24570         muse-glimmer-1.5-30b:yes    294s 
+django__django-16116                 muse-glimmer-1.5-30b:yes    501s 
+django__django-11885                 muse-glimmer-1.5-30b:yes   1147s 
+muse-glimmer-1.5-30b resolved 36 of 40, median 616 s, timeouts 4, empty 0
+pods $1.02
+selected muse-glimmer-1.5-30b PASS (28 of 40 needed)

@@ -1,0 +1,33 @@
+diff --git a/doc/users/next_whats_new/offsetbox_align_fixed.rst b/doc/users/next_whats_new/offsetbox_align_fixed.rst
+new file mode 100644
+index 0000000000..f0fd9c88e0
+--- /dev/null
++++ b/doc/users/next_whats_new/offsetbox_align_fixed.rst
+@@ -0,0 +1,6 @@
++Fixed ``align`` of `~matplotlib.offsetbox.HPacker`
++---------------------------------------------------
++
++The ``top`` and ``bottom`` values of the ``align`` argument of
++`~matplotlib.offsetbox.HPacker` were reversed.  They now align the children to
++the top and bottom edges respectively, as expected.
+diff --git a/lib/matplotlib/offsetbox.py b/lib/matplotlib/offsetbox.py
+index 3a506543ac..06dbcd66ef 100644
+--- a/lib/matplotlib/offsetbox.py
++++ b/lib/matplotlib/offsetbox.py
+@@ -166,10 +166,14 @@ def _get_aligned_offsets(hd_list, height, align="baseline"):
+         descent = max(d for h, d in hd_list)
+         height = height_descent + descent
+         offsets = [0. for h, d in hd_list]
+-    elif align in ["left", "top"]:
++    elif align in ["left", "bottom"]:
++        # align to the start of the range (left edge for a horizontal
++        # alignment, bottom edge for a vertical alignment)
+         descent = 0.
+         offsets = [d for h, d in hd_list]
+-    elif align in ["right", "bottom"]:
++    elif align in ["right", "top"]:
++        # align to the end of the range (right edge for a horizontal
++        # alignment, top edge for a vertical alignment)
+         descent = 0.
+         offsets = [height - h + d for h, d in hd_list]
+     elif align == "center":

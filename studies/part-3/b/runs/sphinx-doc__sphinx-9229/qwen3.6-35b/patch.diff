@@ -1,0 +1,618 @@
+diff --git a/test_ast.py b/test_ast.py
+new file mode 100644
+index 000000000..a0eb22a49
+--- /dev/null
++++ b/test_ast.py
+@@ -0,0 +1,22 @@
++import ast
++import sys
++
++print(f"Python version: {sys.version}")
++
++test_code = '''
++from typing import List
++
++NextLineAlias = List[int]
++"""Next-line docstring."""
++'''
++
++tree = ast.parse(test_code)
++for node in ast.walk(tree):
++    if isinstance(node, ast.Expr):
++        print(f"Expr node: {node}")
++        print(f"  value type: {type(node.value)}")
++        print(f"  value: {ast.dump(node.value)}")
++        if hasattr(node.value, 's'):
++            print(f"  value.s: {node.value.s}")
++        if hasattr(node.value, 'value'):
++            print(f"  value.value: {node.value.value}")
+diff --git a/test_ast2.py b/test_ast2.py
+new file mode 100644
+index 000000000..62efb4e04
+--- /dev/null
++++ b/test_ast2.py
+@@ -0,0 +1,25 @@
++import ast
++import sys
++
++print(f"Python version: {sys.version}")
++
++# Check if ast.Str is an alias for ast.Constant
++print(f"ast.Str: {ast.Str}")
++print(f"ast.Constant: {ast.Constant}")
++print(f"ast.Str == ast.Constant: {ast.Str == ast.Constant}")
++
++test_code = '''
++from typing import List
++
++NextLineAlias = List[int]
++"""Next-line docstring."""
++'''
++
++tree = ast.parse(test_code)
++for node in ast.walk(tree):
++    if isinstance(node, ast.Expr):
++        print(f"\nExpr node:")
++        print(f"  isinstance(node.value, ast.Str): {isinstance(node.value, ast.Str)}")
++        print(f"  isinstance(node.value, ast.Constant): {isinstance(node.value, ast.Constant)}")
++        print(f"  value type: {type(node.value)}")
++        print(f"  value: {ast.dump(node.value)}")
+diff --git a/test_autodoc_flow.py b/test_autodoc_flow.py
+new file mode 100644
+index 000000000..4ef07551f
+--- /dev/null
++++ b/test_autodoc_flow.py
+@@ -0,0 +1,52 @@
++import sys
++sys.path.insert(0, '/testbed')
++
++from sphinx.ext.autodoc import DataDocumenter, AttributeDocumenter
++from sphinx.ext.autodoc.importer import import_object
++from sphinx.pycode import ModuleAnalyzer
++from sphinx.util.inspect import isgenericalias
++
++# Import the test module
++from test_genericalias import TComment, TNextLine
++
++print("Testing TComment:")
++print("  isgenericalias:", isgenericalias(TComment))
++print("  __doc__:", repr(TComment.__doc__))
++
++# Test DataDocumenter.get_module_comment
++print("\nTesting DataDocumenter.get_module_comment:")
++from sphinx.ext.autodoc import DataDocumenter
++from unittest.mock import Mock
++
++# Create a mock documenter
++mock_options = Mock()
++mock_options.annotation = None
++mock_options.no_value = False
++
++mock_parent = Mock()
++mock_parent.__name__ = 'test_genericalias'
++mock_parent.__module__ = 'test_genericalias'
++
++mock_config = Mock()
++mock_config.autodoc_type_aliases = {}
++
++mock_env = Mock()
++mock_env.app = None
++
++# Create a simple documenter
++class TestDocumenter(DataDocumenter):
++    def __init__(self):
++        self.modname = 'test_genericalias'
++        self.objpath = ['TComment']
++        self.options = mock_options
++        self.config = mock_config
++        self.env = mock_env
++
++doc = TestDocumenter()
++comment = doc.get_module_comment('TComment')
++print("  TComment comment:", comment)
++
++doc2 = TestDocumenter()
++doc2.objpath = ['TNextLine']
++comment2 = doc2.get_module_comment('TNextLine')
++print("  TNextLine comment:", comment2)
+diff --git a/test_autodoc_full.py b/test_autodoc_full.py
+new file mode 100644
+index 000000000..7604ffd9f
+--- /dev/null
++++ b/test_autodoc_full.py
+@@ -0,0 +1,49 @@
++import sys
++sys.path.insert(0, '/testbed')
++
++from sphinx.ext.autodoc import DataDocumenter, AttributeDocumenter
++from sphinx.pycode import ModuleAnalyzer
++from sphinx.util.inspect import isgenericalias
++from unittest.mock import Mock
++
++# Import the test module
++from test_failing_cases import TComment, TNextLine, MyClass
++
++print("Testing DataDocumenter.get_module_comment():")
++
++# Test TComment (comment-based)
++class TestDocumenter(DataDocumenter):
++    def __init__(self, obj, objpath):
++        self.object = obj
++        self.modname = 'test_failing_cases'
++        self.objpath = objpath
++        self.options = Mock()
++        self.options.annotation = None
++        self.options.no_value = False
++        self.config = Mock()
++        self.config.autodoc_type_aliases = {}
++        self.config.autodoc_inherit_docstrings = True
++        self.env = Mock()
++        self.env.app = None
++
++doc1 = TestDocumenter(TComment, ['TComment'])
++comment1 = doc1.get_module_comment('TComment')
++print(f"  TComment comment: {comment1}")
++
++doc2 = TestDocumenter(TNextLine, ['TNextLine'])
++comment2 = doc2.get_module_comment('TNextLine')
++print(f"  TNextLine comment: {comment2}")
++
++doc3 = TestDocumenter(MyClass.TClassComment, ['TClassComment'])
++comment3 = doc3.get_module_comment('TClassComment')
++print(f"  MyClass.TClassComment comment: {comment3}")
++
++print("\nTesting DataDocumenter.get_doc():")
++docstrings1 = doc1.get_doc()
++print(f"  TComment docstrings: {docstrings1}")
++
++docstrings2 = doc2.get_doc()
++print(f"  TNextLine docstrings: {docstrings2}")
++
++docstrings3 = doc3.get_doc()
++print(f"  MyClass.TClassComment docstrings: {docstrings3}")
+diff --git a/test_failing_cases.py b/test_failing_cases.py
+new file mode 100644
+index 000000000..67e3a1c82
+--- /dev/null
++++ b/test_failing_cases.py
+@@ -0,0 +1,23 @@
++from typing import List
++
++# Case 1: Comment-based docstring (should work)
++#: Comment-based docstring
++TComment = List[int]
++
++# Case 2: Next-line docstring (reported as not working)
++TNextLine = List[str]
++"""Next-line docstring."""
++
++# Case 3: Class-level attribute with next-line docstring
++class MyClass:
++    TClassComment = List[int]
++    """Class comment docstring."""
++
++print("TComment.__doc__:", repr(TComment.__doc__))
++print("TNextLine.__doc__:", repr(TNextLine.__doc__))
++print("MyClass.TClassComment.__doc__:", repr(MyClass.TClassComment.__doc__))
++
++import typing
++print("\nIs TComment a generic alias?", isinstance(TComment, type(typing.List[int])))
++print("Is TNextLine a generic alias?", isinstance(TNextLine, type(typing.List[str])))
++print("Is MyClass.TClassComment a generic alias?", isinstance(MyClass.TClassComment, type(typing.List[int])))
+diff --git a/test_genericalias.py b/test_genericalias.py
+new file mode 100644
+index 000000000..2072c33dd
+--- /dev/null
++++ b/test_genericalias.py
+@@ -0,0 +1,17 @@
++from typing import List
++
++# Test comment-based docstring
++#: This is a comment-based docstring
++TComment = List[int]
++
++# Test next-line docstring
++TNextLine = List[str]
++"""This is a next-line docstring."""
++
++print('TComment.__doc__:', repr(TComment.__doc__))
++print('TNextLine.__doc__:', repr(TNextLine.__doc__))
++
++# Check if they are generic aliases
++import typing
++print('isinstance(TComment, type(typing.List[int])):', isinstance(TComment, type(typing.List[int])))
++print('isinstance(TNextLine, type(typing.List[str])):', isinstance(TNextLine, type(typing.List[str])))
+diff --git a/test_get_doc.py b/test_get_doc.py
+new file mode 100644
+index 000000000..fc5ac6c16
+--- /dev/null
++++ b/test_get_doc.py
+@@ -0,0 +1,67 @@
++import sys
++sys.path.insert(0, '/testbed')
++
++from sphinx.ext.autodoc import DataDocumenter, AttributeDocumenter
++from sphinx.ext.autodoc.importer import import_object
++from sphinx.pycode import ModuleAnalyzer
++from sphinx.util.inspect import isgenericalias
++from unittest.mock import Mock
++
++# Import the test module
++from test_genericalias import TComment, TNextLine
++
++print("Testing DataDocumenter.get_doc():")
++
++# Create a mock documenter
++mock_options = Mock()
++mock_options.annotation = None
++mock_options.no_value = False
++
++mock_config = Mock()
++mock_config.autodoc_type_aliases = {}
++mock_config.autodoc_inherit_docstrings = True
++
++mock_env = Mock()
++mock_env.app = None
++
++class TestDocumenter(DataDocumenter):
++    def __init__(self, obj, objpath):
++        self.object = obj
++        self.modname = 'test_genericalias'
++        self.objpath = objpath
++        self.options = mock_options
++        self.config = mock_config
++        self.env = mock_env
++
++doc = TestDocumenter(TComment, ['TComment'])
++docstrings = doc.get_doc()
++print("  TComment docstrings:", docstrings)
++
++doc2 = TestDocumenter(TNextLine, ['TNextLine'])
++docstrings2 = doc2.get_doc()
++print("  TNextLine docstrings:", docstrings2)
++
++print("\nTesting AttributeDocumenter.get_doc():")
++
++# For AttributeDocumenter, we need a parent
++mock_parent = Mock()
++mock_parent.__name__ = 'TestClass'
++mock_parent.__module__ = 'test_genericalias'
++
++class TestAttributeDocumenter(AttributeDocumenter):
++    def __init__(self, obj, objpath, parent):
++        self.object = obj
++        self.modname = 'test_genericalias'
++        self.objpath = objpath
++        self.parent = parent
++        self.options = mock_options
++        self.config = mock_config
++        self.env = mock_env
++
++doc3 = TestAttributeDocumenter(TComment, ['TComment'], mock_parent)
++docstrings3 = doc3.get_doc()
++print("  TComment docstrings:", docstrings3)
++
++doc4 = TestAttributeDocumenter(TNextLine, ['TNextLine'], mock_parent)
++docstrings4 = doc4.get_doc()
++print("  TNextLine docstrings:", docstrings4)
+diff --git a/test_module_analyzer.py b/test_module_analyzer.py
+new file mode 100644
+index 000000000..a31fbe8a9
+--- /dev/null
++++ b/test_module_analyzer.py
+@@ -0,0 +1,17 @@
++from sphinx.pycode import ModuleAnalyzer
++
++# Test the ModuleAnalyzer
++analyzer = ModuleAnalyzer.for_module('test_genericalias')
++analyzer.analyze()
++
++print("attr_docs:")
++for key, value in analyzer.attr_docs.items():
++    print(f"  {key}: {list(value)}")
++
++print("\nannotations:")
++for key, value in analyzer.annotations.items():
++    print(f"  {key}: {value}")
++
++print("\ntags:")
++for key, value in analyzer.tags.items():
++    print(f"  {key}: {value}")
+diff --git a/test_module_analyzer2.py b/test_module_analyzer2.py
+new file mode 100644
+index 000000000..db806558c
+--- /dev/null
++++ b/test_module_analyzer2.py
+@@ -0,0 +1,13 @@
++from sphinx.pycode import ModuleAnalyzer
++
++# Test the ModuleAnalyzer with the failing cases module
++analyzer = ModuleAnalyzer.for_module('test_failing_cases')
++analyzer.analyze()
++
++print("attr_docs:")
++for key, value in sorted(analyzer.attr_docs.items()):
++    print(f"  {key}: {list(value)}")
++
++print("\nannotations:")
++for key, value in sorted(analyzer.annotations.items()):
++    print(f"  {key}: {value}")
+diff --git a/test_nextline_genericalias.py b/test_nextline_genericalias.py
+new file mode 100644
+index 000000000..e07377ab6
+--- /dev/null
++++ b/test_nextline_genericalias.py
+@@ -0,0 +1,17 @@
++from typing import List
++
++# Module-level with next-line docstring
++TModuleNextLine = List[int]
++"""Module-level next-line docstring."""
++
++class MyClass:
++    # Class-level with next-line docstring
++    TClassNextLine = List[str]
++    """Class-level next-line docstring."""
++
++print("TModuleNextLine.__doc__:", repr(TModuleNextLine.__doc__))
++print("MyClass.TClassNextLine.__doc__:", repr(MyClass.TClassNextLine.__doc__))
++
++import typing
++print("Is TModuleNextLine a generic alias?", isinstance(TModuleNextLine, type(typing.List[int])))
++print("Is MyClass.TClassNextLine a generic alias?", isinstance(MyClass.TClassNextLine, type(typing.List[int])))
+diff --git a/test_nextline_test.py b/test_nextline_test.py
+new file mode 100644
+index 000000000..8d235b228
+--- /dev/null
++++ b/test_nextline_test.py
+@@ -0,0 +1,61 @@
++import sys
++sys.path.insert(0, '/testbed')
++
++from sphinx.ext.autodoc import DataDocumenter, AttributeDocumenter
++from sphinx.pycode import ModuleAnalyzer
++from sphinx.util.inspect import isgenericalias
++from unittest.mock import Mock
++
++# Import the test module
++from test_nextline_genericalias import TModuleNextLine, MyClass
++TClassNextLine = MyClass.TClassNextLine
++
++print("Testing DataDocumenter.get_module_comment():")
++
++# Test TModuleNextLine (module-level next-line)
++class TestDocumenter(DataDocumenter):
++    def __init__(self, obj, objpath):
++        self.object = obj
++        self.modname = 'test_nextline_genericalias'
++        self.objpath = objpath
++        self.options = Mock()
++        self.options.annotation = None
++        self.options.no_value = False
++        self.config = Mock()
++        self.config.autodoc_type_aliases = {}
++        self.config.autodoc_inherit_docstrings = True
++        self.env = Mock()
++        self.env.app = None
++
++doc1 = TestDocumenter(TModuleNextLine, ['TModuleNextLine'])
++comment1 = doc1.get_module_comment('TModuleNextLine')
++print(f"  TModuleNextLine comment: {comment1}")
++
++print("\nTesting AttributeDocumenter.get_attribute_comment():")
++
++# Test TClassNextLine (class-level next-line)
++class TestAttributeDoc(AttributeDocumenter):
++    def __init__(self, obj, parent, objpath):
++        self.object = obj
++        self.parent = parent
++        self.modname = 'test_nextline_genericalias'
++        self.objpath = objpath
++        self.options = Mock()
++        self.options.annotation = None
++        self.options.no_value = False
++        self.config = Mock()
++        self.config.autodoc_type_aliases = {}
++        self.config.autodoc_inherit_docstrings = True
++        self.env = Mock()
++        self.env.app = None
++
++doc2 = TestAttributeDoc(TClassNextLine, MyClass, ['TClassNextLine'])
++comment2 = doc2.get_attribute_comment(MyClass, 'TClassNextLine')
++print(f"  TClassNextLine comment: {comment2}")
++
++print("\nTesting ModuleAnalyzer.attr_docs:")
++analyzer = ModuleAnalyzer.for_module('test_nextline_genericalias')
++analyzer.analyze()
++print("  attr_docs:")
++for key, value in sorted(analyzer.attr_docs.items()):
++    print(f"    {key}: {list(value)}")
+diff --git a/tests/roots/test-ext-autodoc/target/test_class.py b/tests/roots/test-ext-autodoc/target/test_class.py
+new file mode 100644
+index 000000000..6cd12da02
+--- /dev/null
++++ b/tests/roots/test-ext-autodoc/target/test_class.py
+@@ -0,0 +1,9 @@
++
++from typing import List, Union, Callable
++
++class MyClass:
++    #: Comment-based docstring for class attribute
++    ClassListAlias: List[int] = []
++    
++    ClassUnionAlias: Union[int, str] = None
++    """Next-line docstring for class attribute."""
+diff --git a/tests/roots/test-ext-autodoc/target/test_class2.py b/tests/roots/test-ext-autodoc/target/test_class2.py
+new file mode 100644
+index 000000000..e68ce90b7
+--- /dev/null
++++ b/tests/roots/test-ext-autodoc/target/test_class2.py
+@@ -0,0 +1,9 @@
++
++from typing import List, Union, Callable
++
++class MyClass:
++    #: Comment-based docstring for class attribute
++    ClassListAlias = List[int]
++    
++    ClassUnionAlias = Union[int, str]
++    """Next-line docstring for class attribute."""
+diff --git a/tests/roots/test-ext-autodoc/target/test_class3.py b/tests/roots/test-ext-autodoc/target/test_class3.py
+new file mode 100644
+index 000000000..e68ce90b7
+--- /dev/null
++++ b/tests/roots/test-ext-autodoc/target/test_class3.py
+@@ -0,0 +1,9 @@
++
++from typing import List, Union, Callable
++
++class MyClass:
++    #: Comment-based docstring for class attribute
++    ClassListAlias = List[int]
++    
++    ClassUnionAlias = Union[int, str]
++    """Next-line docstring for class attribute."""
+diff --git a/tests/roots/test-ext-autodoc/target/test_class4.py b/tests/roots/test-ext-autodoc/target/test_class4.py
+new file mode 100644
+index 000000000..e68ce90b7
+--- /dev/null
++++ b/tests/roots/test-ext-autodoc/target/test_class4.py
+@@ -0,0 +1,9 @@
++
++from typing import List, Union, Callable
++
++class MyClass:
++    #: Comment-based docstring for class attribute
++    ClassListAlias = List[int]
++    
++    ClassUnionAlias = Union[int, str]
++    """Next-line docstring for class attribute."""
+diff --git a/tests/roots/test-ext-autodoc/target/test_class5.py b/tests/roots/test-ext-autodoc/target/test_class5.py
+new file mode 100644
+index 000000000..e68ce90b7
+--- /dev/null
++++ b/tests/roots/test-ext-autodoc/target/test_class5.py
+@@ -0,0 +1,9 @@
++
++from typing import List, Union, Callable
++
++class MyClass:
++    #: Comment-based docstring for class attribute
++    ClassListAlias = List[int]
++    
++    ClassUnionAlias = Union[int, str]
++    """Next-line docstring for class attribute."""
+diff --git a/tests/roots/test-ext-autodoc/target/test_getdoc.py b/tests/roots/test-ext-autodoc/target/test_getdoc.py
+new file mode 100644
+index 000000000..f01f4fd5b
+--- /dev/null
++++ b/tests/roots/test-ext-autodoc/target/test_getdoc.py
+@@ -0,0 +1,8 @@
++
++from typing import List
++
++#: Comment-based docstring
++CommentAlias = List[int]
++
++NextLineAlias = List[int]
++"""Next-line docstring."""
+diff --git a/tests/roots/test-ext-autodoc/target/test_nextline.py b/tests/roots/test-ext-autodoc/target/test_nextline.py
+new file mode 100644
+index 000000000..f01f4fd5b
+--- /dev/null
++++ b/tests/roots/test-ext-autodoc/target/test_nextline.py
+@@ -0,0 +1,8 @@
++
++from typing import List
++
++#: Comment-based docstring
++CommentAlias = List[int]
++
++NextLineAlias = List[int]
++"""Next-line docstring."""
+diff --git a/tests/roots/test-ext-autodoc/target/test_nextline_only.py b/tests/roots/test-ext-autodoc/target/test_nextline_only.py
+new file mode 100644
+index 000000000..3adba6ada
+--- /dev/null
++++ b/tests/roots/test-ext-autodoc/target/test_nextline_only.py
+@@ -0,0 +1,5 @@
++
++from typing import List
++
++NextLineAlias = List[int]
++"""Next-line docstring."""
+diff --git a/tests/roots/test-ext-autodoc/target/test_patterns.py b/tests/roots/test-ext-autodoc/target/test_patterns.py
+new file mode 100644
+index 000000000..3077f8dce
+--- /dev/null
++++ b/tests/roots/test-ext-autodoc/target/test_patterns.py
+@@ -0,0 +1,23 @@
++
++from typing import List, Union, Callable
++
++# Pattern 1: Comment-based docstring (should work)
++#: Comment-based docstring
++CommentAlias = List[int]
++
++# Pattern 2: Next-line docstring (should work)
++NextLineAlias = List[int]
++"""Next-line docstring."""
++
++# Pattern 3: No docstring (should only show "alias of ...")
++NoDocAlias = List[int]
++
++# Pattern 4: Class-level comment-based docstring (should work)
++class MyClass:
++    #: Class comment-based docstring
++    ClassCommentAlias = List[int]
++
++# Pattern 5: Class-level next-line docstring (should work)
++class MyClass2:
++    ClassNextLineAlias = List[int]
++    """Class next-line docstring."""
+diff --git a/tests/roots/test-ext-autodoc/target/test_patterns2.py b/tests/roots/test-ext-autodoc/target/test_patterns2.py
+new file mode 100644
+index 000000000..3077f8dce
+--- /dev/null
++++ b/tests/roots/test-ext-autodoc/target/test_patterns2.py
+@@ -0,0 +1,23 @@
++
++from typing import List, Union, Callable
++
++# Pattern 1: Comment-based docstring (should work)
++#: Comment-based docstring
++CommentAlias = List[int]
++
++# Pattern 2: Next-line docstring (should work)
++NextLineAlias = List[int]
++"""Next-line docstring."""
++
++# Pattern 3: No docstring (should only show "alias of ...")
++NoDocAlias = List[int]
++
++# Pattern 4: Class-level comment-based docstring (should work)
++class MyClass:
++    #: Class comment-based docstring
++    ClassCommentAlias = List[int]
++
++# Pattern 5: Class-level next-line docstring (should work)
++class MyClass2:
++    ClassNextLineAlias = List[int]
++    """Class next-line docstring."""
+diff --git a/tests/roots/test-ext-autodoc/target/test_types.py b/tests/roots/test-ext-autodoc/target/test_types.py
+new file mode 100644
+index 000000000..8b757ff9a
+--- /dev/null
++++ b/tests/roots/test-ext-autodoc/target/test_types.py
+@@ -0,0 +1,11 @@
++
++from typing import List, Union, Callable
++
++#: Comment-based docstring for List
++ListAlias = List[int]
++
++#: Comment-based docstring for Union
++UnionAlias = Union[int, str]
++
++#: Comment-based docstring for Callable
++CallableAlias = Callable[[int], None]

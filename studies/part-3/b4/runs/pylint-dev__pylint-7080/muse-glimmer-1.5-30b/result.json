@@ -1,0 +1,38 @@
+{
+ "task": "pylint-dev__pylint-7080",
+ "model": "muse-glimmer-1.5-30b",
+ "image": "swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-7080@sha256:3389f0d1319ca611d04a209fc30990c131e0bae9acfeb2163938c75ad23479fe",
+ "started": "2026-12-28 04:35:03",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "77d7aa1064123842c8ce0daa091d89f0e06fe322"
+ },
+ "memory": {
+  "size": 19276578234,
+  "size_vram": 19276578234,
+  "context": 65536
+ },
+ "exits": [
+  0
+ ],
+ "agent_s": 2595.9,
+ "timed_out": false,
+ "tool_calls": 133,
+ "patch_bytes": 11448,
+ "tools_intact": true,
+ "pod_s": 2650.7,
+ "cost": 0.0589,
+ "requests": 111,
+ "refused": 0,
+ "resolved": true,
+ "applied": "git apply --verbose",
+ "verify_s": 30.5905122756958,
+ "verify_exit": 0,
+ "verify_cost": 0.00299
+}

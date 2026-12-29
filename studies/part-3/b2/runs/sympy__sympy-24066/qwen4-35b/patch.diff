@@ -1,0 +1,45 @@
+diff --git a/sympy/physics/units/unitsystem.py b/sympy/physics/units/unitsystem.py
+index 3daf84c108..a5268b82cf 100755
+--- a/sympy/physics/units/unitsystem.py
++++ b/sympy/physics/units/unitsystem.py
+@@ -149,6 +149,18 @@ def get_dimensional_expr(self, expr):
+             return self.get_quantity_dimension(expr).name
+         return S.One
+ 
++    def is_dimensionless(self, dim):
++        """
++        Check if a dimension is dimensionless.
++
++        Only ``Dimension`` objects have a well defined dimension, anything
++        else (e.g. the result of a function applied to a dimensional
++        quantity) is considered to have a dimension.
++        """
++        if not isinstance(dim, Dimension):
++            return False
++        return self.get_dimension_system().is_dimensionless(dim)
++
+     def _collect_factor_and_dimension(self, expr):
+         """
+         Return tuple with scale factor expression and dimension expression.
+@@ -167,7 +179,7 @@ def _collect_factor_and_dimension(self, expr):
+         elif isinstance(expr, Pow):
+             factor, dim = self._collect_factor_and_dimension(expr.base)
+             exp_factor, exp_dim = self._collect_factor_and_dimension(expr.exp)
+-            if self.get_dimension_system().is_dimensionless(exp_dim):
++            if self.is_dimensionless(exp_dim):
+                 exp_dim = 1
+             return factor ** exp_factor, dim ** (exp_factor * exp_dim)
+         elif isinstance(expr, Add):
+@@ -192,6 +204,12 @@ def _collect_factor_and_dimension(self, expr):
+         elif isinstance(expr, Function):
+             fds = [self._collect_factor_and_dimension(
+                 arg) for arg in expr.args]
++            if all(self.is_dimensionless(d[1]) for d in fds):
++                # a function of dimensionless arguments is itself
++                # dimensionless, e.g. exp(second/(ohm*farad)) is a pure
++                # number even though ``second/(ohm*farad)`` is not
++                # literally equal to 1
++                return expr.func(*(f[0] for f in fds)), Dimension(1)
+             return (expr.func(*(f[0] for f in fds)),
+                     *(d[1] for d in fds))
+         elif isinstance(expr, Dimension):

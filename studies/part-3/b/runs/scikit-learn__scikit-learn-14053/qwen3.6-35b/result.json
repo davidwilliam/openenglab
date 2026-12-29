@@ -1,0 +1,38 @@
+{
+ "task": "scikit-learn__scikit-learn-14053",
+ "model": "qwen3.6-35b",
+ "image": "swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-14053@sha256:40cedc799d11ccfe146a36c217b112a3cf0836c87ea24656152b0dd46cbeccdd",
+ "started": "2026-12-26 13:50:06",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "3f59926476b350d9594485c8133d7efb5c84672d"
+ },
+ "memory": {
+  "size": 23086718448,
+  "size_vram": 23086718448,
+  "context": 65536
+ },
+ "exits": [
+  0
+ ],
+ "agent_s": 97.5,
+ "timed_out": false,
+ "tool_calls": 16,
+ "patch_bytes": 766,
+ "tools_intact": true,
+ "pod_s": 191.5,
+ "cost": 0.00426,
+ "requests": 16,
+ "refused": 0,
+ "resolved": true,
+ "applied": "git apply --verbose",
+ "verify_s": 8.42507290840149,
+ "verify_exit": 0,
+ "verify_cost": 0.00094
+}

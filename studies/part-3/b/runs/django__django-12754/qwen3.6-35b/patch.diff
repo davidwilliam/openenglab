@@ -1,0 +1,14 @@
+diff --git a/django/db/migrations/autodetector.py b/django/db/migrations/autodetector.py
+index 30616c0172..b8ab4d78a8 100644
+--- a/django/db/migrations/autodetector.py
++++ b/django/db/migrations/autodetector.py
+@@ -381,6 +381,9 @@ class MigrationAutodetector:
+             return (
+                 isinstance(operation, operations.CreateModel) and
+                 operation.name_lower == dependency[1].lower()
++            ) or (
++                isinstance(operation, operations.RemoveField) and
++                operation.model_name_lower == dependency[1].lower()
+             )
+         # Created field
+         elif dependency[2] is not None and dependency[3] is True:

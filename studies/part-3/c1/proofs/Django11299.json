@@ -1,0 +1,22 @@
+{
+ "task": "django__django-11299",
+ "function": "django/db/models/sql/query.py:Query._add_q",
+ "condition": "simple_col",
+ "assumptions": [
+  "if `simple_col` is false, calling `self._add_q` with `simple_col` as last argument ends in the same way as calling it without"
+ ],
+ "mutants": [
+  [
+   "allow_joins, split_subq, simple_col)",
+   "allow_joins, simple_col, split_subq)"
+  ],
+  [
+   "allow_joins, split_subq, simple_col)",
+   "allow_joins, split_subq, not simple_col)"
+  ],
+  [
+   "joinpromoter.add_votes(needed_inner)\n            else:",
+   "joinpromoter.add_votes(child_clause)\n            else:"
+  ]
+ ]
+}

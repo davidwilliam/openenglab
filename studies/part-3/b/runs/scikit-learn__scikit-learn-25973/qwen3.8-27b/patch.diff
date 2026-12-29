@@ -1,0 +1,64 @@
+diff --git a/doc/whats_new/v1.3.rst b/doc/whats_new/v1.3.rst
+index 51b421414..38aa93d86 100644
+--- a/doc/whats_new/v1.3.rst
++++ b/doc/whats_new/v1.3.rst
+@@ -146,6 +146,11 @@ Changelog
+ - |Enhancement| All selectors in :mod:`sklearn.feature_selection` will preserve
+   a DataFrame's dtype when transformed. :pr:`25102` by `Thomas Fan`_.
+ 
++- |Fix| :class:`feature_selection.SequentialFeatureSelector` now accepts
++  one-time iterables (e.g. a generator or the output of
++  ``CrossValidator.split``) as the ``cv`` parameter, materializing them so they
++  can be reused across the selection loop. :pr:`25309` by `Thomas Fan`_.
++
+ :mod:`sklearn.base`
+ ...................
+ 
+diff --git a/sklearn/feature_selection/_sequential.py b/sklearn/feature_selection/_sequential.py
+index e983c55de..5128fd3e1 100644
+--- a/sklearn/feature_selection/_sequential.py
++++ b/sklearn/feature_selection/_sequential.py
+@@ -261,6 +261,16 @@ class SequentialFeatureSelector(SelectorMixin, MetaEstimatorMixin, BaseEstimator
+ 
+         cloned_estimator = clone(self.estimator)
+ 
++        # A `cv` that is not an integer, `None` or a cross-validation object
++        # (i.e. it has a `split` method) is assumed to be an iterable of
++        # (train, test) splits. Such an iterable might be "one time" (e.g. a
++        # generator or the output of `CrossValidator.split`), meaning it can
++        # only be iterated once. Since the selection loop below reuses `cv` at
++        # each iteration, materialize it into a list so it can be reused.
++        cv = self.cv
++        if not isinstance(cv, Integral) and cv is not None and not hasattr(cv, "split"):
++            cv = list(cv)
++
+         # the current mask corresponds to the set of features:
+         # - that we have already *selected* if we do forward selection
+         # - that we have already *excluded* if we do backward selection
+@@ -275,7 +285,7 @@ class SequentialFeatureSelector(SelectorMixin, MetaEstimatorMixin, BaseEstimator
+         is_auto_select = self.tol is not None and self.n_features_to_select == "auto"
+         for _ in range(n_iterations):
+             new_feature_idx, new_score = self._get_best_new_feature_score(
+-                cloned_estimator, X, y, current_mask
++                cloned_estimator, X, y, current_mask, cv
+             )
+             if is_auto_select and ((new_score - old_score) < self.tol):
+                 break
+@@ -291,7 +301,7 @@ class SequentialFeatureSelector(SelectorMixin, MetaEstimatorMixin, BaseEstimator
+ 
+         return self
+ 
+-    def _get_best_new_feature_score(self, estimator, X, y, current_mask):
++    def _get_best_new_feature_score(self, estimator, X, y, current_mask, cv):
+         # Return the best new feature and its score to add to the current_mask,
+         # i.e. return the best new feature and its score to add (resp. remove)
+         # when doing forward selection (resp. backward selection).
+@@ -309,7 +319,7 @@ class SequentialFeatureSelector(SelectorMixin, MetaEstimatorMixin, BaseEstimator
+                 estimator,
+                 X_new,
+                 y,
+-                cv=self.cv,
++                cv=cv,
+                 scoring=self.scoring,
+                 n_jobs=self.n_jobs,
+             ).mean()

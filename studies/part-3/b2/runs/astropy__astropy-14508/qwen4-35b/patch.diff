@@ -1,0 +1,47 @@
+diff --git a/astropy/io/fits/card.py b/astropy/io/fits/card.py
+index 118bfced8..af62fa4a8 100644
+--- a/astropy/io/fits/card.py
++++ b/astropy/io/fits/card.py
+@@ -1299,7 +1299,30 @@ def _format_value(value):
+ 
+ def _format_float(value):
+     """Format a floating number to make sure it gets the decimal point."""
+-    value_str = f"{value:.16G}"
++
++    # Numpy scalars are converted to Python floats first, since their
++    # representation depends on the numpy version and is not valid FITS.
++    if isinstance(value, np.floating):
++        value = float(value)
++
++    # Use the shortest representation of the number that still round-trips
++    # (ie. the one ``repr()`` gives) instead of a fixed precision one.  A
++    # fixed precision may needlessly use up more of the 20 characters
++    # available for the value in a card image, which in turn can force the
++    # comment to be truncated (see gh-14469).
++    value_str = repr(value)
++
++    # If that representation does not fit in the value field fall back on a
++    # fixed precision one (which may itself still be too long and hence get
++    # truncated further down).
++    if len(value_str) > 20:
++        value_str = f"{value:.16G}"
++
++    # Python uses a lowercase 'e' to denote the exponent whereas FITS uses an
++    # uppercase 'E'; also, unlike Python, a value without an exponent must
++    # contain a decimal point to be recognized as a floating point number.
++    value_str = value_str.replace("e", "E")
++
+     if "." not in value_str and "E" not in value_str:
+         value_str += ".0"
+     elif "E" in value_str:
+diff --git a/docs/changes/io.fits/14469.bugfix.rst b/docs/changes/io.fits/14469.bugfix.rst
+new file mode 100644
+index 000000000..501658aec
+--- /dev/null
++++ b/docs/changes/io.fits/14469.bugfix.rst
+@@ -0,0 +1,4 @@
++When creating a ``Card`` with a floating point value, the shortest
++representation of the value that still round-trips is now used instead of a
++fixed 16 significant digits one.  This avoids unnecessarily using up space in
++the card image, which could otherwise force the comment to be truncated.
+\ No newline at end of file

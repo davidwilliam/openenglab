@@ -1,0 +1,435 @@
+[
+ {
+  "id": "django__django-12741",
+  "changed": [
+   "django/core/management/commands/flush.py:Command.handle",
+   "django/db/backends/base/operations.py:BaseDatabaseOperations.execute_sql_flush"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "astropy__astropy-14508",
+  "changed": [
+   "astropy/io/fits/card.py:_format_float"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-13809",
+  "changed": [
+   "django/core/management/commands/runserver.py:Command.add_arguments",
+   "django/core/management/commands/runserver.py:Command.inner_run"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "sympy__sympy-24066",
+  "changed": [
+   "sympy/physics/units/unitsystem.py:UnitSystem._collect_factor_and_dimension"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "pydata__xarray-6599",
+  "changed": [
+   "xarray/core/computation.py:_ensure_numeric"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-11299",
+  "changed": [
+   "django/db/models/sql/query.py:Query._add_q"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "sympy__sympy-23413",
+  "changed": [
+   "sympy/polys/matrices/normalforms.py:_hermite_normal_form"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-15278",
+  "changed": [
+   "django/db/backends/sqlite3/schema.py:DatabaseSchemaEditor.add_field"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "sympy__sympy-11618",
+  "changed": [
+   "sympy/geometry/point.py:Point.distance"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "sphinx-doc__sphinx-9367",
+  "changed": [
+   "sphinx/pycode/ast.py:_UnparseVisitor.visit_Tuple"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "pylint-dev__pylint-7080",
+  "changed": [
+   "pylint/lint/expand_modules.py:_is_ignored_file"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-10097",
+  "changed": [],
+  "added": [],
+  "removed": [],
+  "outside_functions": [
+   "django/core/validators.py"
+  ],
+  "nonpython": []
+ },
+ {
+  "id": "scikit-learn__scikit-learn-25973",
+  "changed": [
+   "sklearn/feature_selection/_sequential.py:SequentialFeatureSelector.fit",
+   "sklearn/feature_selection/_sequential.py:SequentialFeatureSelector._get_best_new_feature_score"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [
+   "sklearn/feature_selection/_sequential.py"
+  ],
+  "nonpython": []
+ },
+ {
+  "id": "sphinx-doc__sphinx-8056",
+  "changed": [
+   "sphinx/ext/napoleon/docstring.py:GoogleDocstring._consume_fields",
+   "sphinx/ext/napoleon/docstring.py:GoogleDocstring._parse_parameters_section"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "matplotlib__matplotlib-23412",
+  "changed": [
+   "lib/matplotlib/patches.py:Patch.draw"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "astropy__astropy-13236",
+  "changed": [
+   "astropy/table/table.py:Table._convert_data_to_col"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-13786",
+  "changed": [
+   "django/db/migrations/operations/models.py:CreateModel.reduce"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "scikit-learn__scikit-learn-14053",
+  "changed": [
+   "sklearn/tree/export.py:export_text"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-12663",
+  "changed": [
+   "django/db/models/sql/query.py:Query.output_field"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-12754",
+  "changed": [
+   "django/db/migrations/autodetector.py:MigrationAutodetector.generate_created_models"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "pytest-dev__pytest-10051",
+  "changed": [
+   "src/_pytest/logging.py:LogCaptureFixture.clear"
+  ],
+  "added": [
+   "src/_pytest/logging.py:LogCaptureHandler.clear"
+  ],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-13128",
+  "changed": [
+   "django/db/models/expressions.py:CombinedExpression.as_sql",
+   "django/db/models/expressions.py:CombinedExpression.resolve_expression",
+   "django/db/models/expressions.py:DurationExpression.as_sql"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-13401",
+  "changed": [
+   "django/db/models/fields/__init__.py:Field.__eq__",
+   "django/db/models/fields/__init__.py:Field.__lt__",
+   "django/db/models/fields/__init__.py:Field.__hash__"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "scikit-learn__scikit-learn-13328",
+  "changed": [
+   "sklearn/linear_model/huber.py:HuberRegressor.fit"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-16315",
+  "changed": [
+   "django/db/models/query.py:QuerySet._check_bulk_create_options",
+   "django/db/models/query.py:QuerySet.bulk_create",
+   "django/db/models/sql/compiler.py:SQLInsertCompiler.as_sql"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "pydata__xarray-4075",
+  "changed": [
+   "xarray/core/weighted.py:Weighted._sum_of_weights"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-15252",
+  "changed": [
+   "django/db/migrations/executor.py:MigrationExecutor.migrate"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "sympy__sympy-22456",
+  "changed": [],
+  "added": [
+   "sympy/codegen/ast.py:String.kwargs",
+   "sympy/codegen/ast.py:String.func"
+  ],
+  "removed": [],
+  "outside_functions": [
+   "sympy/codegen/ast.py"
+  ],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-14855",
+  "changed": [
+   "django/contrib/admin/helpers.py:AdminReadonlyField.get_admin_url"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "matplotlib__matplotlib-25332",
+  "changed": [],
+  "added": [
+   "lib/matplotlib/cbook.py:Grouper.__getstate__",
+   "lib/matplotlib/cbook.py:Grouper.__setstate__"
+  ],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "psf__requests-2931",
+  "changed": [
+   "requests/models.py:RequestEncodingMixin._encode_params",
+   "requests/models.py:PreparedRequest.prepare_url"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "sympy__sympy-15017",
+  "changed": [
+   "sympy/tensor/array/dense_ndim_array.py:ImmutableDenseNDimArray._new"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-11265",
+  "changed": [
+   "django/db/models/sql/query.py:Query.split_exclude",
+   "django/db/models/sql/query.py:Query.trim_start"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "sphinx-doc__sphinx-9229",
+  "changed": [
+   "sphinx/ext/autodoc/__init__.py:ClassDocumenter.get_doc",
+   "sphinx/ext/autodoc/__init__.py:ClassDocumenter.add_content"
+  ],
+  "added": [
+   "sphinx/ext/autodoc/__init__.py:ClassDocumenter.get_variable_comment"
+  ],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-14007",
+  "changed": [
+   "django/db/models/sql/compiler.py:SQLInsertCompiler.execute_sql"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-14915",
+  "changed": [],
+  "added": [
+   "django/forms/models.py:ModelChoiceIteratorValue.__hash__"
+  ],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "sympy__sympy-17655",
+  "changed": [],
+  "added": [
+   "sympy/geometry/point.py:Point.__rmul__"
+  ],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "matplotlib__matplotlib-24570",
+  "changed": [
+   "lib/matplotlib/offsetbox.py:_get_aligned_offsets"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-16116",
+  "changed": [
+   "django/core/management/commands/makemigrations.py:Command.add_arguments",
+   "django/core/management/commands/makemigrations.py:Command.handle"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [],
+  "nonpython": []
+ },
+ {
+  "id": "django__django-11885",
+  "changed": [
+   "django/contrib/admin/utils.py:NestedObjects.related_objects",
+   "django/db/models/deletion.py:Collector.__init__",
+   "django/db/models/deletion.py:Collector.add",
+   "django/db/models/deletion.py:Collector.add_field_update",
+   "django/db/models/deletion.py:Collector.can_fast_delete",
+   "django/db/models/deletion.py:Collector.get_del_batches",
+   "django/db/models/deletion.py:Collector.collect",
+   "django/db/models/deletion.py:Collector.related_objects"
+  ],
+  "added": [],
+  "removed": [],
+  "outside_functions": [
+   "django/db/models/deletion.py"
+  ],
+  "nonpython": []
+ }
+]

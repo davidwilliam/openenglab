@@ -1,0 +1,68 @@
+diff --git a/django/db/backends/mysql/operations.py b/django/db/backends/mysql/operations.py
+index 76ca815765..18e08d386e 100644
+--- a/django/db/backends/mysql/operations.py
++++ b/django/db/backends/mysql/operations.py
+@@ -435,6 +435,10 @@ class DatabaseOperations(BaseDatabaseOperations):
+ 
+     def on_conflict_suffix_sql(self, fields, on_conflict, update_fields, unique_fields):
+         if on_conflict == OnConflict.UPDATE:
++            update_fields = [
++                field.column if hasattr(field, "column") else field
++                for field in update_fields
++            ]
+             conflict_suffix_sql = "ON DUPLICATE KEY UPDATE %(fields)s"
+             # The use of VALUES() is deprecated in MySQL 8.0.20+. Instead, use
+             # aliases for the new row and its columns available in MySQL
+diff --git a/django/db/backends/postgresql/operations.py b/django/db/backends/postgresql/operations.py
+index 62273fc43c..b7bcb4d4ce 100644
+--- a/django/db/backends/postgresql/operations.py
++++ b/django/db/backends/postgresql/operations.py
+@@ -353,6 +353,14 @@ class DatabaseOperations(BaseDatabaseOperations):
+         if on_conflict == OnConflict.IGNORE:
+             return "ON CONFLICT DO NOTHING"
+         if on_conflict == OnConflict.UPDATE:
++            update_fields = [
++                field.column if hasattr(field, "column") else field
++                for field in update_fields
++            ]
++            unique_fields = [
++                field.column if hasattr(field, "column") else field
++                for field in unique_fields
++            ]
+             return "ON CONFLICT(%s) DO UPDATE SET %s" % (
+                 ", ".join(map(self.quote_name, unique_fields)),
+                 ", ".join(
+diff --git a/django/db/backends/sqlite3/operations.py b/django/db/backends/sqlite3/operations.py
+index bb84d52071..8802d8ad0e 100644
+--- a/django/db/backends/sqlite3/operations.py
++++ b/django/db/backends/sqlite3/operations.py
+@@ -417,6 +417,14 @@ class DatabaseOperations(BaseDatabaseOperations):
+             on_conflict == OnConflict.UPDATE
+             and self.connection.features.supports_update_conflicts_with_target
+         ):
++            update_fields = [
++                field.column if hasattr(field, "column") else field
++                for field in update_fields
++            ]
++            unique_fields = [
++                field.column if hasattr(field, "column") else field
++                for field in unique_fields
++            ]
+             return "ON CONFLICT(%s) DO UPDATE SET %s" % (
+                 ", ".join(map(self.quote_name, unique_fields)),
+                 ", ".join(
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index be8580f2c4..6db7a2c10b 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -794,6 +794,10 @@ class QuerySet(AltersData):
+             update_fields,
+             unique_fields,
+         )
++        if on_conflict == OnConflict.UPDATE:
++            update_fields = [opts.get_field(name) for name in update_fields]
++            if unique_fields:
++                unique_fields = [opts.get_field(name) for name in unique_fields]
+         self._for_write = True
+         fields = opts.concrete_fields
+         objs = list(objs)

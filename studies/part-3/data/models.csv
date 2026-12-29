@@ -1,0 +1,7 @@
+model,tasks,resolved,resolved_first_10,median_seconds,quartile_1_seconds,quartile_3_seconds,total_hours,resolved_5_min,resolved_10_min,resolved_20_min,resolved_50_min,reached_limit,empty_patches,sessions_with_summary,resolved_with_summary,resolved_without_summary,summaries,requests,tool_calls,new_input_tokens,cached_input_tokens,output_tokens,reasoning_tokens,max_memory_gb,pod_cost_usd
+muse-glimmer-1.5-30b,40,36,10,616,390,1095,10.94,7,17,31,36,4,0,17,13,23,40,2100,2489,2375622,56657761,722619,0,28.5,1.02
+qwen3-coder-30b,10,5,5,261,190,402,0.87,3,4,5,5,0,0,0,0,5,0,388,378,201731,7241564,79648,0,22.1,0.11
+qwen3.6-27b,10,8,8,385,223,618,1.8,5,7,8,8,0,0,2,0,8,3,393,396,275600,8639031,125787,0,18.8,0.17
+qwen3.6-35b,40,26,8,262,123,388,5.08,18,23,25,26,1,0,17,9,17,39,2523,2591,2060411,65827809,873525,0,23.1,0.56
+qwen3.8-27b,40,31,10,907,432,2663,15.62,4,11,22,31,10,2,19,11,20,33,1884,2142,1585982,44301247,1285999,0,31.7,1.4
+qwen4-35b,40,30,9,1150,502,3001,17.31,6,12,21,30,12,7,27,17,13,100,2376,2918,3116678,54901741,3201659,0,27.2,1.56

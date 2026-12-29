@@ -1,0 +1,45 @@
+diff --git a/xarray/core/computation.py b/xarray/core/computation.py
+index 823cbe02..ff50ef7e 100644
+--- a/xarray/core/computation.py
++++ b/xarray/core/computation.py
+@@ -30,7 +30,7 @@ from .indexes import Index, filter_indexes_from_coords
+ from .merge import merge_attrs, merge_coordinates_without_align
+ from .options import OPTIONS, _get_keep_attrs
+ from .pycompat import is_duck_dask_array
+-from .utils import is_dict_like
++from .utils import is_dict_like, is_scalar
+ from .variable import Variable
+ 
+ if TYPE_CHECKING:
+@@ -1932,15 +1932,25 @@ def _ensure_numeric(data: T_Xarray) -> T_Xarray:
+     """
+     from .dataset import Dataset
+ 
++    def _cfoffset(x: DataArray) -> Any:
++        scalar = x.compute().data[0]
++        if not is_scalar(scalar):
++            # we do not get a scalar back on dask == 2021.04.1
++            scalar = scalar.item()
++        return type(scalar)(1970, 1, 1)
++
+     def to_floatable(x: DataArray) -> DataArray:
+-        if x.dtype.kind in "mM":
++        if x.dtype.kind in "MO":
++            # datetimes (CFIndexes are object type)
++            offset = (
++                np.datetime64("1970-01-01") if x.dtype.kind == "M" else _cfoffset(x)
++            )
+             return x.copy(
+-                data=datetime_to_numeric(
+-                    x.data,
+-                    offset=np.datetime64("1970-01-01"),
+-                    datetime_unit="ns",
+-                ),
++                data=datetime_to_numeric(x.data, offset=offset, datetime_unit="ns"),
+             )
++        elif x.dtype.kind == "m":
++            # timedeltas
++            return duck_array_ops.astype(x, dtype=float)
+         return x
+ 
+     if isinstance(data, Dataset):

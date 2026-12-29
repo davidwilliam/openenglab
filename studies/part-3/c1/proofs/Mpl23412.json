@@ -1,0 +1,23 @@
+{
+ "task": "matplotlib__matplotlib-23412",
+ "function": "lib/matplotlib/patches.py:Patch.draw",
+ "condition": "type(self._dash_pattern[0]) is not int or self._dash_pattern[0] != 0",
+ "assumptions": [
+  "if `type(self._dash_pattern[0]) is not int or self._dash_pattern[0] != 0` is false, then `(0, self._dash_pattern[1])` and `self._dash_pattern` raise nothing, change nothing and are the same value",
+  "then also, reading `cbook._setattr_cm` raises nothing and changes nothing"
+ ],
+ "mutants": [
+  [
+   "_dash_pattern=(self._dash_pattern)",
+   "_dash_pattern=(self._dash_pattern[1])"
+  ],
+  [
+   "if not self.get_visible():",
+   "if self.get_visible():"
+  ],
+  [
+   "self._facecolor if self._facecolor[3] else None",
+   "self._facecolor"
+  ]
+ ]
+}

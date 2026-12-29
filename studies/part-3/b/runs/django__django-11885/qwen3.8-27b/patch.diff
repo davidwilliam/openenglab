@@ -1,0 +1,156 @@
+diff --git a/django/db/models/deletion.py b/django/db/models/deletion.py
+index ae82d26340..34c51088e8 100644
+--- a/django/db/models/deletion.py
++++ b/django/db/models/deletion.py
+@@ -310,7 +310,18 @@ class Collector:
+                     )
+ 
+             # fast deletes
++            #
++            # Queries targeting the same model are combined into a single
++            # DELETE using OR so we don't issue one query per foreign
++            # relationship (e.g. "DELETE FROM entry WHERE created_by_id = %s OR
++            # updated_by_id = %s" instead of two separate queries).
++            combined_queries = {}
+             for qs in self.fast_deletes:
++                if qs.model in combined_queries:
++                    combined_queries[qs.model] |= qs
++                else:
++                    combined_queries[qs.model] = qs
++            for qs in combined_queries.values():
+                 count = qs._raw_delete(using=self.using)
+                 deleted_counter[qs.model._meta.label] += count
+ 
+diff --git a/repro.py b/repro.py
+new file mode 100644
+index 0000000000..4fdc940fe0
+--- /dev/null
++++ b/repro.py
+@@ -0,0 +1,53 @@
++import django
++from django.conf import settings
++
++settings.configure(
++    DATABASES={
++        'default': {
++            'ENGINE': 'django.db.backends.sqlite3',
++            'NAME': ':memory:',
++        }
++    },
++    INSTALLED_APPS=['repro_app'],
++    DEFAULT_AUTO_FIELD='django.db.models.AutoField',
++)
++django.setup()
++
++from django.db import connection
++
++with connection.schema_editor() as se:
++    import importlib
++    for model in ['Person', 'User', 'Entry']:
++        m = getattr(importlib.import_module('repro_app.models'), model)
++        se.create_model(m)
++
++from django.db.models.deletion import Collector
++from repro_app.models import User, Entry, Person
++from django.test.utils import CaptureQueriesContext
++
++
++# User case
++u = User.objects.create()
++Entry.objects.create(created_by=u, updated_by=u)
++collector = Collector(using='default')
++collector.collect([u], source=User, nullable=False)
++print("=== User.delete() fast_deletes ===")
++with CaptureQueriesContext(connection) as ctx:
++    collector.delete()
++for q in ctx.captured_queries:
++    print("  ", q['sql'])
++print("Number of fast-delete queries:", len(ctx.captured_queries))
++print()
++
++# Person M2M self case
++p = Person.objects.create()
++p2 = Person.objects.create()
++p.friends.add(p2)
++collector = Collector(using='default')
++collector.collect([p], source=Person, nullable=False)
++print("=== Person.delete() fast_deletes ===")
++with CaptureQueriesContext(connection) as ctx:
++    collector.delete()
++for q in ctx.captured_queries:
++    print("  ", q['sql'])
++print("Number of fast-delete queries:", len(ctx.captured_queries))
+diff --git a/repro_app/__init__.py b/repro_app/__init__.py
+new file mode 100644
+index 0000000000..e69de29bb2
+diff --git a/repro_app/models.py b/repro_app/models.py
+new file mode 100644
+index 0000000000..8284d3e01d
+--- /dev/null
++++ b/repro_app/models.py
+@@ -0,0 +1,14 @@
++from django.db import models
++
++
++class Person(models.Model):
++    friends = models.ManyToManyField('self')
++
++
++class User(models.Model):
++    pass
++
++
++class Entry(models.Model):
++    created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='created')
++    updated_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='updated')
+diff --git a/tests/delete/tests.py b/tests/delete/tests.py
+index 505fd843d7..9bbb2a0b37 100644
+--- a/tests/delete/tests.py
++++ b/tests/delete/tests.py
+@@ -335,11 +335,13 @@ class DeletionTests(TestCase):
+         batch_size = connection.ops.bulk_batch_size(['pk'], objs)
+         # The related fetches are done in batches.
+         batches = ceil(len(objs) / batch_size)
+-        # One query for Avatar.objects.all() and then one related fast delete for
+-        # each batch.
++        # One query for Avatar.objects.all() and one combined fast delete for
++        # the related objects.
+         fetches_to_mem = 1 + batches
+-        # The Avatar objects are going to be deleted in batches of GET_ITERATOR_CHUNK_SIZE
+-        queries = fetches_to_mem + TEST_SIZE // GET_ITERATOR_CHUNK_SIZE
++        # The Avatar objects are going to be deleted in batches of
++        # GET_ITERATOR_CHUNK_SIZE. The related fast deletes are combined into a
++        # single query, so only one delete is needed for the related model.
++        queries = 1 + batches + TEST_SIZE // GET_ITERATOR_CHUNK_SIZE + 1
+         self.assertNumQueries(queries, Avatar.objects.all().delete)
+         self.assertFalse(Avatar.objects.exists())
+ 
+diff --git a/tests/repro_large.py b/tests/repro_large.py
+new file mode 100644
+index 0000000000..2c8af7714b
+--- /dev/null
++++ b/tests/repro_large.py
+@@ -0,0 +1,23 @@
++from django.test.utils import CaptureQueriesContext
++from django.db import connection
++from delete.models import Avatar, S, R, T, U
++from django.db.models.sql.constants import GET_ITERATOR_CHUNK_SIZE
++import math
++from django.db import connections
++
++def show(name, fn):
++    with CaptureQueriesContext(connection) as ctx:
++        fn()
++    print("=== %s ===" % name)
++    for q in ctx.captured_queries:
++        sql = q['sql'].replace('\n', ' ')
++        if 'DELETE' in sql:
++            print("  DELETE:", sql[:120])
++    print("total:", len(ctx.captured_queries))
++    print()
++
++TEST_SIZE = 2000
++objs = [Avatar() for i in range(TEST_SIZE)]
++Avatar.objects.bulk_create(objs)
++
++show("Avatar.objects.all().delete", lambda: Avatar.objects.all().delete())

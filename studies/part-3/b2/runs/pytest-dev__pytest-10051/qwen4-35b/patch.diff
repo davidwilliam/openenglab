@@ -1,0 +1,22 @@
+diff --git a/changelog/9556.bugfix.rst b/changelog/9556.bugfix.rst
+new file mode 100644
+index 000000000..24d127fa2
+--- /dev/null
++++ b/changelog/9556.bugfix.rst
+@@ -0,0 +1 @@
++Fixed :fixture:`caplog` so that :meth:`caplog.get_records() <_pytest.logging.LogCaptureFixture.get_records>` is no longer decoupled from :attr:`caplog.records <_pytest.logging.LogCaptureFixture.records>` after calling :meth:`caplog.clear() <_pytest.logging.LogCaptureFixture.clear>`.
+\ No newline at end of file
+diff --git a/src/_pytest/logging.py b/src/_pytest/logging.py
+index a4f4214b1..63eb8c3aa 100644
+--- a/src/_pytest/logging.py
++++ b/src/_pytest/logging.py
+@@ -440,7 +440,8 @@ class LogCaptureFixture:
+ 
+     def clear(self) -> None:
+         """Reset the list of log records and the captured log text."""
+-        self.handler.reset()
++        self.handler.records.clear()
++        self.handler.stream = StringIO()
+ 
+     def set_level(self, level: Union[int, str], logger: Optional[str] = None) -> None:
+         """Set the level of a logger for the duration of a test.

@@ -1,0 +1,40 @@
+diff --git a/doc/whats-new.rst b/doc/whats-new.rst
+index 447aaf5b..cc45c754 100644
+--- a/doc/whats-new.rst
++++ b/doc/whats-new.rst
+@@ -121,6 +121,12 @@ Bug fixes
+   By `Ryan May <https://github.com/dopplershift>`_.
+ - Fix html repr in untrusted notebooks: fallback to plain text repr. (:pull:`4053`)
+   By `Benoit Bovy <https://github.com/benbovy>`_.
++- Fix :py:meth:`DataArray.weighted` and :py:meth:`Dataset.weighted` reductions
++  (``sum``, ``mean`` and ``sum_of_weights``) with boolean ``weights``. Previously
++  the sum of weights was computed as the logical OR of the mask and the weights
++  (rather than their sum), which yielded a wrong (normalized) result.
++  (:issue:`4074`)
++  By `Justus Magin <https://github.com/keewis>`_.
+ 
+ Documentation
+ ~~~~~~~~~~~~~
+diff --git a/xarray/core/weighted.py b/xarray/core/weighted.py
+index 996d2e4c..c339e01a 100644
+--- a/xarray/core/weighted.py
++++ b/xarray/core/weighted.py
+@@ -142,7 +142,17 @@ class Weighted:
+         # we need to mask data values that are nan; else the weights are wrong
+         mask = da.notnull()
+ 
+-        sum_of_weights = self._reduce(mask, self.weights, dim=dim, skipna=False)
++        # bool -> int, because ``xr.dot([True, True], [True, True])`` -> True
++        # (and not 2); GH4074
++        if self.weights.dtype == bool:
++            sum_of_weights = self._reduce(
++                mask,
++                self.weights.astype(int),
++                dim=dim,
++                skipna=False,
++            )
++        else:
++            sum_of_weights = self._reduce(mask, self.weights, dim=dim, skipna=False)
+ 
+         # 0-weights are not valid
+         valid_weights = sum_of_weights != 0.0

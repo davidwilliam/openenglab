@@ -1,0 +1,64 @@
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index 55b1691166..1b62639060 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -871,8 +871,9 @@ class Model(metaclass=ModelBase):
+             returning_fields = meta.db_returning_fields
+             results = self._do_insert(cls._base_manager, using, fields, returning_fields, raw)
+             if results:
+-                for value, field in zip(results[0], returning_fields):
+-                    setattr(self, field.attname, value)
++                cls._base_manager.using(using)._apply_returned_columns(
++                    [self], returning_fields, [results[0]],
++                )
+         return updated
+ 
+     def _do_update(self, base_qs, using, pk_val, values, update_fields, forced_update):
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index 387deca527..5b06e53596 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -502,10 +502,7 @@ class QuerySet:
+                 returned_columns = self._batched_insert(
+                     objs_with_pk, fields, batch_size, ignore_conflicts=ignore_conflicts,
+                 )
+-                for obj_with_pk, results in zip(objs_with_pk, returned_columns):
+-                    for result, field in zip(results, opts.db_returning_fields):
+-                        if field != opts.pk:
+-                            setattr(obj_with_pk, field.attname, result)
++                self._apply_returned_columns(objs_with_pk, fields, returned_columns)
+                 for obj_with_pk in objs_with_pk:
+                     obj_with_pk._state.adding = False
+                     obj_with_pk._state.db = self.db
+@@ -516,9 +513,8 @@ class QuerySet:
+                 )
+                 if connection.features.can_return_rows_from_bulk_insert and not ignore_conflicts:
+                     assert len(returned_columns) == len(objs_without_pk)
+-                for obj_without_pk, results in zip(objs_without_pk, returned_columns):
+-                    for result, field in zip(results, opts.db_returning_fields):
+-                        setattr(obj_without_pk, field.attname, result)
++                self._apply_returned_columns(objs_without_pk, fields, returned_columns)
++                for obj_without_pk in objs_without_pk:
+                     obj_without_pk._state.adding = False
+                     obj_without_pk._state.db = self.db
+ 
+@@ -1312,6 +1308,19 @@ class QuerySet:
+                 self._insert(item, fields=fields, using=self.db, ignore_conflicts=ignore_conflicts)
+         return inserted_rows
+ 
++    def _apply_returned_columns(self, objs, fields, returned_columns):
++        if not returned_columns:
++            return
++        returning_fields = self.model._meta.db_returning_fields
++        compiler = self.query.get_compiler(using=self.db)
++        converters = compiler.get_converters(
++            [f.get_col(f.model._meta.db_table) for f in returning_fields]
++        )
++        converted_rows = compiler.apply_converters(returned_columns, converters)
++        for obj, row in zip(objs, converted_rows):
++            for value, field in zip(row, returning_fields):
++                setattr(obj, field.attname, value)
++
+     def _chain(self, **kwargs):
+         """
+         Return a copy of the current QuerySet that's ready for another

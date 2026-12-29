@@ -1,0 +1,35 @@
+{
+ "task": "pylint-dev__pylint-7080",
+ "model": "qwen4-35b",
+ "image": "swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-7080@sha256:3389f0d1319ca611d04a209fc30990c131e0bae9acfeb2163938c75ad23479fe",
+ "started": "2026-12-27 11:35:14",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "77d7aa1064123842c8ce0daa091d89f0e06fe322"
+ },
+ "memory": {
+  "size": 24359495600,
+  "size_vram": 24359495600,
+  "context": 65536
+ },
+ "exits": [
+  1,
+  null
+ ],
+ "agent_s": 3001.5,
+ "timed_out": true,
+ "tool_calls": 107,
+ "patch_bytes": 0,
+ "tools_intact": true,
+ "pod_s": 3061.5,
+ "cost": 0.06803,
+ "requests": 74,
+ "refused": 0,
+ "resolved": false
+}

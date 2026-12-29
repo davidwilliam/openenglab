@@ -1,0 +1,35 @@
+diff --git a/django/core/management/commands/makemigrations.py b/django/core/management/commands/makemigrations.py
+index 2e97d9064b..8edf4eb039 100644
+--- a/django/core/management/commands/makemigrations.py
++++ b/django/core/management/commands/makemigrations.py
+@@ -251,7 +251,9 @@ class Command(BaseCommand):
+             if self.update:
+                 self.write_to_last_migration_files(changes)
+             else:
+-                self.write_migration_files(changes)
++                # Write the migrations files to disk unless --check is used,
++                # in which case they are not written.
++                self.write_migration_files(changes, dry_run=check_changes)
+             if check_changes:
+                 sys.exit(1)
+ 
+@@ -327,7 +329,9 @@ class Command(BaseCommand):
+ 
+         self.write_migration_files(new_changes, update_previous_migration_paths)
+ 
+-    def write_migration_files(self, changes, update_previous_migration_paths=None):
++    def write_migration_files(
++        self, changes, update_previous_migration_paths=None, dry_run=False
++    ):
+         """
+         Take a changes dict and write them out as migration files.
+         """
+@@ -347,7 +351,7 @@ class Command(BaseCommand):
+                         self.log("    - %s" % operation.describe())
+                     if self.scriptable:
+                         self.stdout.write(migration_string)
+-                if not self.dry_run:
++                if not dry_run and not self.dry_run:
+                     # Write the migrations file to the disk.
+                     migrations_directory = os.path.dirname(writer.path)
+                     if not directory_created.get(app_label):

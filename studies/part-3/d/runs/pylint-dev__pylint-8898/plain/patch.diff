@@ -1,0 +1,123 @@
+diff --git a/pylint/config/argument.py b/pylint/config/argument.py
+index 30a5fd175..4062458d5 100644
+--- a/pylint/config/argument.py
++++ b/pylint/config/argument.py
+@@ -111,18 +111,113 @@ def _regex_transformer(value: str) -> Pattern[str]:
+         raise argparse.ArgumentTypeError(msg) from e
+ 
+ 
+-def _regexp_csv_transfomer(value: str) -> Sequence[Pattern[str]]:
++def _split_regexp_csv(value: str) -> list[str]:
++    """Split a comma separated list of regular expressions.
++
++    Commas that are part of a regular expression -- inside a
++    parenthesised group, a character class, a ``{...}`` quantifier,
++    a quoted field or escaped with a backslash -- do not separate
++    patterns.  This allows e.g. ``(foo{1,3}),bar{2,4}`` to be
++    parsed as two patterns instead of four fragments.
++    """
++    fields: list[str] = []
++    current: list[str] = []
++    escaped = False
++    in_char_class = False
++    # True while the next character in a character class is still
++    # in the "first position", where ``]`` is a literal.
++    char_class_first = False
++    paren_depth = 0
++    brace_depth = 0
++    quote_char: str | None = None
++
++    def _flush() -> None:
++        field = "".join(current).strip()
++        if field:
++            # Drop the quotes of a well-formed quoted field.
++            if len(field) >= 2 and field[0] == field[-1] and field[0] in "\"'":
++                field = field[1:-1]
++            if field:
++                fields.append(field)
++        current.clear()
++
++    for char in value:
++        if escaped:
++            current.append(char)
++            escaped = False
++            if in_char_class:
++                char_class_first = False
++            continue
++        if char == "\\":
++            current.append(char)
++            escaped = True
++            continue
++        if quote_char is not None:
++            current.append(char)
++            if char == quote_char:
++                quote_char = None
++            continue
++        if in_char_class:
++            current.append(char)
++            if char_class_first:
++                if char != "^":
++                    # A ``]`` in first position is a literal, and any
++                    # other first character ends the first position.
++                    char_class_first = False
++            elif char == "]":
++                in_char_class = False
++            continue
++        if char in "\"'" and not "".join(current).strip():
++            # A quote opening a field groups commas until it closes.
++            quote_char = char
++            current.append(char)
++            continue
++        if char == "," and paren_depth == 0 and brace_depth == 0:
++            _flush()
++            continue
++        if char == "[":
++            in_char_class = True
++            char_class_first = True
++        elif char == "(":
++            paren_depth += 1
++        elif char == ")":
++            paren_depth = max(0, paren_depth - 1)
++        elif char == "{":
++            brace_depth += 1
++        elif char == "}":
++            brace_depth = max(0, brace_depth - 1)
++        current.append(char)
++    _flush()
++    return fields
++
++
++def _regexp_csv_transfomer(
++    value: str | Sequence[str],
++) -> Sequence[Pattern[str]]:
+     """Transforms a comma separated list of regular expressions."""
++    if isinstance(value, (list, tuple)):
++        raw_patterns: Sequence[str | Pattern[str]] = value
++    else:
++        raw_patterns = _split_regexp_csv(value)
+     patterns: list[Pattern[str]] = []
+-    for pattern in _csv_transformer(value):
+-        patterns.append(_regex_transformer(pattern))
++    for pattern in raw_patterns:
++        if isinstance(pattern, Pattern):
++            patterns.append(pattern)
++        else:
++            patterns.append(_regex_transformer(pattern))
+     return patterns
+ 
+ 
+-def _regexp_paths_csv_transfomer(value: str) -> Sequence[Pattern[str]]:
++def _regexp_paths_csv_transfomer(
++    value: str | Sequence[str],
++) -> Sequence[Pattern[str]]:
+     """Transforms a comma separated list of regular expressions paths."""
++    if isinstance(value, (list, tuple)):
++        raw_patterns: Sequence[str] = value
++    else:
++        raw_patterns = _split_regexp_csv(value)
+     patterns: list[Pattern[str]] = []
+-    for pattern in _csv_transformer(value):
++    for pattern in raw_patterns:
+         patterns.append(
+             re.compile(
+                 str(pathlib.PureWindowsPath(pattern)).replace("\\", "\\\\")

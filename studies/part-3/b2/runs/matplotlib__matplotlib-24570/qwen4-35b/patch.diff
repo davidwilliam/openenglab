@@ -1,0 +1,45 @@
+diff --git a/lib/matplotlib/offsetbox.py b/lib/matplotlib/offsetbox.py
+index 3a506543ac..2ea1fe7ab4 100644
+--- a/lib/matplotlib/offsetbox.py
++++ b/lib/matplotlib/offsetbox.py
+@@ -143,7 +143,11 @@ def _get_aligned_offsets(hd_list, height, align="baseline"):
+         Intended total height. If None, the maximum of the heights in *hd_list*
+         is used.
+     align : {'baseline', 'left', 'top', 'right', 'bottom', 'center'}
+-        The alignment anchor of the boxes.
++        The alignment anchor of the boxes.  Which anchors are meaningful
++        depends on the packing direction: 'top'/'bottom' apply to a horizontal
++        packing (i.e., vertical alignment, as used by `.HPacker`), and
++        'left'/'right' to a vertical packing (i.e., horizontal alignment, as
++        used by `.VPacker`).
+ 
+     Returns
+     -------
+@@ -166,10 +170,12 @@ def _get_aligned_offsets(hd_list, height, align="baseline"):
+         descent = max(d for h, d in hd_list)
+         height = height_descent + descent
+         offsets = [0. for h, d in hd_list]
+-    elif align in ["left", "top"]:
++    elif align in ["left", "bottom"]:
++        # Align the leading (low) edges of the boxes.
+         descent = 0.
+         offsets = [d for h, d in hd_list]
+-    elif align in ["right", "bottom"]:
++    elif align in ["right", "top"]:
++        # Align the trailing (high) edges of the boxes.
+         descent = 0.
+         offsets = [height - h + d for h, d in hd_list]
+     elif align == "center":
+@@ -386,7 +392,11 @@ class PackerBase(OffsetBox):
+ 
+         align : {'top', 'bottom', 'left', 'right', 'center', 'baseline'}, \
+ default: 'baseline'
+-            Alignment of boxes.
++            Alignment of boxes.  Which of these is meaningful depends on the
++            packing direction: For the vertical alignment of an `.HPacker`,
++            use 'top', 'bottom', 'center' or 'baseline', and for the
++            horizontal alignment of a `.VPacker`, use 'left', 'right',
++            'center' or 'baseline'.
+ 
+         mode : {'fixed', 'expand', 'equal'}, default: 'fixed'
+             The packing mode.

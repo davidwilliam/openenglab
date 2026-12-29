@@ -1,0 +1,39 @@
+diff --git a/astropy/io/fits/card.py b/astropy/io/fits/card.py
+index 118bfced8..5d4948911 100644
+--- a/astropy/io/fits/card.py
++++ b/astropy/io/fits/card.py
+@@ -1299,6 +1299,34 @@ def _format_value(value):
+ 
+ def _format_float(value):
+     """Format a floating number to make sure it gets the decimal point."""
++    # Try Python's shortest representation first.  This round-trips
++    # exactly and is often much shorter than the ``.16G`` format used
++    # below, e.g. ``0.009125`` instead of ``0.009124999999999999``.
++    # Only use it if it fits in 20 characters; otherwise fall back to
++    # the ``.16G`` format (with truncation) used previously.
++    value_str = str(value)
++    if len(value_str) <= 20 and value_str.lower() not in (
++        "inf",
++        "+inf",
++        "-inf",
++        "nan",
++        "+nan",
++        "-nan",
++    ):
++        value_str = value_str.replace("e", "E")
++        if "." not in value_str and "E" not in value_str:
++            value_str += ".0"
++        elif "E" in value_str:
++            significand, exponent = value_str.split("E")
++            if exponent[0] in ("+", "-"):
++                sign = exponent[0]
++                exponent = exponent[1:]
++            else:
++                sign = ""
++            value_str = f"{significand}E{sign}{int(exponent):02d}"
++        if len(value_str) <= 20:
++            return value_str
++
+     value_str = f"{value:.16G}"
+     if "." not in value_str and "E" not in value_str:
+         value_str += ".0"

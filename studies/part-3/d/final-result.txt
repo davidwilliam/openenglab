@@ -1,0 +1,27 @@
+django__django-15503                 plain:yes   1071s  summaries 1   record:yes   1582s  summaries 1  
+django__django-13449                 plain:yes    914s  summaries 1   record:yes    891s  summaries 1  
+django__django-16263                 plain:no    3001sT summaries 5   record:no    3002sT summaries 4  
+pydata__xarray-3993                  plain:yes    576s  summaries 0   record:yes    572s  summaries 0  
+scikit-learn__scikit-learn-25102     plain:yes   2347s  summaries 3   record:yes   1570s  summaries 1  
+sympy__sympy-16597                   plain:no    1039s  summaries 1   record:no    1370s  summaries 2  
+pylint-dev__pylint-8898              plain:no    1340s  summaries 1   record:no    1278s  summaries 1  
+sympy__sympy-14248                   plain:no    3001sT summaries 3   record:yes   2050s  summaries 2  
+sympy__sympy-13878                   plain:yes   1976s  summaries 2   record:yes   1926s  summaries 2  
+astropy__astropy-14369               plain:no     943s  summaries 1   record:no     897s  summaries 1  
+plain   resolved 5 of 10, total 16206 s, timeouts 2, empty 0, summaries 18
+record  resolved 6 of 10, total 15137 s, timeouts 1, empty 0, summaries 15
+no summary in either session: ['pydata__xarray-3993']
+record never used: ['pydata__xarray-3993']
+BENEFIT PASS time ratio 0.934
+django__django-15503 {'calls': 44, 'entries': 43, 'summaries': 1, 'requests with record': 30, 'faults': []}
+django__django-13449 {'calls': 34, 'entries': 33, 'summaries': 1, 'requests with record': 10, 'faults': []}
+django__django-16263 {'calls': 91, 'entries': 90, 'summaries': 4, 'requests with record': 67, 'faults': []}
+pydata__xarray-3993 {'calls': 34, 'entries': 34, 'summaries': 0, 'requests with record': 0, 'faults': []}
+scikit-learn__scikit-learn-25102 {'calls': 46, 'entries': 45, 'summaries': 1, 'requests with record': 29, 'faults': []}
+sympy__sympy-16597 {'calls': 54, 'entries': 53, 'summaries': 2, 'requests with record': 40, 'faults': []}
+pylint-dev__pylint-8898 {'calls': 51, 'entries': 50, 'summaries': 1, 'requests with record': 29, 'faults': []}
+sympy__sympy-14248 {'calls': 112, 'entries': 111, 'summaries': 2, 'requests with record': 63, 'faults': []}
+sympy__sympy-13878 {'calls': 69, 'entries': 68, 'summaries': 2, 'requests with record': 55, 'faults': []}
+astropy__astropy-14369 {'calls': 30, 'entries': 30, 'summaries': 1, 'requests with record': 19, 'faults': []}
+RELIABILITY PASS
+pods $0.77

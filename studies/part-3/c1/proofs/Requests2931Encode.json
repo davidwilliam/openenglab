@@ -1,0 +1,22 @@
+{
+ "task": "psf__requests-2931",
+ "function": "requests/models.py:RequestEncodingMixin._encode_params",
+ "condition": "isinstance(data, bytes)",
+ "assumptions": [
+  "if `isinstance(data, bytes)` is false where the changed line runs, `to_native_string(data)` raises nothing, changes nothing and returns the value of `data`"
+ ],
+ "mutants": [
+  [
+   "if isinstance(data, (str, bytes)):\n            return data\n",
+   "if isinstance(data, (str, bytes)):\n            return data.encode('utf-8')\n"
+  ],
+  [
+   "if isinstance(data, (str, bytes)):\n            return data\n",
+   "if isinstance(data, (str, bytes)):\n            return data + '&'\n"
+  ],
+  [
+   "if isinstance(data, (str, bytes)):",
+   "if isinstance(data, bytes):"
+  ]
+ ]
+}

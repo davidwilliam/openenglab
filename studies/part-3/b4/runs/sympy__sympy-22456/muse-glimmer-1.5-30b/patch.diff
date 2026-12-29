@@ -1,0 +1,132 @@
+diff --git a/sympy/codegen/ast.py b/sympy/codegen/ast.py
+index a02714b174..9677aefce0 100644
+--- a/sympy/codegen/ast.py
++++ b/sympy/codegen/ast.py
+@@ -895,7 +895,6 @@ class String(Token):
+ 
+     """
+     __slots__ = ('text',)
+-    not_in_args = ['text']
+     is_Atom = True
+ 
+     @classmethod
+@@ -907,6 +906,12 @@ def _construct_text(cls, text):
+     def _sympystr(self, printer, *args, **kwargs):
+         return self.text
+ 
++    @property
++    def free_symbols(self):
++        # ``text`` is a plain ``str``, not a Basic, so it contributes
++        # no free symbols.
++        return set()
++
+ 
+ class QuotedString(String):
+     """ Represents a string which should be printed with quotes. """
+diff --git a/sympy/core/basic.py b/sympy/core/basic.py
+index 346169741a..53e3c91a28 100644
+--- a/sympy/core/basic.py
++++ b/sympy/core/basic.py
+@@ -496,7 +496,12 @@ def atoms(self, *types):
+         if types:
+             result = {node for node in nodes if isinstance(node, types)}
+         else:
+-            result = {node for node in nodes if not node.args}
++            # A node with no Basic args is an atom. This includes
++            # nodes such as String, whose only arg is a plain ``str``
++            # and which should be treated as a leaf.
++            result = {node for node in nodes
++                      if isinstance(node, Basic)
++                      and not any(isinstance(a, Basic) for a in node.args)}
+         return result
+ 
+     @property
+@@ -1570,6 +1575,8 @@ def matches(self, expr, repl_dict=None, old=False):
+         for arg, other_arg in zip(self.args, expr.args):
+             if arg == other_arg:
+                 continue
++            if not isinstance(arg, Basic) or not isinstance(other_arg, Basic):
++                return None
+             if arg.is_Relational:
+                 try:
+                     d = arg.xreplace(d).matches(other_arg, d, old=old)
+@@ -1828,7 +1835,7 @@ def _rewrite(self, pattern, rule, method, **hints):
+         deep = hints.pop('deep', True)
+         if deep:
+             args = [a._rewrite(pattern, rule, method, **hints)
+-                    for a in self.args]
++                    if isinstance(a, Basic) else a for a in self.args]
+         else:
+             args = self.args
+         if not pattern or any(isinstance(self, p) for p in pattern):
+diff --git a/sympy/core/function.py b/sympy/core/function.py
+index b13f5a133c..bd6161a52c 100644
+--- a/sympy/core/function.py
++++ b/sympy/core/function.py
+@@ -3227,7 +3227,8 @@ def count_ops(expr, visual=False):
+                 ops.append(o)
+ 
+             if not a.is_Symbol:
+-                args.extend(a.args)
++                args.extend(arg for arg in a.args
++                            if isinstance(arg, Basic))
+ 
+     elif isinstance(expr, Dict):
+         ops = [count_ops(k, visual=visual) +
+@@ -3251,13 +3252,18 @@ def count_ops(expr, visual=False):
+             while args:
+                 a = args.pop()
+ 
+-                if a.args:
++                # Only Basic args are part of the tree; a node whose
++                # args are all non-Basic (e.g. String, whose arg is a
++                # plain ``str``) is a leaf and contributes no ops.
++                basic_args = [arg for arg in a.args
++                              if isinstance(arg, Basic)]
++                if basic_args:
+                     o = Symbol(type(a).__name__.upper())
+                     if a.is_Boolean:
+                         ops.append(o*(len(a.args)-1))
+                     else:
+                         ops.append(o)
+-                    args.extend(a.args)
++                    args.extend(basic_args)
+ 
+     if not ops:
+         if visual:
+diff --git a/sympy/core/traversal.py b/sympy/core/traversal.py
+index caa59b38fd..5a22d80e1e 100644
+--- a/sympy/core/traversal.py
++++ b/sympy/core/traversal.py
+@@ -66,6 +66,11 @@ def _preorder_traversal(self, node, keys):
+                 args = node._argset
+             else:
+                 args = node.args
++            # A plain ``str`` arg (e.g. the ``text`` in ``String``) is
++            # leaf data, not part of the expression tree. Do not yield
++            # or traverse it -- in particular, ``str`` is iterable, so
++            # descending into it would yield its characters.
++            args = [arg for arg in args if not isinstance(arg, str)]
+             if keys:
+                 if keys != True:
+                     args = ordered(args, keys, default=False)
+@@ -164,7 +169,8 @@ def walk(e, *target):
+     if isinstance(e, target):
+         yield e
+         for i in e.args:
+-            yield from walk(i, *target)
++            if not isinstance(i, str):
++                yield from walk(i, *target)
+ 
+ 
+ def bottom_up(rv, F, atoms=False, nonbasic=False):
+@@ -235,6 +241,9 @@ def postorder_traversal(node, keys=None):
+     """
+     if isinstance(node, Basic):
+         args = node.args
++        # A plain ``str`` arg (e.g. the ``text`` in ``String``) is
++        # leaf data, not part of the expression tree.
++        args = [arg for arg in args if not isinstance(arg, str)]
+         if keys:
+             if keys != True:
+                 args = ordered(args, keys, default=False)

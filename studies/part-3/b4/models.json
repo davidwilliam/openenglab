@@ -1,0 +1,19 @@
+{
+ "context": 65536,
+ "output": 16384,
+ "smoke": [
+  "pytest-dev__pytest-7432",
+  "django__django-11179"
+ ],
+ "models": {
+  "muse-glimmer-1.5-30b": {
+   "tag": "p3-muse-glimmer-1.5-30b:latest",
+   "digest": "451f990efdfab804f60af316947cf01ba8b6cad48682ac25dbe65adee6c7b684",
+   "sampling": {
+    "temperature": 1.0,
+    "topP": 0.95,
+    "presencePenalty": 0
+   }
+  }
+ }
+}

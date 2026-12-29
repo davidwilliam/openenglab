@@ -1,0 +1,36 @@
+{
+ "task": "sphinx-doc__sphinx-8056",
+ "model": "qwen4-35b",
+ "image": "swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8056@sha256:c5d72616211c546700776a1d7c2aceac6cb602518faa5f9d46b87a2701d71111",
+ "started": "2026-12-27 13:15:43",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "b7f2698b16b1396c6c83b4d661f13b53d1009f40"
+ },
+ "memory": {
+  "size": 24359495600,
+  "size_vram": 24359495600,
+  "context": 65536
+ },
+ "exits": [
+  1,
+  1,
+  null
+ ],
+ "agent_s": 3001.1,
+ "timed_out": true,
+ "tool_calls": 104,
+ "patch_bytes": 0,
+ "tools_intact": true,
+ "pod_s": 3054.8,
+ "cost": 0.06788,
+ "requests": 90,
+ "refused": 0,
+ "resolved": false
+}

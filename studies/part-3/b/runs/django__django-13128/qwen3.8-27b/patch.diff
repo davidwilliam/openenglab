@@ -1,0 +1,28 @@
+diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py
+index d913658291..cfa2135634 100644
+--- a/django/db/models/expressions.py
++++ b/django/db/models/expressions.py
+@@ -480,6 +480,23 @@ class CombinedExpression(SQLiteNumericMixin, Expression):
+         c.rhs = c.rhs.resolve_expression(query, allow_joins, reuse, summarize, for_save)
+         return c
+ 
++    def _resolve_output_field(self):
++        # If it's not resolvable now, it may need more fields to resolve
++        # later; like when F() - F() crosses the output_field boundary.
++        source_fields = self.get_source_fields()
++        if not source_fields[0] and not source_fields[1]:
++            return
++        if (
++            self.connector == self.SUB and
++            source_fields[0] and
++            source_fields[0].get_internal_type() in
++            {'DateField', 'DateTimeField', 'TimeField'} and
++            source_fields[0].get_internal_type() ==
++            source_fields[1].get_internal_type()
++        ):
++            return fields.DurationField()
++        return super()._resolve_output_field()
++
+ 
+ class DurationExpression(CombinedExpression):
+     def compile(self, side, compiler, connection):

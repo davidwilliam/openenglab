@@ -1,0 +1,45 @@
+diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py
+index f02199d97c..8252414b79 100644
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -1412,13 +1412,34 @@ class SQLInsertCompiler(SQLCompiler):
+             if not self.returning_fields:
+                 return []
+             if self.connection.features.can_return_rows_from_bulk_insert and len(self.query.objs) > 1:
+-                return self.connection.ops.fetch_returned_insert_rows(cursor)
+-            if self.connection.features.can_return_columns_from_insert:
++                rows = self.connection.ops.fetch_returned_insert_rows(cursor)
++                expressions = [
++                    field.get_col(self.query.get_meta().db_table)
++                    for field in self.returning_fields
++                ]
++            elif self.connection.features.can_return_columns_from_insert:
+                 assert len(self.query.objs) == 1
+-                return [self.connection.ops.fetch_returned_insert_columns(cursor, self.returning_params)]
+-            return [(self.connection.ops.last_insert_id(
+-                cursor, self.query.get_meta().db_table, self.query.get_meta().pk.column
+-            ),)]
++                rows = [self.connection.ops.fetch_returned_insert_columns(
++                    cursor, self.returning_params,
++                )]
++                expressions = [
++                    field.get_col(self.query.get_meta().db_table)
++                    for field in self.returning_fields
++                ]
++            else:
++                rows = [(self.connection.ops.last_insert_id(
++                    cursor, self.query.get_meta().db_table,
++                    self.query.get_meta().pk.column,
++                ),)]
++                expressions = [self.query.get_meta().pk.get_col(
++                    self.query.get_meta().db_table,
++                )]
++            return [
++                tuple(row)
++                for row in self.apply_converters(
++                    rows, self.get_converters(expressions),
++                )
++            ]
+ 
+ 
+ class SQLDeleteCompiler(SQLCompiler):

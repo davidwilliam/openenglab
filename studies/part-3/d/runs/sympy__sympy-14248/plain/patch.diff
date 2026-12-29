@@ -1,0 +1,163 @@
+diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py
+index 8253b2f68..508f1bab2 100644
+--- a/sympy/printing/latex.py
++++ b/sympy/printing/latex.py
+@@ -1477,8 +1477,18 @@ def _print_Adjoint(self, expr):
+             return r"%s^\dagger" % self._print(mat)
+ 
+     def _print_MatAdd(self, expr):
+-        terms = list(expr.args)
+-        tex = " + ".join(map(self._print, terms))
++        tex = ""
++        for i, term in enumerate(expr.args):
++            term_tex = self._print(term)
++            if term_tex.startswith('-'):
++                if i == 0:
++                    tex += term_tex
++                else:
++                    tex += " - " + term_tex[1:].lstrip()
++            else:
++                if i != 0:
++                    tex += " + "
++                tex += term_tex
+         return tex
+ 
+     def _print_MatMul(self, expr):
+@@ -1488,6 +1498,9 @@ def parens(x):
+             if isinstance(x, (Add, MatAdd, HadamardProduct)):
+                 return r"\left(%s\right)" % self._print(x)
+             return self._print(x)
++        coeff, matrices = expr.as_coeff_matrices()
++        if coeff == S(-1):
++            return "- " + ' '.join(map(parens, matrices))
+         return ' '.join(map(parens, expr.args))
+ 
+     def _print_Mod(self, expr, exp=None):
+diff --git a/sympy/printing/pretty/pretty.py b/sympy/printing/pretty/pretty.py
+index db24f4c61..296ac2fd8 100644
+--- a/sympy/printing/pretty/pretty.py
++++ b/sympy/printing/pretty/pretty.py
+@@ -819,7 +819,46 @@ def _print_BlockMatrix(self, B):
+         return self._print(B.blocks)
+ 
+     def _print_MatAdd(self, expr):
+-        return self._print_seq(expr.args, None, None, ' + ')
++        from sympy import MatMul
++
++        def pretty_negative(pform, index):
++            """Prepend a minus sign to a pretty form. """
++            if index == 0:
++                if pform.height() > 1:
++                    pform_neg = '- '
++                else:
++                    pform_neg = '-'
++            else:
++                pform_neg = ' - '
++
++            if (pform.binding > prettyForm.NEG
++                or pform.binding == prettyForm.ADD):
++                p = stringPict(*pform.parens())
++            else:
++                p = pform
++            p = stringPict.next(pform_neg, p)
++            return prettyForm(binding=prettyForm.NEG, *p)
++
++        pforms = []
++        for i, term in enumerate(expr.args):
++            coeff_isneg = False
++            if getattr(term, 'is_MatMul', False):
++                coeff, matrices = term.as_coeff_matrices()
++                if coeff.is_Mul:
++                    coeff_isneg = bool(coeff.args and coeff.args[0].is_Number
++                                       and coeff.args[0].is_negative)
++                else:
++                    coeff_isneg = bool(coeff.is_Number and coeff.is_negative)
++            if coeff_isneg:
++                pos_coeff = -coeff
++                if pos_coeff == 1:
++                    positive = MatMul(*matrices, evaluate=False)
++                else:
++                    positive = MatMul(pos_coeff, *matrices, evaluate=False)
++                pforms.append(pretty_negative(self._print(positive), i))
++            else:
++                pforms.append(self._print(term))
++        return prettyForm.__add__(*pforms)
+ 
+     def _print_MatMul(self, expr):
+         args = list(expr.args)
+diff --git a/sympy/printing/str.py b/sympy/printing/str.py
+index 0baefe0f7..4a382689a 100644
+--- a/sympy/printing/str.py
++++ b/sympy/printing/str.py
+@@ -304,6 +304,22 @@ def _print_Mul(self, expr):
+             return sign + '*'.join(a_str) + "/(%s)" % '*'.join(b_str)
+ 
+     def _print_MatMul(self, expr):
++        coeff, matrices = expr.as_coeff_matrices()
++        if coeff.is_Mul:
++            coeff_isneg = bool(coeff.args and coeff.args[0].is_Number
++                               and coeff.args[0].is_negative)
++        else:
++            coeff_isneg = bool(coeff.is_Number and coeff.is_negative)
++        if coeff_isneg:
++            pos_coeff = -coeff
++            if pos_coeff == 1:
++                args = list(matrices)
++            elif pos_coeff.is_Mul:
++                args = list(pos_coeff.args) + list(matrices)
++            else:
++                args = [pos_coeff] + list(matrices)
++            return '-' + '*'.join([self.parenthesize(arg, precedence(expr))
++                for arg in args])
+         return '*'.join([self.parenthesize(arg, precedence(expr))
+             for arg in expr.args])
+ 
+@@ -312,8 +328,23 @@ def _print_HadamardProduct(self, expr):
+             for arg in expr.args])
+ 
+     def _print_MatAdd(self, expr):
+-        return ' + '.join([self.parenthesize(arg, precedence(expr))
+-            for arg in expr.args])
++        PREC = precedence(expr)
++        l = []
++        for term in expr.args:
++            t = self._print(term)
++            if t.startswith('-'):
++                sign = "-"
++                t = t[1:]
++            else:
++                sign = "+"
++            if precedence(term) < PREC:
++                l.extend([sign, "(%s)" % t])
++            else:
++                l.extend([sign, t])
++        sign = l.pop(0)
++        if sign == '+':
++            sign = ""
++        return sign + ' '.join(l)
+ 
+     def _print_NaN(self, expr):
+         return 'nan'
+diff --git a/sympy/printing/tests/test_latex.py b/sympy/printing/tests/test_latex.py
+index 0f07d5e3a..2f5d8f89f 100644
+--- a/sympy/printing/tests/test_latex.py
++++ b/sympy/printing/tests/test_latex.py
+@@ -1710,7 +1710,7 @@ def test_MatrixElement_printing():
+     assert latex(3 * A[0, 0]) == r"3 A_{0, 0}"
+ 
+     F = C[0, 0].subs(C, A - B)
+-    assert latex(F) == r"\left(-1 B + A\right)_{0, 0}"
++    assert latex(F) == r"\left(- B + A\right)_{0, 0}"
+ 
+ 
+ def test_Quaternion_latex_printing():
+diff --git a/sympy/printing/tests/test_str.py b/sympy/printing/tests/test_str.py
+index 884c09d94..a65dc1d34 100644
+--- a/sympy/printing/tests/test_str.py
++++ b/sympy/printing/tests/test_str.py
+@@ -784,4 +784,4 @@ def test_MatrixElement_printing():
+     assert(str(3 * A[0, 0]) == "3*A[0, 0]")
+ 
+     F = C[0, 0].subs(C, A - B)
+-    assert str(F) == "((-1)*B + A)[0, 0]"
++    assert str(F) == "(-B + A)[0, 0]"

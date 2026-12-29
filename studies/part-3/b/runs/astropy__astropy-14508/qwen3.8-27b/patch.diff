@@ -1,0 +1,34 @@
+diff --git a/astropy/io/fits/card.py b/astropy/io/fits/card.py
+index 118bfced8..ef70a840a 100644
+--- a/astropy/io/fits/card.py
++++ b/astropy/io/fits/card.py
+@@ -1314,6 +1314,29 @@ def _format_float(value):
+             sign = ""
+         value_str = f"{significand}E{sign}{int(exponent):02d}"
+ 
++    # Python's str() gives the shortest representation that round-trips back to
++    # the same value.  Prefer it to the .16G form when it is strictly shorter,
++    # which avoids over-expanding values such as 0.009125 into
++    # 0.009124999999999999 and thereby needlessly forcing the comment to be
++    # truncated.  It is only used when the .16G form already fits within the
++    # 20-character limit, so that the truncated canonical form of very large or
++    # very small numbers (which get cut to 15 significant figures) is left
++    # unchanged.
++    str_value = str(value).replace("e", "E")
++    if "." not in str_value and "E" not in str_value:
++        str_value += ".0"
++    elif "E" in str_value:
++        significand, exponent = str_value.split("E")
++        if exponent[0] in ("+", "-"):
++            sign = exponent[0]
++            exponent = exponent[1:]
++        else:
++            sign = ""
++        str_value = f"{significand}E{sign}{int(exponent):02d}"
++
++    if len(str_value) < len(value_str) and len(value_str) <= 20:
++        value_str = str_value
++
+     # Limit the value string to at most 20 characters.
+     str_len = len(value_str)
+ 

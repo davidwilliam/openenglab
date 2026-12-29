@@ -1,0 +1,85 @@
+diff --git a/django/db/migrations/autodetector.py b/django/db/migrations/autodetector.py
+index 30616c0172..36960635a2 100644
+--- a/django/db/migrations/autodetector.py
++++ b/django/db/migrations/autodetector.py
+@@ -508,6 +508,47 @@ class MigrationAutodetector:
+                             self.old_model_keys.add((app_label, model_name))
+                             break
+ 
++    def _get_parent_field_removal_dependencies(self, model_state, field_names):
++        """
++        Return dependencies on the removal of fields from the bases of
++        model_state that have the same name as a field in field_names and
++        are being removed from the base. Creating a model (or adding a
++        field) with such a field before the field is removed from the
++        base would clash with the base's field. All ancestors are checked,
++        not just direct bases.
++        """
++        dependencies = []
++        visited = set()
++        stack = list(model_state.bases)
++        while stack:
++            base = stack.pop()
++            if not (isinstance(base, str) and "." in base):
++                continue
++            base_app_label, base_name = base.split(".", 1)
++            key = (base_app_label, base_name.lower())
++            if key in visited:
++                continue
++            visited.add(key)
++            old_base_name = getattr(self, "renamed_models", {}).get(key, base_name)
++            try:
++                old_base_state = self.from_state.models[base_app_label, old_base_name.lower()]
++            except KeyError:
++                old_base_state = None
++            try:
++                new_base_state = self.to_state.models[base_app_label, base_name.lower()]
++            except KeyError:
++                new_base_state = None
++            if old_base_state is not None and new_base_state is not None:
++                for field_name in field_names:
++                    if (field_name in old_base_state.fields and
++                            field_name not in new_base_state.fields):
++                        dependencies.append((base_app_label, base_name, field_name, False))
++            # Walk up to ancestors via the new state when available.
++            ancestor_state = new_base_state if new_base_state is not None else old_base_state
++            if ancestor_state is not None:
++                stack.extend(ancestor_state.bases)
++        return dependencies
++
+     def generate_created_models(self):
+         """
+         Find all new models (both managed and unmanaged) and make create
+@@ -563,6 +604,14 @@ class MigrationAutodetector:
+                 if isinstance(base, str) and "." in base:
+                     base_app_label, base_name = base.split(".", 1)
+                     dependencies.append((base_app_label, base_name, None, True))
++            # Depend on the removal of fields from bases that clash with
++            # fields of the new model, so that the field is removed from
++            # the base before the new model is created.
++            dependencies.extend(
++                self._get_parent_field_removal_dependencies(
++                    model_state, model_state.fields,
++                )
++            )
+             # Depend on the other end of the primary key if it's a relation
+             if primary_key_rel:
+                 dependencies.append((
+@@ -857,6 +906,17 @@ class MigrationAutodetector:
+         dependencies = []
+         if field.remote_field and field.remote_field.model:
+             dependencies.extend(self._get_dependencies_for_foreign_key(field))
++        # Depend on the removal of a clashing field from a base.
++        try:
++            model_state = self.to_state.models[app_label, model_name]
++        except KeyError:
++            model_state = None
++        if model_state is not None:
++            dependencies.extend(
++                self._get_parent_field_removal_dependencies(
++                    model_state, [field_name],
++                )
++            )
+         # You can't just add NOT NULL fields with no default or fields
+         # which don't allow empty strings as default.
+         time_fields = (models.DateField, models.DateTimeField, models.TimeField)

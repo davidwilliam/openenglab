@@ -1,0 +1,11 @@
+task,resolved_without,resolved_with,seconds_without,seconds_with,reached_limit_without,reached_limit_with,summaries_without,summaries_with,requests_without,requests_with,tool_calls_without,tool_calls_with,read_calls_without,read_calls_with,output_tokens_without,output_tokens_with,target_tests_passed_without,target_tests_passed_with,target_tests_failed_without,target_tests_failed_with
+django__django-15503,1,1,1071.0,1582.2,0,0,1,1,33,51,33,55,10,19,22665,27465,2,2,0,0
+django__django-13449,1,1,913.9,891.3,0,0,1,1,51,40,54,46,19,20,17356,16341,1,1,0,0
+django__django-16263,0,0,3001.0,3001.7,1,1,5,4,113,108,174,117,117,52,37529,41579,0,2,3,1
+pydata__xarray-3993,1,1,575.9,572.0,0,0,0,0,41,40,51,44,19,16,12916,10849,2,2,0,0
+scikit-learn__scikit-learn-25102,1,1,2346.6,1569.5,0,0,3,1,89,52,100,59,39,21,38417,21990,2,2,0,0
+sympy__sympy-16597,0,0,1038.9,1370.2,0,0,1,2,48,66,55,69,16,21,17039,17763,0,0,3,3
+pylint-dev__pylint-8898,0,0,1340.0,1277.7,0,0,1,1,50,61,59,74,24,28,25693,26471,0,0,1,1
+sympy__sympy-14248,0,1,3001.0,2049.6,1,0,3,2,106,101,146,130,72,52,62357,36577,1,2,1,0
+sympy__sympy-13878,1,1,1975.5,1925.5,0,0,2,2,65,70,79,79,11,25,25339,22873,1,1,0,0
+astropy__astropy-14369,0,0,942.7,897.3,0,0,1,1,29,30,39,41,15,17,13676,12263,2,2,1,1

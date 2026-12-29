@@ -1,0 +1,22 @@
+{
+ "task": "pylint-dev__pylint-7080",
+ "function": "pylint/lint/expand_modules.py:_is_ignored_file",
+ "condition": "os.path.normpath(element) != element",
+ "assumptions": [
+  "if `os.path.normpath(element) != element` is false, then `os.path.normpath(element)` raises nothing, changes nothing and returns the value of `element`"
+ ],
+ "mutants": [
+  [
+   "element = os.path.normpath(element)",
+   "element = os.path.basename(element)"
+  ],
+  [
+   "element = os.path.normpath(element)",
+   "element = os.path.normpath(element) + \"/\""
+  ],
+  [
+   "or _is_in_ignore_list_re(element, ignore_list_paths_re)",
+   "or _is_in_ignore_list_re(basename, ignore_list_paths_re)"
+  ]
+ ]
+}

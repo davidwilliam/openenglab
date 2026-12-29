@@ -1,0 +1,38 @@
+{
+ "task": "pylint-dev__pylint-7080",
+ "model": "qwen3.8-27b",
+ "image": "swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-7080@sha256:3389f0d1319ca611d04a209fc30990c131e0bae9acfeb2163938c75ad23479fe",
+ "started": "2026-12-26 10:00:13",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "77d7aa1064123842c8ce0daa091d89f0e06fe322"
+ },
+ "memory": {
+  "size": 21917309254,
+  "size_vram": 21917309254,
+  "context": 65536
+ },
+ "exits": [
+  null
+ ],
+ "agent_s": 3328.6,
+ "timed_out": true,
+ "tool_calls": 82,
+ "patch_bytes": 193,
+ "tools_intact": true,
+ "pod_s": 3409.9,
+ "cost": 0.07578,
+ "requests": 65,
+ "refused": 0,
+ "resolved": false,
+ "applied": "git apply --verbose",
+ "verify_s": 13.16594910621643,
+ "verify_exit": 0,
+ "verify_cost": 0.00114
+}

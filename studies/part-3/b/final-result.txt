@@ -1,0 +1,44 @@
+django__django-12741                 qwen3.8-27b:yes    170s  qwen3.6-35b:yes     81s 
+astropy__astropy-14508               qwen3.8-27b:yes   1478s  qwen3.6-35b:yes    185s 
+django__django-13809                 qwen3.8-27b:yes    410s  qwen3.6-35b:yes    182s 
+sympy__sympy-24066                   qwen3.8-27b:yes    619s  qwen3.6-35b:yes     65s 
+pydata__xarray-6599                  qwen3.8-27b:yes   3001sT qwen3.6-35b:no     741s 
+django__django-11299                 qwen3.8-27b:yes    377s  qwen3.6-35b:yes    269s 
+sympy__sympy-23413                   qwen3.8-27b:yes   2291s  qwen3.6-35b:no    2573s 
+django__django-15278                 qwen3.8-27b:yes    867s  qwen3.6-35b:yes    340s 
+sympy__sympy-11618                   qwen3.8-27b:yes    410s  qwen3.6-35b:yes     81s 
+sphinx-doc__sphinx-9367              qwen3.8-27b:yes    114s  qwen3.6-35b:yes     44s 
+pylint-dev__pylint-7080              qwen3.8-27b:no    3329sT qwen3.6-35b:no     309s 
+django__django-10097                 qwen3.8-27b:yes   1150s  qwen3.6-35b:yes    302s 
+scikit-learn__scikit-learn-25973     qwen3.8-27b:yes    707s  qwen3.6-35b:yes    153s 
+sphinx-doc__sphinx-8056              qwen3.8-27b:no    3002sT qwen3.6-35b:no     638s 
+matplotlib__matplotlib-23412         qwen3.8-27b:yes    320s  qwen3.6-35b:yes    178s 
+astropy__astropy-13236               qwen3.8-27b:yes   1065s  qwen3.6-35b:no     266s 
+django__django-13786                 qwen3.8-27b:yes    235s  qwen3.6-35b:yes    108s 
+scikit-learn__scikit-learn-14053     qwen3.8-27b:yes    221s  qwen3.6-35b:yes     98s 
+django__django-12663                 qwen3.8-27b:no    3002sT qwen3.6-35b:no     262s 
+django__django-12754                 qwen3.8-27b:yes   1483s  qwen3.6-35b:yes    544s 
+pytest-dev__pytest-10051             qwen3.8-27b:yes    947s  qwen3.6-35b:no     122s 
+django__django-13128                 qwen3.8-27b:yes    749s  qwen3.6-35b:yes    263s 
+django__django-13401                 qwen3.8-27b:no    2181s  qwen3.6-35b:yes    255s 
+scikit-learn__scikit-learn-13328     qwen3.8-27b:yes    494s  qwen3.6-35b:yes     61s 
+django__django-16315                 qwen3.8-27b:yes    649s  qwen3.6-35b:yes    646s 
+pydata__xarray-4075                  qwen3.8-27b:yes    603s  qwen3.6-35b:yes    124s 
+django__django-15252                 qwen3.8-27b:no    2550s  qwen3.6-35b:no     333s 
+sympy__sympy-22456                   qwen3.8-27b:yes   3001sT qwen3.6-35b:yes    898s 
+django__django-14855                 qwen3.8-27b:yes    833s  qwen3.6-35b:yes    241s 
+matplotlib__matplotlib-25332         qwen3.8-27b:yes   3002sT qwen3.6-35b:yes    115s 
+psf__requests-2931                   qwen3.8-27b:yes   1247s  qwen3.6-35b:no     154s 
+sympy__sympy-15017                   qwen3.8-27b:no     174s  qwen3.6-35b:no     149s 
+django__django-11265                 qwen3.8-27b:no    3001sT qwen3.6-35b:yes   1764s 
+sphinx-doc__sphinx-9229              qwen3.8-27b:no    3001sT qwen3.6-35b:no    3001sT
+django__django-14007                 qwen3.8-27b:yes   2088s  qwen3.6-35b:yes    505s 
+django__django-14915                 qwen3.8-27b:yes    306s  qwen3.6-35b:yes     63s 
+sympy__sympy-17655                   qwen3.8-27b:yes   3001sT qwen3.6-35b:yes    345s 
+matplotlib__matplotlib-24570         qwen3.8-27b:yes    702s  qwen3.6-35b:no     266s 
+django__django-16116                 qwen3.8-27b:yes    440s  qwen3.6-35b:no     349s 
+django__django-11885                 qwen3.8-27b:no    3002sT qwen3.6-35b:no    1219s 
+qwen3.8-27b        resolved 31 of 40, median 907 s, timeouts 10, empty 2
+qwen3.6-35b        resolved 26 of 40, median 262 s, timeouts 1, empty 0
+pods $1.96
+selected qwen3.8-27b PASS (28 of 40 needed)

@@ -1,0 +1,46 @@
+{
+ "context": 65536,
+ "output": 16384,
+ "smoke": [
+  "pytest-dev__pytest-7432",
+  "django__django-11179"
+ ],
+ "models": {
+  "qwen3-coder-30b": {
+   "tag": "p3-qwen3-coder-30b:latest",
+   "digest": "f3cbb8f20aa28cb2436416c62a1ff17865dbe170e457c1e5420c9c030d46f8e7",
+   "sampling": {
+    "temperature": 0.7,
+    "topP": 0.8,
+    "presencePenalty": 0
+   }
+  },
+  "qwen3.6-35b": {
+   "tag": "p3-qwen3.6-35b:latest",
+   "digest": "f989e1f483ae15ea9a81aa4eedf64a6ef00a14dbdde95e0b1fc43bd9bcb1528d",
+   "sampling": {
+    "temperature": 0.6,
+    "topP": 0.95,
+    "presencePenalty": 0
+   }
+  },
+  "qwen3.6-27b": {
+   "tag": "p3-qwen3.6-27b:latest",
+   "digest": "395f6f3e73f79c3f81f7fd8e26109112535b0b2778e7451ccdb49d6a26495302",
+   "sampling": {
+    "temperature": 0.6,
+    "topP": 0.95,
+    "presencePenalty": 0
+   }
+  },
+  "qwen3.8-27b": {
+   "tag": "p3-qwen3.8-27b:latest",
+   "digest": "53038f9960ced79e9d7514681b4939d29656572d20d779357bf1f7af33ba3fdb",
+   "sampling": {
+    "temperature": 1.0,
+    "topP": 0.95,
+    "presencePenalty": 0
+   }
+  }
+ }
+}

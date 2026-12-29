@@ -1,0 +1,22 @@
+{
+ "task": "sphinx-doc__sphinx-9367",
+ "function": "sphinx/pycode/ast.py:_UnparseVisitor.visit_Tuple",
+ "condition": "len(node.elts) == 1",
+ "assumptions": [
+  "testing `node.elts` and testing `len(node.elts) == 0` raise nothing, change nothing and give opposite answers, whenever `len(node.elts) == 1` is false"
+ ],
+ "mutants": [
+  [
+   "if len(node.elts) == 0:",
+   "if len(node.elts) == 2:"
+  ],
+  [
+   "\"(\" + \", \"",
+   "\"(\" + \",\""
+  ],
+  [
+   "elif len(node.elts) == 1:",
+   "elif len(node.elts) >= 1:"
+  ]
+ ]
+}

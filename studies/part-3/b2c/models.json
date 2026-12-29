@@ -1,0 +1,19 @@
+{
+ "context": 65536,
+ "output": 16384,
+ "smoke": [
+  "pytest-dev__pytest-7432",
+  "django__django-11179"
+ ],
+ "models": {
+  "qwen3.8-27b": {
+   "tag": "p3-qwen3.8-27b:latest",
+   "digest": "53038f9960ced79e9d7514681b4939d29656572d20d779357bf1f7af33ba3fdb",
+   "sampling": {
+    "temperature": 1.0,
+    "topP": 0.95,
+    "presencePenalty": 0
+   }
+  }
+ }
+}

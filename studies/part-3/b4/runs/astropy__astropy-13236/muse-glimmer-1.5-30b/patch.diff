@@ -1,0 +1,47 @@
+diff --git a/astropy/table/table.py b/astropy/table/table.py
+index 5afe2127a..88830f5a2 100644
+--- a/astropy/table/table.py
++++ b/astropy/table/table.py
+@@ -1239,13 +1239,6 @@ class Table:
+                                 f'{fully_qualified_name} '
+                                 'did not return a valid mixin column')
+ 
+-        # Structured ndarray gets viewed as a mixin unless already a valid
+-        # mixin class
+-        if (not isinstance(data, Column) and not data_is_mixin
+-                and isinstance(data, np.ndarray) and len(data.dtype) > 1):
+-            data = data.view(NdarrayMixin)
+-            data_is_mixin = True
+-
+         # Get the final column name using precedence.  Some objects may not
+         # have an info attribute. Also avoid creating info as a side effect.
+         if not name:
+diff --git a/astropy/utils/metadata.py b/astropy/utils/metadata.py
+index a2b5ee38f..a4472e4c0 100644
+--- a/astropy/utils/metadata.py
++++ b/astropy/utils/metadata.py
+@@ -63,6 +63,24 @@ def common_dtype(arrs):
+         tme._incompat_types = incompat_types
+         raise tme
+ 
++    # Structured dtypes lose their field names when reduced to
++    # ``dtype.str`` (e.g. ``'|V12'``), so find the common structured
++    # dtype explicitly via ``np.result_type``.
++    if any(dtype(arr).names is not None for arr in arrs):
++        if not all(dtype(arr).names is not None for arr in arrs):
++            incompat_types = [dtype(arr).name for arr in arrs]
++            tme = MergeConflictError(f'Arrays have incompatible types {incompat_types}')
++            tme._incompat_types = incompat_types
++            raise tme
++        try:
++            common = np.result_type(*[dtype(arr) for arr in arrs])
++        except Exception as err:
++            incompat_types = [dtype(arr).name for arr in arrs]
++            tme = MergeConflictError(f'Arrays have incompatible types {incompat_types}')
++            tme._incompat_types = incompat_types
++            raise tme from err
++        return common
++
+     arrs = [np.empty(1, dtype=dtype(arr)) for arr in arrs]
+ 
+     # For string-type arrays need to explicitly fill in non-zero

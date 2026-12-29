@@ -1,0 +1,19 @@
+{
+ "task": "django__django-15252",
+ "function": "django/db/migrations/executor.py:MigrationExecutor.migrate",
+ "condition": "plan == []",
+ "mutants": [
+  [
+   "all_forwards = all(not backwards",
+   "all_forwards = any(not backwards"
+  ],
+  [
+   "if plan is None:",
+   "if plan is not None:"
+  ],
+  [
+   "self._migrate_all_backwards(plan, full_plan, fake=fake)",
+   "self._migrate_all_backwards(plan, full_plan, fake=True)"
+  ]
+ ]
+}

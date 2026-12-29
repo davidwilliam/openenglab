@@ -1,0 +1,17 @@
+diff --git a/xarray/core/weighted.py b/xarray/core/weighted.py
+index 996d2e4c..0cc7bbd2 100644
+--- a/xarray/core/weighted.py
++++ b/xarray/core/weighted.py
+@@ -107,6 +107,12 @@ class Weighted:
+             )
+ 
+         self.obj = obj
++
++        # cast boolean weights to a numeric dtype so that the internal
++        # reductions (which use ``dot``) don't collapse to a boolean result
++        if weights.dtype == bool:
++            weights = weights.astype(int)
++
+         self.weights = weights
+ 
+     @staticmethod

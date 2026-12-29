@@ -1,0 +1,22 @@
+{
+ "task": "sympy__sympy-15017",
+ "function": "sympy/tensor/array/dense_ndim_array.py:ImmutableDenseNDimArray._new",
+ "condition": "not shape",
+ "assumptions": [
+  "if `shape` is not empty, `functools.reduce(lambda x, y: x * y, shape)` and the same call with the initial value 1 end in the same way"
+ ],
+ "mutants": [
+  [
+   "shape, 1)",
+   "shape, 2)"
+  ],
+  [
+   "shape, 1)",
+   "shape, 0)"
+  ],
+  [
+   "self._rank = len(shape)",
+   "self._rank = len(shape) + 1"
+  ]
+ ]
+}

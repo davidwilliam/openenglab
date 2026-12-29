@@ -1,0 +1,23 @@
+{
+ "task": "matplotlib__matplotlib-24570",
+ "function": "lib/matplotlib/offsetbox.py:_get_aligned_offsets",
+ "condition": "align in ['top', 'bottom']",
+ "assumptions": [
+  "if `align in ['top', 'bottom']` is false, the tests `align in ['left', 'top']` and `align in ['left', 'bottom']` raise nothing, change nothing and agree",
+  "the same for `align in ['right', 'bottom']` and `align in ['right', 'top']`"
+ ],
+ "mutants": [
+  [
+   "[\"left\", \"bottom\"]",
+   "[\"left\", \"center\"]"
+  ],
+  [
+   "[\"right\", \"top\"]",
+   "[\"left\", \"top\"]"
+  ],
+  [
+   "align == \"center\"",
+   "align == \"baseline\""
+  ]
+ ]
+}

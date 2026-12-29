@@ -1,0 +1,38 @@
+{
+ "task": "psf__requests-2931",
+ "model": "muse-glimmer-1.5-30b",
+ "image": "swebench/sweb.eval.x86_64.psf_1776_requests-2931@sha256:705258c23c73d25bc78ed6fa4b14836078d848a64ab9c3ea3032d1d523d7cca4",
+ "started": "2026-12-28 11:35:16",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "bf39b3a48488c8921c8ef8a6447c4db507f62418"
+ },
+ "memory": {
+  "size": 27691795898,
+  "size_vram": 27691795898,
+  "context": 65536
+ },
+ "exits": [
+  0
+ ],
+ "agent_s": 533.7,
+ "timed_out": false,
+ "tool_calls": 37,
+ "patch_bytes": 793,
+ "tools_intact": true,
+ "pod_s": 583.5,
+ "cost": 0.01297,
+ "requests": 37,
+ "refused": 0,
+ "resolved": true,
+ "applied": "git apply --verbose",
+ "verify_s": 8.096435070037842,
+ "verify_exit": 0,
+ "verify_cost": 0.00092
+}

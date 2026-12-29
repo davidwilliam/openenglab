@@ -1,0 +1,38 @@
+{
+ "task": "pydata__xarray-4075",
+ "model": "qwen3.8-27b",
+ "image": "swebench/sweb.eval.x86_64.pydata_1776_xarray-4075@sha256:3d56429d0a07d2b74c0342c12e19f4d7b1510023f87edb6a11cadbfd993de56d",
+ "started": "2026-12-26 17:31:34",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "3bf98cbdbbae631df845ad6b3d3df31beb0cb40f"
+ },
+ "memory": {
+  "size": 19475274064,
+  "size_vram": 19475274064,
+  "context": 65536
+ },
+ "exits": [
+  0
+ ],
+ "agent_s": 602.6,
+ "timed_out": false,
+ "tool_calls": 20,
+ "patch_bytes": 517,
+ "tools_intact": true,
+ "pod_s": 745.0,
+ "cost": 0.01656,
+ "requests": 20,
+ "refused": 0,
+ "resolved": true,
+ "applied": "git apply --verbose",
+ "verify_s": 13.260215044021606,
+ "verify_exit": 0,
+ "verify_cost": 0.00139
+}

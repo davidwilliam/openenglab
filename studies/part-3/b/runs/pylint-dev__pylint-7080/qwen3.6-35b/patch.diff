@@ -1,0 +1,41 @@
+diff --git a/pylint/lint/expand_modules.py b/pylint/lint/expand_modules.py
+index 5cacc037..319dba9f 100755
+--- a/pylint/lint/expand_modules.py
++++ b/pylint/lint/expand_modules.py
+@@ -53,11 +53,16 @@ def _is_ignored_file(
+     ignore_list_paths_re: list[Pattern[str]],
+ ) -> bool:
+     basename = os.path.basename(element)
+-    return (
++    is_ignored = (
+         basename in ignore_list
+         or _is_in_ignore_list_re(basename, ignore_list_re)
+         or _is_in_ignore_list_re(element, ignore_list_paths_re)
+     )
++    if not is_ignored and os.path.isdir(element):
++        # Also check with a trailing slash for directories
++        # This handles patterns like "src/gen/.*$" which won't match "src/gen"
++        is_ignored = _is_in_ignore_list_re(element + os.sep, ignore_list_paths_re)
++    return is_ignored
+ 
+ 
+ def expand_modules(
+diff --git a/tests/lint/unittest_expand_modules.py b/tests/lint/unittest_expand_modules.py
+index 15f72d0c..637873e5 100755
+--- a/tests/lint/unittest_expand_modules.py
++++ b/tests/lint/unittest_expand_modules.py
+@@ -134,11 +134,11 @@ class TestExpandModules(CheckerTestCase):
+         "files_or_modules,expected",
+         [
+             ([__file__], []),
++            # When the input directory matches the ignore-paths pattern (with trailing
++            # slash), the directory itself should be ignored
+             (
+                 [str(Path(__file__).parent)],
+-                [
+-                    init_of_package,
+-                ],
++                [],
+             ),
+         ],
+     )

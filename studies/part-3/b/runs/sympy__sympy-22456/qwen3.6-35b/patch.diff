@@ -1,0 +1,72 @@
+diff --git a/sympy/codegen/ast.py b/sympy/codegen/ast.py
+index a02714b174..5feefc4781 100644
+--- a/sympy/codegen/ast.py
++++ b/sympy/codegen/ast.py
+@@ -895,9 +895,23 @@ class String(Token):
+ 
+     """
+     __slots__ = ('text',)
+-    not_in_args = ['text']
+     is_Atom = True
+ 
++    def matches(self, expr, repl_dict=None, old=False):
++        if self == expr:
++            if repl_dict is None:
++                return dict()
++            return repl_dict.copy()
++
++    def atoms(self, *types):
++        result = {self}
++        if types and not isinstance(self, types):
++            result = set()
++        return result
++
++    def _hashable_content(self):
++        return (self.text,)
++
+     @classmethod
+     def _construct_text(cls, text):
+         if not isinstance(text, str):
+@@ -1861,3 +1875,24 @@ class FunctionCall(Token, Expr):
+ 
+     _construct_name = String
+     _construct_function_args = staticmethod(lambda args: Tuple(*args))
++
++    def atoms(self, *types):
++        result = set()
++        for arg in self.args:
++            if isinstance(arg, Basic):
++                result.update(arg.atoms(*types))
++            elif isinstance(arg, Tuple):
++                # Handle Tuple specially to avoid Basic.atoms() issues with String
++                for tuple_arg in arg.args:
++                    if isinstance(tuple_arg, Basic):
++                        result.update(tuple_arg.atoms(*types))
++        return result
++
++    def _sympyrepr(self, printer, *args, **kwargs):
++        from sympy.printing.printer import printer_context
++        exclude = kwargs.get('exclude', ())
++        values = [getattr(self, k) for k in self.__slots__]
++        return '%s(%s)' % (
++            self.__class__.__name__,
++            ', '.join([printer._repr_dispatch(v, exclude=exclude) for v in values])
++        )
+diff --git a/sympy/core/containers.py b/sympy/core/containers.py
+index 2c6a7721b0..a4fb8d94f8 100644
+--- a/sympy/core/containers.py
++++ b/sympy/core/containers.py
+@@ -106,6 +106,13 @@ def __ne__(self, other):
+     def __hash__(self):
+         return hash(self.args)
+ 
++    def atoms(self, *types):
++        result = set()
++        for arg in self.args:
++            if isinstance(arg, Basic):
++                result.update(arg.atoms(*types))
++        return result
++
+     def _to_mpmath(self, prec):
+         return tuple(a._to_mpmath(prec) for a in self.args)
+ 

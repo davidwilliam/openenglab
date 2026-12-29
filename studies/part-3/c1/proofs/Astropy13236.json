@@ -1,0 +1,20 @@
+{
+ "task": "astropy__astropy-13236",
+ "function": "astropy/table/table.py:Table._convert_data_to_col",
+ "condition": "not isinstance(data, Column) and not data_is_mixin and isinstance(data, np.ndarray) and len(data.dtype) > 1",
+ "assumptions": [],
+ "mutants": [
+  [
+   "        # Get the final column name using precedence.",
+   "        if data_is_mixin and copy:\n            data_is_mixin = False\n        # Get the final column name using precedence."
+  ],
+  [
+   "        if not name:\n",
+   "        if name:\n"
+  ],
+  [
+   "name = data.info.name or default_name",
+   "name = default_name or data.info.name"
+  ]
+ ]
+}

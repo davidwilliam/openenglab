@@ -1,0 +1,38 @@
+{
+ "task": "pydata__xarray-6599",
+ "model": "muse-glimmer-1.5-30b",
+ "image": "swebench/sweb.eval.x86_64.pydata_1776_xarray-6599@sha256:32ffcec37de801f41349c399cbab1a64ade337fdc88249ae2fe8dcf94c6a17d1",
+ "started": "2026-12-28 03:36:28",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "95cfcf194ccdba9b5836ebc5f8baebc825da1726"
+ },
+ "memory": {
+  "size": 27436778938,
+  "size_vram": 27436778938,
+  "context": 65536
+ },
+ "exits": [
+  0
+ ],
+ "agent_s": 683.8,
+ "timed_out": false,
+ "tool_calls": 36,
+ "patch_bytes": 1736,
+ "tools_intact": true,
+ "pod_s": 862.1,
+ "cost": 0.01916,
+ "requests": 34,
+ "refused": 0,
+ "resolved": true,
+ "applied": "git apply --verbose",
+ "verify_s": 15.673901081085205,
+ "verify_exit": 0,
+ "verify_cost": 0.00197
+}

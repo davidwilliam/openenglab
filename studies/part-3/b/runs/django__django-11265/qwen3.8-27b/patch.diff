@@ -1,0 +1,291 @@
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index d69c24419b..b280cf248e 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -1666,6 +1666,14 @@ class Query(BaseExpression):
+             filter_expr = (filter_lhs, OuterRef(filter_rhs.name))
+         # Generate the inner query.
+         query = Query(self.model)
++        # Propagate the annotations and filtered relations from the outer
++        # query to the subquery so that filters referencing them (for example
++        # a FilteredRelation annotation used inside an exclude()) can be
++        # resolved inside the subquery.
++        for alias, annotation in self.annotations.items():
++            query.annotations[alias] = annotation
++        for alias, filtered_relation in self._filtered_relations.items():
++            query._filtered_relations[alias] = filtered_relation.clone()
+         query.add_filter(filter_expr)
+         query.clear_ordering(True)
+         # Try to have as simple as possible subquery -> trim leading joins from
+@@ -2160,7 +2168,20 @@ class Query(BaseExpression):
+         # But the first entry in the query's FROM clause must not be a JOIN.
+         for table in self.alias_map:
+             if self.alias_refcount[table] > 0:
+-                self.alias_map[table] = BaseTable(self.alias_map[table].table_name, table)
++                join = self.alias_map[table]
++                if join.filtered_relation is not None:
++                    # A FilteredRelation's filtering condition is normally
++                    # compiled into the join's ON clause. Demoting the join to
++                    # a BaseTable would drop that clause, so move the
++                    # condition to the WHERE clause instead.
++                    self.where.add(
++                        self.build_filtered_relation_q(
++                            join.filtered_relation.condition,
++                            reuse=set(join.filtered_relation.path),
++                        ),
++                        AND,
++                    )
++                self.alias_map[table] = BaseTable(join.table_name, table)
+                 break
+         self.set_select([f.get_col(select_alias) for f in select_fields])
+         return trimmed_prefix, contains_louter
+diff --git a/repro.py b/repro.py
+new file mode 100644
+index 0000000000..59c5d62ef4
+--- /dev/null
++++ b/repro.py
+@@ -0,0 +1,50 @@
++import django
++from django.conf import settings
++
++settings.configure(
++    DEBUG=True,
++    DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}},
++    INSTALLED_APPS=[
++        'django.contrib.contenttypes',
++        'django.contrib.auth',
++        'tests.filtered_relation',
++    ],
++    USE_TZ=True,
++)
++django.setup()
++
++from django.db.models import Q
++from django.db.models import FilteredRelation
++from django.test.utils import setup_test_environment, teardown_test_environment
++from django.test.runner import DiscoverRunner
++from tests.filtered_relation.models import Author, Book, Editor
++
++setup_test_environment()
++runner = DiscoverRunner(verbosity=0)
++old_config = runner.setup_databases()
++
++author1 = Author.objects.create(name='Alice')
++author2 = Author.objects.create(name='Jane')
++editor_a = Editor.objects.create(name='a')
++editor_b = Editor.objects.create(name='b')
++Book.objects.create(title='Poem by Alice', editor=editor_a, author=author1)
++b1 = Book.objects.create(title='The book by Jane A', editor=editor_b, author=author2)
++b2 = Book.objects.create(title='The book by Jane B', editor=editor_b, author=author2)
++Book.objects.create(title='The book by Alice', editor=editor_a, author=author1)
++author1.favorite_books.add(b1)
++author1.favorite_books.add(b2)
++
++# The issue's query:
++qs = Author.objects.annotate(
++    book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice')),
++).exclude(book_alice__isnull=False)
++print("SQL:", qs.query)
++try:
++    print("RESULT:", list(qs))
++    print("EXPECTED: [author2] i.e. Jane only")
++except Exception:
++    import traceback
++    traceback.print_exc()
++
++runner.teardown_databases(old_config)
++teardown_test_environment()
+diff --git a/repro2.py b/repro2.py
+new file mode 100644
+index 0000000000..3cd5f7e82a
+--- /dev/null
++++ b/repro2.py
+@@ -0,0 +1,24 @@
++import django
++from django.conf import settings
++
++settings.configure(
++    DEBUG=True,
++    DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}},
++    INSTALLED_APPS=[
++        'django.contrib.contenttypes',
++        'tests.filtered_relation',
++    ],
++    USE_TZ=True,
++)
++django.setup()
++
++from django.db.models import Q
++from django.db.models import FilteredRelation
++from tests.filtered_relation.models import Author
++
++qs = Author.objects.annotate(
++    book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice')),
++)
++print("annotations:", qs.query.annotations)
++print("filtered_relations:", qs.query._filtered_relations)
++print("annotation_select:", list(qs.query.annotation_select.keys()))
+diff --git a/repro3.py b/repro3.py
+new file mode 100644
+index 0000000000..5c1efc1862
+--- /dev/null
++++ b/repro3.py
+@@ -0,0 +1,37 @@
++import django
++from django.conf import settings
++
++settings.configure(
++    DEBUG=True,
++    DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}},
++    INSTALLED_APPS=[
++        'django.contrib.contenttypes',
++        'tests.filtered_relation',
++    ],
++    USE_TZ=True,
++)
++django.setup()
++
++from django.db.models import Q
++from django.db.models import FilteredRelation
++from tests.filtered_relation.models import Author
++
++# Patch split_exclude to print state
++from django.db.models.sql.query import Query
++orig = Query.split_exclude
++def debug_split_exclude(self, filter_expr, can_reuse, names_with_path):
++    print("split_exclude called")
++    print("  self.annotations:", self.annotations)
++    print("  self._filtered_relations:", self._filtered_relations)
++    print("  self.annotation_select:", dict(self.annotation_select))
++    return orig(self, filter_expr, can_reuse, names_with_path)
++Query.split_exclude = debug_split_exclude
++
++qs = Author.objects.annotate(
++    book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice')),
++).exclude(book_alice__isnull=False)
++try:
++    print("SQL:", qs.query)
++except Exception:
++    import traceback
++    traceback.print_exc()
+diff --git a/repro4.py b/repro4.py
+new file mode 100644
+index 0000000000..50ec87ce2b
+--- /dev/null
++++ b/repro4.py
+@@ -0,0 +1,44 @@
++import django
++from django.conf import settings
++
++settings.configure(
++    DEBUG=True,
++    DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}},
++    INSTALLED_APPS=[
++        'django.contrib.contenttypes',
++        'django.contrib.auth',
++        'tests.filtered_relation',
++    ],
++    USE_TZ=True,
++)
++django.setup()
++
++from django.db.models import Q
++from django.db.models import FilteredRelation
++from django.db.models.sql.query import Query
++from tests.filtered_relation.models import Author
++
++orig = Query.split_exclude
++def debug_split_exclude(self, filter_expr, can_reuse, names_with_path):
++    query = Query(self.model)
++    for alias, annotation in self.annotations.items():
++        query.annotations[alias] = annotation
++    for alias, filtered_relation in self._filtered_relations.items():
++        query._filtered_relations[alias] = filtered_relation.clone()
++    query.add_filter(filter_expr)
++    query.clear_ordering(True)
++    for k, v in query.alias_map.items():
++        print("  alias_map:", k, "->", v, "join_type=", getattr(v, 'join_type', None),
++              "filtered_relation=", getattr(v, 'filtered_relation', None))
++    print("  refcounts:", dict(query.alias_refcount))
++    tp, cl = query.trim_start(names_with_path)
++    print("  trimmed_prefix:", tp, "contains_louter:", cl)
++    print("  select:", query.select)
++    return orig(self, filter_expr, can_reuse, names_with_path)
++
++Query.split_exclude = debug_split_exclude
++
++qs = Author.objects.annotate(
++    book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice')),
++).exclude(book_alice__isnull=False)
++print("SQL:", qs.query)
+diff --git a/repro5.py b/repro5.py
+new file mode 100644
+index 0000000000..e2c580856c
+--- /dev/null
++++ b/repro5.py
+@@ -0,0 +1,23 @@
++import django
++from django.conf import settings
++
++settings.configure(
++    DEBUG=True,
++    DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}},
++    INSTALLED_APPS=[
++        'django.contrib.contenttypes',
++        'django.contrib.auth',
++        'tests.filtered_relation',
++    ],
++    USE_TZ=True,
++)
++django.setup()
++
++from django.db.models import Q
++from django.db.models import FilteredRelation
++from tests.filtered_relation.models import Author
++
++qs = Author.objects.annotate(
++    book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice')),
++).exclude(book_alice__isnull=False)
++print("SQL:", qs.query)
+diff --git a/repro6.py b/repro6.py
+new file mode 100644
+index 0000000000..60b0b683f0
+--- /dev/null
++++ b/repro6.py
+@@ -0,0 +1,36 @@
++import django
++from django.conf import settings
++
++settings.configure(
++    DEBUG=True,
++    DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}},
++    INSTALLED_APPS=[
++        'django.contrib.contenttypes',
++        'django.contrib.auth',
++        'tests.filtered_relation',
++    ],
++    USE_TZ=True,
++)
++django.setup()
++
++from django.db.models import Q
++from django.db.models import FilteredRelation
++from django.db.models.sql.query import Query
++from tests.filtered_relation.models import Author
++
++orig_trim = Query.trim_start
++def introspect_trim(self, names_with_path):
++    res = orig_trim(self, names_with_path)
++    print("=== after trim_start on subquery ===")
++    for k, v in self.alias_map.items():
++        print("  ", k, "->", type(v).__name__, "refcount=", self.alias_refcount.get(k),
++              "filtered_relation=", getattr(v, 'filtered_relation', None))
++    print("  where:", self.where)
++    print("  select:", self.select)
++    return res
++Query.trim_start = introspect_trim
++
++qs = Author.objects.annotate(
++    book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice')),
++).exclude(book_alice__isnull=False)
++print("SQL:", qs.query)

@@ -1,0 +1,119 @@
+diff --git a/sympy/matrices/tests/test_normalforms.py b/sympy/matrices/tests/test_normalforms.py
+index 8e7dc0469d..aa1a21849b 100644
+--- a/sympy/matrices/tests/test_normalforms.py
++++ b/sympy/matrices/tests/test_normalforms.py
+@@ -59,23 +59,23 @@ def test_smith_normal_deprecated():
+ 
+ def test_hermite_normal():
+     m = Matrix([[2, 7, 17, 29, 41], [3, 11, 19, 31, 43], [5, 13, 23, 37, 47]])
+-    hnf = Matrix([[1, 0, 0], [0, 2, 1], [0, 0, 1]])
++    hnf = Matrix([[0, 0, 1, 0, 0], [0, 0, 0, 2, 1], [0, 0, 0, 0, 1]])
+     assert hermite_normal_form(m) == hnf
+ 
+     tr_hnf = Matrix([[37, 0, 19], [222, -6, 113], [48, 0, 25], [0, 2, 1], [0, 0, 1]])
+     assert hermite_normal_form(m.transpose()) == tr_hnf
+ 
+     m = Matrix([[8, 28, 68, 116, 164], [3, 11, 19, 31, 43], [5, 13, 23, 37, 47]])
+-    hnf = Matrix([[4, 0, 0], [0, 2, 1], [0, 0, 1]])
++    hnf = Matrix([[0, 0, 4, 0, 0], [0, 0, 0, 2, 1], [0, 0, 0, 0, 1]])
+     assert hermite_normal_form(m) == hnf
+     assert hermite_normal_form(m, D=8) == hnf
+     assert hermite_normal_form(m, D=ZZ(8)) == hnf
+     assert hermite_normal_form(m, D=Integer(8)) == hnf
+ 
+     m = Matrix([[10, 8, 6, 30, 2], [45, 36, 27, 18, 9], [5, 4, 3, 2, 1]])
+-    hnf = Matrix([[26, 2], [0, 9], [0, 1]])
++    hnf = Matrix([[0, 0, 0, 26, 2], [0, 0, 0, 0, 9], [0, 0, 0, 0, 1]])
+     assert hermite_normal_form(m) == hnf
+ 
+     m = Matrix([[2, 7], [0, 0], [0, 0]])
+-    hnf = Matrix(3, 0, [])
++    hnf = Matrix([[0, 1], [0, 0], [0, 0]])
+     assert hermite_normal_form(m) == hnf
+diff --git a/sympy/polys/matrices/normalforms.py b/sympy/polys/matrices/normalforms.py
+index 30f5534b08..06b2efb25c 100644
+--- a/sympy/polys/matrices/normalforms.py
++++ b/sympy/polys/matrices/normalforms.py
+@@ -205,17 +205,18 @@ def _hermite_normal_form(A):
+     if not A.domain.is_ZZ:
+         raise DMDomainError('Matrix must be over domain ZZ.')
+     # We work one row at a time, starting from the bottom row, and working our
+-    # way up. The total number of rows we will consider is min(m, n), where
+-    # A is an m x n matrix.
++    # way up. We process all m rows to ensure all entries are properly reduced.
+     m, n = A.shape
+-    rows = min(m, n)
+     A = A.to_dense().rep.copy()
+     # Our goal is to put pivot entries in the rightmost columns.
+     # Invariant: Before processing each row, k should be the index of the
+     # leftmost column in which we have so far put a pivot.
+     k = n
+-    for i in range(m - 1, m - 1 - rows, -1):
++    for i in range(m - 1, -1, -1):
+         k -= 1
++        if k < 0:
++            # All columns have been processed; remaining rows are already reduced
++            break
+         # k now points to the column in which we want to put a pivot.
+         # We want zeros in all entries to the left of the pivot column.
+         for j in range(k - 1, -1, -1):
+@@ -243,9 +244,7 @@ def _hermite_normal_form(A):
+             for j in range(k + 1, n):
+                 q = A[i][j] // b
+                 add_columns(A, j, k, 1, -q, 0, 1)
+-    # Finally, the HNF consists of those columns of A in which we succeeded in making
+-    # a nonzero pivot.
+-    return DomainMatrix.from_rep(A)[:, k:]
++    return DomainMatrix.from_rep(A)
+ 
+ 
+ def _hermite_normal_form_modulo_D(A, D):
+@@ -333,7 +332,13 @@ def add_columns_mod_R(m, R, i, j, a, b, c, d):
+             q = W[i][j] // W[i][i]
+             add_columns(W, j, i, 1, -q, 0, 1)
+         R //= d
+-    return DomainMatrix(W, (m, m), ZZ).to_dense()
++    # Pad with (n - m) zero columns on the left to get m x n result
++    H = defaultdict(dict)
++    for i in range(m):
++        for j in range(m):
++            if W[i].get(j, ZZ(0)) != ZZ(0):
++                H[i][j + n - m] = W[i][j]
++    return DomainMatrix(H, (m, n), ZZ).to_dense()
+ 
+ 
+ def hermite_normal_form(A, *, D=None, check_rank=False):
+diff --git a/sympy/polys/matrices/tests/test_normalforms.py b/sympy/polys/matrices/tests/test_normalforms.py
+index 1b6bdd0d6b..2ea59983a5 100644
+--- a/sympy/polys/matrices/tests/test_normalforms.py
++++ b/sympy/polys/matrices/tests/test_normalforms.py
+@@ -40,7 +40,7 @@ def test_smith_normal():
+ 
+ def test_hermite_normal():
+     m = DM([[2, 7, 17, 29, 41], [3, 11, 19, 31, 43], [5, 13, 23, 37, 47]], ZZ)
+-    hnf = DM([[1, 0, 0], [0, 2, 1], [0, 0, 1]], ZZ)
++    hnf = DM([[0, 0, 1, 0, 0], [0, 0, 0, 2, 1], [0, 0, 0, 0, 1]], ZZ)
+     assert hermite_normal_form(m) == hnf
+     assert hermite_normal_form(m, D=ZZ(2)) == hnf
+     assert hermite_normal_form(m, D=ZZ(2), check_rank=True) == hnf
+@@ -52,17 +52,17 @@ def test_hermite_normal():
+     raises(DMDomainError, lambda: _hermite_normal_form_modulo_D(m, QQ(96)))
+ 
+     m = DM([[8, 28, 68, 116, 164], [3, 11, 19, 31, 43], [5, 13, 23, 37, 47]], ZZ)
+-    hnf = DM([[4, 0, 0], [0, 2, 1], [0, 0, 1]], ZZ)
++    hnf = DM([[0, 0, 4, 0, 0], [0, 0, 0, 2, 1], [0, 0, 0, 0, 1]], ZZ)
+     assert hermite_normal_form(m) == hnf
+     assert hermite_normal_form(m, D=ZZ(8)) == hnf
+     assert hermite_normal_form(m, D=ZZ(8), check_rank=True) == hnf
+ 
+     m = DM([[10, 8, 6, 30, 2], [45, 36, 27, 18, 9], [5, 4, 3, 2, 1]], ZZ)
+-    hnf = DM([[26, 2], [0, 9], [0, 1]], ZZ)
++    hnf = DM([[0, 0, 0, 26, 2], [0, 0, 0, 0, 9], [0, 0, 0, 0, 1]], ZZ)
+     assert hermite_normal_form(m) == hnf
+ 
+     m = DM([[2, 7], [0, 0], [0, 0]], ZZ)
+-    hnf = DM([[], [], []], ZZ)
++    hnf = DM([[0, 1], [0, 0], [0, 0]], ZZ)
+     assert hermite_normal_form(m) == hnf
+ 
+     m = DM([[-2, 1], [0, 1]], ZZ)

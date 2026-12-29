@@ -1,0 +1,38 @@
+{
+ "task": "django__django-11299",
+ "model": "qwen3-coder-30b",
+ "image": "swebench/sweb.eval.x86_64.django_1776_django-11299@sha256:e43ae327b6a8ee64f9bc09c17c0c919ff1ea381fcf69404f32914607daea9590",
+ "started": "2026-12-26 05:37:32",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "0d9003de07959a3bdb3be808fdff098dfa7c7fac"
+ },
+ "memory": {
+  "size": 22079875316,
+  "size_vram": 22079875316,
+  "context": 65536
+ },
+ "exits": [
+  0
+ ],
+ "agent_s": 270.5,
+ "timed_out": false,
+ "tool_calls": 38,
+ "patch_bytes": 2994,
+ "tools_intact": true,
+ "pod_s": 344.8,
+ "cost": 0.00766,
+ "requests": 39,
+ "refused": 0,
+ "resolved": false,
+ "applied": "git apply --verbose",
+ "verify_s": 7.606666803359985,
+ "verify_exit": 0,
+ "verify_cost": 0.00064
+}

@@ -1,0 +1,52 @@
+diff --git a/xarray/core/computation.py b/xarray/core/computation.py
+index 823cbe02..32f8cfd3 100644
+--- a/xarray/core/computation.py
++++ b/xarray/core/computation.py
+@@ -1933,7 +1933,31 @@ def _ensure_numeric(data: T_Xarray) -> T_Xarray:
+     from .dataset import Dataset
+ 
+     def to_floatable(x: DataArray) -> DataArray:
+-        if x.dtype.kind in "mM":
++        # Check if the DataArray has a coordinate with the same name as the dimension
++        # If so, use the coordinate values for the conversion
++        if x.name in x.coords and x.name in x.dims:
++            # Use the coordinate values for the conversion
++            coord = x.coords[x.name]
++            if coord.dtype.kind == "M":
++                # datetime64 coordinate needs offset subtraction
++                return x.copy(
++                    data=datetime_to_numeric(
++                        coord.data,
++                        offset=np.datetime64("1970-01-01"),
++                        datetime_unit="ns",
++                    ),
++                )
++            if coord.dtype.kind == "m":
++                # timedelta64 coordinate can be converted directly without offset
++                return x.copy(
++                    data=datetime_to_numeric(
++                        coord.data,
++                        datetime_unit="ns",
++                    ),
++                )
++        # Fall back to using data values
++        if x.dtype.kind == "M":
++            # datetime64 needs offset subtraction to convert to numeric
+             return x.copy(
+                 data=datetime_to_numeric(
+                     x.data,
+@@ -1941,6 +1965,14 @@ def _ensure_numeric(data: T_Xarray) -> T_Xarray:
+                     datetime_unit="ns",
+                 ),
+             )
++        if x.dtype.kind == "m":
++            # timedelta64 can be converted directly without offset
++            return x.copy(
++                data=datetime_to_numeric(
++                    x.data,
++                    datetime_unit="ns",
++                ),
++            )
+         return x
+ 
+     if isinstance(data, Dataset):

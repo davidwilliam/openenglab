@@ -1,0 +1,36 @@
+diff --git a/astropy/table/table.py b/astropy/table/table.py
+index 5afe2127a..171cbb46f 100644
+--- a/astropy/table/table.py
++++ b/astropy/table/table.py
+@@ -1243,6 +1243,11 @@ class Table:
+         # mixin class
+         if (not isinstance(data, Column) and not data_is_mixin
+                 and isinstance(data, np.ndarray) and len(data.dtype) > 1):
++            warnings.warn("Structured arrays will be stored as Columns instead of "
++                          "NdarrayMixin in a future astropy release. To silence this "
++                          "warning and adopt the new behavior, wrap the structured array "
++                          "in a Column before adding it to the table.",
++                          FutureWarning)
+             data = data.view(NdarrayMixin)
+             data_is_mixin = True
+ 
+diff --git a/astropy/table/tests/test_mixin.py b/astropy/table/tests/test_mixin.py
+index 2fdcd20d8..13fdbc0bd 100644
+--- a/astropy/table/tests/test_mixin.py
++++ b/astropy/table/tests/test_mixin.py
+@@ -712,9 +712,12 @@ def test_ndarray_mixin():
+     d = np.arange(8, dtype='i8').reshape(4, 2).view(NdarrayMixin)
+ 
+     # Add one during initialization and the next as a new column.
+-    t = Table([a], names=['a'])
+-    t['b'] = b
+-    t['c'] = c
++    with pytest.warns(FutureWarning, match='Structured arrays will be stored as Columns'):
++        t = Table([a], names=['a'])
++    with pytest.warns(FutureWarning, match='Structured arrays will be stored as Columns'):
++        t['b'] = b
++    with pytest.warns(FutureWarning, match='Structured arrays will be stored as Columns'):
++        t['c'] = c
+     t['d'] = d
+ 
+     assert isinstance(t['a'], NdarrayMixin)

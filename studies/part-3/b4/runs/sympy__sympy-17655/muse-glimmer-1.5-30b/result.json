@@ -1,0 +1,38 @@
+{
+ "task": "sympy__sympy-17655",
+ "model": "muse-glimmer-1.5-30b",
+ "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-17655@sha256:2c0112dbc185b0d0da1030ceffdb92b7730208caadb2cfbaac8af6ed9fcbddcf",
+ "started": "2026-12-28 13:45:39",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "3a2ef4d6ba8eb05f6a7170c1a638f46b21fed5bf"
+ },
+ "memory": {
+  "size": 26977093050,
+  "size_vram": 26977093050,
+  "context": 65536
+ },
+ "exits": [
+  0
+ ],
+ "agent_s": 1428.8,
+ "timed_out": false,
+ "tool_calls": 78,
+ "patch_bytes": 3846,
+ "tools_intact": true,
+ "pod_s": 1487.7,
+ "cost": 0.03306,
+ "requests": 68,
+ "refused": 0,
+ "resolved": true,
+ "applied": "git apply --verbose",
+ "verify_s": 14.422277212142944,
+ "verify_exit": 0,
+ "verify_cost": 0.00095
+}

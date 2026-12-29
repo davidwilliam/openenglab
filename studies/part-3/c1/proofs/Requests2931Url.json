@@ -1,0 +1,22 @@
+{
+ "task": "psf__requests-2931",
+ "function": "requests/models.py:PreparedRequest.prepare_url",
+ "condition": "isinstance(params, bytes)",
+ "assumptions": [
+  "if `isinstance(params, bytes)` is false, `isinstance(params, (str, bytes))` raises nothing and changes nothing; if it is true, `to_native_string(params)` raises nothing, changes nothing and returns the value of `params`"
+ ],
+ "mutants": [
+  [
+   "if isinstance(params, (str, bytes)):",
+   "if not isinstance(params, (str, bytes)):"
+  ],
+  [
+   "query = enc_params",
+   "query = enc_params + '&'"
+  ],
+  [
+   "enc_params = self._encode_params(params)",
+   "enc_params = self._encode_params(url)"
+  ]
+ ]
+}

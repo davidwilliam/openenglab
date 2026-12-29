@@ -1,0 +1,16 @@
+django__django-12741                 qwen3-coder-30b:yes     75s  qwen3.6-35b:yes     81s  qwen3.6-27b:yes    137s  qwen3.8-27b:yes    170s 
+astropy__astropy-14508               qwen3-coder-30b:no     251s  qwen3.6-35b:yes    185s  qwen3.6-27b:yes    626s  qwen3.8-27b:yes   1478s 
+django__django-13809                 qwen3-coder-30b:no     278s  qwen3.6-35b:yes    182s  qwen3.6-27b:yes    592s  qwen3.8-27b:yes    410s 
+sympy__sympy-24066                   qwen3-coder-30b:yes    173s  qwen3.6-35b:yes     65s  qwen3.6-27b:yes    264s  qwen3.8-27b:yes    619s 
+pydata__xarray-6599                  qwen3-coder-30b:yes    729s  qwen3.6-35b:no     741s  qwen3.6-27b:no    1341s  qwen3.8-27b:yes   3001sT
+django__django-11299                 qwen3-coder-30b:no     270s  qwen3.6-35b:yes    269s  qwen3.6-27b:yes    274s  qwen3.8-27b:yes    377s 
+sympy__sympy-23413                   qwen3-coder-30b:no     525s  qwen3.6-35b:no    2573s  qwen3.6-27b:no    2445s  qwen3.8-27b:yes   2291s 
+django__django-15278                 qwen3-coder-30b:yes    443s  qwen3.6-35b:yes    340s  qwen3.6-27b:yes    497s  qwen3.8-27b:yes    867s 
+sympy__sympy-11618                   qwen3-coder-30b:no     197s  qwen3.6-35b:yes     81s  qwen3.6-27b:yes    209s  qwen3.8-27b:yes    410s 
+sphinx-doc__sphinx-9367              qwen3-coder-30b:yes    187s  qwen3.6-35b:yes     44s  qwen3.6-27b:yes    102s  qwen3.8-27b:yes    114s 
+qwen3.8-27b        resolved 10 of 10, median 515 s, timeouts 1, empty 0
+qwen3.6-35b        resolved 8 of 10, median 183 s, timeouts 0, empty 0
+qwen3.6-27b        resolved 8 of 10, median 385 s, timeouts 0, empty 0
+qwen3-coder-30b    resolved 5 of 10, median 261 s, timeouts 0, empty 0
+pods $0.67
+go on: ['qwen3.8-27b', 'qwen3.6-35b']

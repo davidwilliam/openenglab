@@ -1,0 +1,22 @@
+{
+ "task": "django__django-14855",
+ "function": "django/contrib/admin/helpers.py:AdminReadonlyField.get_admin_url",
+ "condition": "self.model_admin.admin_site.name != 'admin'",
+ "assumptions": [
+  "if the admin site is named 'admin', `reverse(url_name, args=[quote(remote_obj.pk)])` ends in the same way with and without `current_app=self.model_admin.admin_site.name`"
+ ],
+ "mutants": [
+  [
+   "</a>', url, remote_obj)",
+   "</a>', remote_obj, url)"
+  ],
+  [
+   "args=[quote(remote_obj.pk)]",
+   "args=[remote_obj.pk]"
+  ],
+  [
+   "url, remote_obj)",
+   "url, url)"
+  ]
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "seed": 20261228,
+ "order": [
+  "django__django-15503",
+  "django__django-13449",
+  "django__django-16263",
+  "pydata__xarray-3993",
+  "scikit-learn__scikit-learn-25102",
+  "sympy__sympy-16597",
+  "pylint-dev__pylint-8898",
+  "sympy__sympy-14248",
+  "sympy__sympy-13878",
+  "astropy__astropy-14369",
+  "pytest-dev__pytest-6197",
+  "pytest-dev__pytest-5787",
+  "astropy__astropy-13398",
+  "astropy__astropy-13579",
+  "pydata__xarray-6992",
+  "sphinx-doc__sphinx-11510",
+  "sphinx-doc__sphinx-8548",
+  "sphinx-doc__sphinx-7590",
+  "pylint-dev__pylint-4551",
+  "pytest-dev__pytest-10356"
+ ]
+}

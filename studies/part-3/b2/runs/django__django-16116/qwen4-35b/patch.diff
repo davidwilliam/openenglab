@@ -1,0 +1,48 @@
+diff --git a/django/core/management/commands/makemigrations.py b/django/core/management/commands/makemigrations.py
+index 2e97d9064b..bc39797570 100644
+--- a/django/core/management/commands/makemigrations.py
++++ b/django/core/management/commands/makemigrations.py
+@@ -248,6 +248,10 @@ class Command(BaseCommand):
+                 else:
+                     self.log("No changes detected")
+         else:
++            if check_changes:
++                # When only checking for missing migrations, log the changes
++                # that would be written without writing them to disk.
++                self.dry_run = True
+             if self.update:
+                 self.write_to_last_migration_files(changes)
+             else:
+diff --git a/docs/ref/django-admin.txt b/docs/ref/django-admin.txt
+index af27e0afb5..4bfc32c720 100644
+--- a/docs/ref/django-admin.txt
++++ b/docs/ref/django-admin.txt
+@@ -823,7 +823,12 @@ Generate migration files without Django version and timestamp header.
+ .. django-admin-option:: --check
+ 
+ Makes ``makemigrations`` exit with a non-zero status when model changes without
+-migrations are detected.
++migrations are detected. It logs the migrations that would be created but
++doesn't write them to disk.
++
++.. versionchanged:: 4.2
++
++    Before 4.2, the missing migrations were also written to disk.
+ 
+ .. django-admin-option:: --scriptable
+ 
+diff --git a/docs/releases/4.2.txt b/docs/releases/4.2.txt
+index 2520d14361..7b8723e524 100644
+--- a/docs/releases/4.2.txt
++++ b/docs/releases/4.2.txt
+@@ -202,6 +202,10 @@ Migrations
+ 
+ * Migrations now support serialization of ``enum.Flag`` objects.
+ 
++* :djadmin:`makemigrations` with :option:`makemigrations --check` no longer
++  writes the missing migrations to disk. It logs the migrations that would be
++  created and exits with a non-zero status.
++
+ Models
+ ~~~~~~
+ 

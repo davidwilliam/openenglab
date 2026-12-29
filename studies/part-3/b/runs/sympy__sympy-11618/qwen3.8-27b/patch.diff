@@ -1,0 +1,77 @@
+diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py
+index 593048464..3a2a5c78d 100644
+--- a/sympy/geometry/point.py
++++ b/sympy/geometry/point.py
+@@ -762,6 +762,37 @@ def transform(self, matrix):
+         x, y = self.args
+         return Point(*(Matrix(1, 3, [x, y, 1])*matrix).tolist()[0][:2])
+ 
++    def distance(self, p):
++        """The Euclidean distance from self to point p.
++
++        Parameters
++        ==========
++
++        p : Point
++
++        Returns
++        =======
++
++        distance : number or symbolic expression.
++
++        See Also
++        ========
++
++        sympy.geometry.point.Point3D.distance
++
++        Examples
++        ========
++
++        >>> from sympy.geometry import Point2D, Point3D
++        >>> p = Point2D(1, 2)
++        >>> p.distance(Point3D(1, 1, 1))
++        sqrt(2)
++
++        """
++        p = Point3D(p)
++        return sqrt(sum([(a - b)**2 for a, b in zip(
++            Point3D(self).args, p.args)]))
++
+ class Point3D(Point):
+     """A point in a 3-dimensional Euclidean space.
+ 
+@@ -1126,3 +1157,34 @@ def transform(self, matrix):
+         x, y, z = self.args
+         m = Transpose(matrix)
+         return Point3D(*(Matrix(1, 4, [x, y, z, 1])*m).tolist()[0][:3])
++
++    def distance(self, p):
++        """The Euclidean distance from self to point p.
++
++        Parameters
++        ==========
++
++        p : Point
++
++        Returns
++        =======
++
++        distance : number or symbolic expression.
++
++        See Also
++        ========
++
++        sympy.geometry.point.Point2D.distance
++
++        Examples
++        ========
++
++        >>> from sympy.geometry import Point2D, Point3D
++        >>> p = Point3D(1, 2, 3)
++        >>> p.distance(Point2D(1, 1))
++        sqrt(10)
++
++        """
++        p = Point3D(p)
++        return sqrt(sum([(a - b)**2 for a, b in zip(
++            self.args, p.args)]))

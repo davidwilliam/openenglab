@@ -1,0 +1,226 @@
+diff --git a/sklearn/feature_selection/_base.py b/sklearn/feature_selection/_base.py
+index da2185eac..c24b6fc99 100644
+--- a/sklearn/feature_selection/_base.py
++++ b/sklearn/feature_selection/_base.py
+@@ -21,6 +21,18 @@ from ..utils._tags import _safe_tags
+ from ..utils.validation import _check_feature_names_in, check_is_fitted
+ 
+ 
++def _pandas_output_is_configured(estimator):
++    """Return True if pandas output is configured for `estimator`."""
++    try:
++        from ..utils._set_output import _auto_wrap_is_configured, _get_output_config
++
++        if not _auto_wrap_is_configured(estimator):
++            return False
++        return _get_output_config("transform", estimator)["dense"] == "pandas"
++    except Exception:
++        return False
++
++
+ class SelectorMixin(TransformerMixin, metaclass=ABCMeta):
+     """
+     Transformer mixin that performs feature selection given a support mask
+@@ -80,6 +92,10 @@ class SelectorMixin(TransformerMixin, metaclass=ABCMeta):
+         """
+         # note: we use _safe_tags instead of _get_tags because this is a
+         # public Mixin.
++        X_original = X
++        is_dataframe = (
++            hasattr(X, "iloc") and hasattr(X, "dtypes") and hasattr(X, "columns")
++        )
+         X = self._validate_data(
+             X,
+             dtype=None,
+@@ -87,8 +103,30 @@ class SelectorMixin(TransformerMixin, metaclass=ABCMeta):
+             force_all_finite=not _safe_tags(self, key="allow_nan"),
+             reset=False,
+         )
++        if is_dataframe and _pandas_output_is_configured(self):
++            # Preserve per-column dtypes (e.g. float16, category) by
++            # subsetting the original DataFrame instead of the
++            # validated array, which may have been upcast to a common
++            # dtype (e.g. float64). The auto-wrapping in
++            # _SetOutputMixin will then keep this DataFrame (only
++            # updating columns/index) when pandas output is requested.
++            return self._transform_dataframe(X_original)
+         return self._transform(X)
+ 
++    def _transform_dataframe(self, X):
++        """Reduce a DataFrame to the selected features, preserving dtypes."""
++        mask = self.get_support()
++        if not mask.any():
++            warnings.warn(
++                "No features were selected: either the data is"
++                " too noisy or the selection test too strict.",
++                UserWarning,
++            )
++            return X.iloc[:, []]
++        if len(mask) != X.shape[1]:
++            raise ValueError("X has a different shape than during fitting.")
++        return X.iloc[:, np.where(mask)[0]]
++
+     def _transform(self, X):
+         """Reduce X to the selected features."""
+         mask = self.get_support()
+diff --git a/sklearn/utils/_set_output.py b/sklearn/utils/_set_output.py
+index 335773c6a..3b8917588 100644
+--- a/sklearn/utils/_set_output.py
++++ b/sklearn/utils/_set_output.py
+@@ -12,6 +12,7 @@ def _wrap_in_pandas_container(
+     *,
+     columns,
+     index=None,
++    dtypes=None,
+ ):
+     """Create a Pandas DataFrame.
+ 
+@@ -36,6 +37,16 @@ def _wrap_in_pandas_container(
+     index : array-like, default=None
+         Index for data.
+ 
++    dtypes : array-like, dict, or None, default=None
++        Dtypes to use for the output DataFrame when `data_to_wrap` is not
++        already a DataFrame. It can be a mapping from column name to dtype
++        (e.g. a pandas ``Series`` of dtypes indexed by column name), an
++        array-like of dtypes aligned positionally with the output columns,
++        or a single dtype applied to all columns. This is useful for
++        transformers that only subset the input (e.g. feature selectors)
++        so that the dtypes of the selected columns are preserved. If
++        `None` (the default), the dtypes are inferred from `data_to_wrap`.
++
+     Returns
+     -------
+     dataframe : DataFrame
+@@ -59,7 +70,70 @@ def _wrap_in_pandas_container(
+             data_to_wrap.index = index
+         return data_to_wrap
+ 
+-    return pd.DataFrame(data_to_wrap, index=index, columns=columns)
++    df = pd.DataFrame(data_to_wrap, index=index, columns=columns)
++
++    if dtypes is not None:
++        df = _apply_dtypes(df, dtypes)
++
++    return df
++
++
++def _apply_dtypes(df, dtypes):
++    """Apply `dtypes` to `df` when possible, returning a new DataFrame."""
++    # Mapping from column name to dtype (dict or pandas Series).
++    if hasattr(dtypes, "items"):
++        dtype_map = {}
++        for col, dtype in dtypes.items():
++            if col in df.columns:
++                dtype_map[col] = dtype
++        if dtype_map:
++            try:
++                return df.astype(dtype_map)
++            except Exception:
++                # Fall back to applying column-by-column, skipping
++                # conversions that are not possible.
++                for col, dtype in dtype_map.items():
++                    try:
++                        df[col] = df[col].astype(dtype)
++                    except Exception:
++                        pass
++                return df
++        return df
++
++    # Single dtype applied to all columns.
++    if isinstance(dtypes, (str, bytes)) or not hasattr(dtypes, "__iter__"):
++        try:
++            return df.astype(dtypes)
++        except Exception:
++            return df
++
++    dtypes = list(dtypes)
++    if not dtypes:
++        return df
++    if len(dtypes) == 1 and df.shape[1] != 1:
++        # A single dtype for all columns (e.g. passed as a 1-element
++        # sequence by a caller that intends a uniform dtype is ambiguous;
++        # only treat it as uniform if it was not a list of one column's
++        # dtype for a multi-column output - callers passing positional
++        # dtypes for a subset should pass one entry per column).
++        # To avoid silently changing all columns, only apply when the
++        # caller explicitly passed a non-list single value, handled
++        # above. Here, a length mismatch is ignored.
++        return df
++    if len(dtypes) == df.shape[1]:
++        try:
++            return df.astype(dtypes)
++        except Exception:
++            for i, dtype in enumerate(dtypes):
++                try:
++                    df[df.columns[i]] = df[df.columns[i]].astype(dtype)
++                except Exception:
++                    pass
++            return df
++    # Length mismatch: dtypes may describe the full input while the
++    # output is a subset. Without positional alignment information we
++    # cannot safely map them, so leave dtypes as inferred.
++    return df
+ 
+ 
+ def _get_output_config(method, estimator=None):
+@@ -127,13 +201,59 @@ def _wrap_data_with_container(method, data_to_wrap, original_input, estimator):
+         return data_to_wrap
+ 
+     # dense_config == "pandas"
++    # For feature selectors, the output is a subset of the input columns,
++    # so preserve the dtypes of the selected columns from the original
++    # (pandas) input when the transformed data is not already a
++    # DataFrame. This is a safety net: SelectorMixin.transform already
++    # returns a DataFrame subset in this case, but other selectors or
++    # direct calls to this helper benefit from it as well.
++    dtypes = None
++    if not _is_dataframe(data_to_wrap) and _is_dataframe(original_input):
++        dtypes = _get_selector_dtypes(estimator, original_input, data_to_wrap)
++
+     return _wrap_in_pandas_container(
+         data_to_wrap=data_to_wrap,
+         index=getattr(original_input, "index", None),
+         columns=estimator.get_feature_names_out,
++        dtypes=dtypes,
+     )
+ 
+ 
++def _is_dataframe(obj):
++    """Return True if `obj` looks like a pandas DataFrame."""
++    return hasattr(obj, "iloc") and hasattr(obj, "dtypes") and hasattr(obj, "columns")
++
++
++def _get_selector_dtypes(estimator, original_input, data_to_wrap):
++    """Return positional dtypes for a selector's output, or None.
++
++    Only returns dtypes when the estimator exposes a support mask whose
++    selection matches the shape of `data_to_wrap`.
++    """
++    get_support = getattr(estimator, "get_support", None)
++    if not callable(get_support):
++        return None
++    try:
++        mask = get_support()
++    except Exception:
++        return None
++    try:
++        import numpy as np
++
++        mask = np.asarray(mask, dtype=bool)
++        if mask.ndim != 1 or mask.shape[0] != original_input.shape[1]:
++            return None
++        if not hasattr(data_to_wrap, "shape") or data_to_wrap.ndim != 2:
++            return None
++        if data_to_wrap.shape[1] != int(mask.sum()):
++            return None
++        if data_to_wrap.shape[1] == 0:
++            return []
++        return list(original_input.dtypes[mask])
++    except Exception:
++        return None
++
++
+ def _wrap_method_output(f, method):
+     """Wrapper used by `_SetOutputMixin` to automatically wrap methods."""
+ 

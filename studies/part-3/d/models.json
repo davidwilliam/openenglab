@@ -1,0 +1,32 @@
+{
+ "context": 65536,
+ "output": 16384,
+ "dev": [
+  "django__django-10097",
+  "sphinx-doc__sphinx-9229",
+  "django__django-12663",
+  "pylint-dev__pylint-7080"
+ ],
+ "models": {
+  "plain": {
+   "tag": "p3-muse-glimmer-1.5-30b:latest",
+   "digest": "451f990efdfab804f60af316947cf01ba8b6cad48682ac25dbe65adee6c7b684",
+   "sampling": {
+    "temperature": 1.0,
+    "topP": 0.95,
+    "presencePenalty": 0
+   },
+   "record": false
+  },
+  "record": {
+   "tag": "p3-muse-glimmer-1.5-30b:latest",
+   "digest": "451f990efdfab804f60af316947cf01ba8b6cad48682ac25dbe65adee6c7b684",
+   "sampling": {
+    "temperature": 1.0,
+    "topP": 0.95,
+    "presencePenalty": 0
+   },
+   "record": true
+  }
+ }
+}

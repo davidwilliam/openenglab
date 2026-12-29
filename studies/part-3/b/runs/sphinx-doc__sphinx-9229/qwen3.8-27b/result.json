@@ -1,0 +1,38 @@
+{
+ "task": "sphinx-doc__sphinx-9229",
+ "model": "qwen3.8-27b",
+ "image": "swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9229@sha256:63840fa7b92aa018cc9d45344872ebb241951a44c05c41fa8e6a038c28ffb6b8",
+ "started": "2026-12-27 00:25:57",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "023cef0fa70dc85b22d4bd3da59ae9824ee20f6c"
+ },
+ "memory": {
+  "size": 19427105088,
+  "size_vram": 19427105088,
+  "context": 65536
+ },
+ "exits": [
+  null
+ ],
+ "agent_s": 3001.3,
+ "timed_out": true,
+ "tool_calls": 93,
+ "patch_bytes": 2368,
+ "tools_intact": true,
+ "pod_s": 3096.0,
+ "cost": 0.0688,
+ "requests": 83,
+ "refused": 0,
+ "resolved": false,
+ "applied": "git apply --verbose",
+ "verify_s": 8.921144247055054,
+ "verify_exit": 0,
+ "verify_cost": 0.00069
+}

@@ -1,0 +1,22 @@
+{
+ "task": "django__django-12663",
+ "function": "django/db/models/sql/query.py:Query.output_field",
+ "condition": "getattr(self.select[0], 'target', None)",
+ "assumptions": [
+  "where the changed line runs and the condition is false, reading `self.select[0]`, the name `getattr` and `getattr(self.select[0], 'target', None)` raises nothing and changes nothing"
+ ],
+ "mutants": [
+  [
+   "getattr(select, 'target', None) or select.field",
+   "getattr(select, 'target', None) or select.output_field"
+  ],
+  [
+   "getattr(select, 'target', None) or select.field",
+   "getattr(select, 'field', None) or select.field"
+  ],
+  [
+   "select = self.select[0]",
+   "select = self.select[-1]"
+  ]
+ ]
+}

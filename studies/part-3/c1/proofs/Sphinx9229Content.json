@@ -1,0 +1,19 @@
+{
+ "task": "sphinx-doc__sphinx-9229",
+ "function": "sphinx/ext/autodoc/__init__.py:ClassDocumenter.add_content",
+ "condition": "self.doc_as_attr",
+ "mutants": [
+  [
+   "self.doc_as_attr and not",
+   "self.doc_as_attr or not"
+  ],
+  [
+   "if self.doc_as_attr and not self.get_variable_comment():",
+   "if not self.get_variable_comment():"
+  ],
+  [
+   "super().add_content(more_content)",
+   "super().add_content(more_content or StringList([''], source=''))"
+  ]
+ ]
+}

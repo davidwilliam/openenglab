@@ -1,0 +1,25 @@
+diff --git a/src/_pytest/logging.py b/src/_pytest/logging.py
+index a4f4214b1..8160d4406 100644
+--- a/src/_pytest/logging.py
++++ b/src/_pytest/logging.py
+@@ -342,7 +342,7 @@ class LogCaptureHandler(logging_StreamHandler):
+         super().emit(record)
+ 
+     def reset(self) -> None:
+-        self.records = []
++        self.records.clear()
+         self.stream = StringIO()
+ 
+     def handleError(self, record: logging.LogRecord) -> None:
+@@ -694,6 +694,11 @@ class LoggingPlugin:
+             self.report_handler,
+             level=self.log_level,
+         ) as report_handler:
++            # Assign a new list for this phase before resetting, so that
++            # resetting (which clears the list in place) does not clear
++            # the records of previous phases stored in the stash, which
++            # alias the handler's previous list.
++            caplog_handler.records = []
+             caplog_handler.reset()
+             report_handler.reset()
+             item.stash[caplog_records_key][when] = caplog_handler.records

@@ -1,0 +1,56 @@
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index d69c24419b..aa998b4249 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -1666,7 +1666,15 @@ class Query(BaseExpression):
+             filter_expr = (filter_lhs, OuterRef(filter_rhs.name))
+         # Generate the inner query.
+         query = Query(self.model)
++        query._filtered_relations = self._filtered_relations.copy()
+         query.add_filter(filter_expr)
++        # Apply FilteredRelation conditions to the WHERE clause.
++        # This is necessary because the subquery may not have any JOINs,
++        # and the FilteredRelation condition must be in the WHERE clause.
++        for filtered_relation in query._filtered_relations.values():
++            where = query.build_filtered_relation_q(
++                filtered_relation.condition, reuse=set())
++            query.where.add(where, AND)
+         query.clear_ordering(True)
+         # Try to have as simple as possible subquery -> trim leading joins from
+         # the subquery.
+@@ -2126,6 +2134,16 @@ class Query(BaseExpression):
+                 contains_louter = True
+             alias = lookup_tables[trimmed_paths]
+             self.unref_alias(alias)
++        # Don't trim joins that have a filtered_relation - the condition
++        # must remain in the subquery.
++        for i, path in enumerate(all_paths):
++            if path.filtered_relation is not None:
++                # Re-add the aliases that were trimmed before this path.
++                for j in range(i):
++                    alias = lookup_tables[j]
++                    self.ref_alias(alias)
++                trimmed_paths = i
++                break
+         # The path.join_field is a Rel, lets get the other side's field
+         join_field = path.join_field.field
+         # Build the filter prefix.
+diff --git a/tests/filtered_relation/tests.py b/tests/filtered_relation/tests.py
+index 5e85dff16c..b64f0fda21 100644
+--- a/tests/filtered_relation/tests.py
++++ b/tests/filtered_relation/tests.py
+@@ -98,6 +98,14 @@ class FilteredRelationTests(TestCase):
+             [self.author1]
+         )
+ 
++    def test_with_join_exclude(self):
++        self.assertSequenceEqual(
++            Author.objects.annotate(
++                book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice')),
++            ).exclude(book_alice__isnull=False),
++            [self.author2]
++        )
++
+     def test_with_join_and_complex_condition(self):
+         self.assertSequenceEqual(
+             Author.objects.annotate(

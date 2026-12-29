@@ -1,0 +1,6 @@
+name = "PyDiff"
+defaultTargets = ["PyDiff"]
+[[lean_lib]]
+name = "PyDiff"
+[[lean_lib]]
+name = "Patches"

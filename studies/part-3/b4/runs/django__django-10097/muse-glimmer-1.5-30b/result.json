@@ -1,0 +1,38 @@
+{
+ "task": "django__django-10097",
+ "model": "muse-glimmer-1.5-30b",
+ "image": "swebench/sweb.eval.x86_64.django_1776_django-10097@sha256:faf07f1d70370e9a4f76dac2cab0758300018f0eb4346b28aa55ac13630b873a",
+ "started": "2026-12-28 05:19:14",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "d4eb2e5cc340316fa277528044ee35d1ac473dc5"
+ },
+ "memory": {
+  "size": 27736529338,
+  "size_vram": 27736529338,
+  "context": 65536
+ },
+ "exits": [
+  0
+ ],
+ "agent_s": 1077.8,
+ "timed_out": false,
+ "tool_calls": 38,
+ "patch_bytes": 640,
+ "tools_intact": true,
+ "pod_s": 1126.5,
+ "cost": 0.02503,
+ "requests": 32,
+ "refused": 0,
+ "resolved": true,
+ "applied": "git apply --verbose",
+ "verify_s": 216.76219010353088,
+ "verify_exit": 0,
+ "verify_cost": 0.00557
+}

@@ -1,0 +1,190 @@
+diff --git a/django/core/management/commands/makemigrations.py b/django/core/management/commands/makemigrations.py
+index 2e97d9064b..f257e947ba 100644
+--- a/django/core/management/commands/makemigrations.py
++++ b/django/core/management/commands/makemigrations.py
+@@ -248,12 +248,12 @@ class Command(BaseCommand):
+                 else:
+                     self.log("No changes detected")
+         else:
++            if check_changes:
++                sys.exit(1)
+             if self.update:
+                 self.write_to_last_migration_files(changes)
+             else:
+                 self.write_migration_files(changes)
+-            if check_changes:
+-                sys.exit(1)
+ 
+     def write_to_last_migration_files(self, changes):
+         loader = MigrationLoader(connections[DEFAULT_DB_ALIAS])
+diff --git a/reproduce_issue.py b/reproduce_issue.py
+new file mode 100644
+index 0000000000..804ee07cf4
+--- /dev/null
++++ b/reproduce_issue.py
+@@ -0,0 +1,108 @@
++#!/usr/bin/env python
++"""
++Reproduction script for makemigrations --check issue.
++
++The issue: makemigrations --check should NOT write migration files,
++but currently it does write them before exiting with non-zero status.
++"""
++import os
++import shutil
++import sys
++import tempfile
++
++# Setup Django
++os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'tests.settings')
++sys.path.insert(0, '/testbed')
++
++import django
++django.setup()
++
++from django.core.management import call_command
++from django.test.utils import extend_sys_path
++from django.apps import apps
++from django.db.migrations.state import ProjectState
++from django.db.models import TextField
++
++
++def test_makemigrations_check():
++    """Test that makemigrations --check does not write migration files."""
++    
++    # Create a temporary directory for migrations
++    with tempfile.TemporaryDirectory() as temp_dir:
++        # Create a migrations module
++        migrations_dir = os.path.join(temp_dir, 'testapp', 'migrations')
++        os.makedirs(migrations_dir)
++        
++        # Create __init__.py files
++        with open(os.path.join(temp_dir, 'testapp', '__init__.py'), 'w') as f:
++            f.write('')
++        with open(os.path.join(temp_dir, 'testapp', 'migrations', '__init__.py'), 'w') as f:
++            f.write('')
++        
++        # Create a simple app config
++        with open(os.path.join(temp_dir, 'testapp', 'apps.py'), 'w') as f:
++            f.write('''
++from django.apps import AppConfig
++
++class TestappConfig(AppConfig):
++    name = 'testapp'
++''')
++        
++        # Add to sys.path
++        with extend_sys_path([temp_dir]):
++            # Create a simple model that will trigger migration detection
++            with open(os.path.join(temp_dir, 'testapp', 'models.py'), 'w') as f:
++                f.write('''
++from django.db import models
++
++class TestModel(models.Model):
++    name = models.CharField(max_length=100)
++    
++    class Meta:
++        app_label = 'testapp'
++''')
++            
++            # Add testapp to INSTALLED_APPS
++            from django.conf import settings
++            original_apps = list(settings.INSTALLED_APPS)
++            settings.INSTALLED_APPS = list(settings.INSTALLED_APPS) + ['testapp']
++            
++            try:
++                # Reload apps registry
++                from django.apps import apps as apps_registry
++                apps_registry.apps_ready = False
++                apps_registry.app_configs = {}
++                apps_registry.apps_ready = True
++                apps_registry.populate_settings()
++                apps_registry.apps_ready = True
++                
++                # Check if migration files exist before running makemigrations --check
++                migration_files_before = os.listdir(migrations_dir)
++                print(f"Migration files before: {migration_files_before}")
++                
++                # Try to run makemigrations --check
++                # This should NOT create any migration files
++                try:
++                    call_command('makemigrations', '--check', 'testapp', verbosity=0)
++                    print("Command exited with status 0 (no changes detected)")
++                except SystemExit as e:
++                    print(f"Command exited with status {e.code}")
++                
++                # Check if migration files exist after running makemigrations --check
++                migration_files_after = os.listdir(migrations_dir)
++                print(f"Migration files after: {migration_files_after}")
++                
++                if len(migration_files_after) > len(migration_files_before):
++                    print("\nBUG CONFIRMED: makemigrations --check created migration files!")
++                    print("This is the bug - --check should NOT write migration files.")
++                    return False
++                else:
++                    print("\nOK: makemigrations --check did not create migration files.")
++                    return True
++                    
++            finally:
++                settings.INSTALLED_APPS = original_apps
++
++
++if __name__ == '__main__':
++    test_makemigrations_check()
+diff --git a/tests/migrations/test_migrations/0003_modelwithcustombase_unmigratedmodel_and_more.py b/tests/migrations/test_migrations/0003_modelwithcustombase_unmigratedmodel_and_more.py
+new file mode 100644
+index 0000000000..a3a076b853
+--- /dev/null
++++ b/tests/migrations/test_migrations/0003_modelwithcustombase_unmigratedmodel_and_more.py
+@@ -0,0 +1,51 @@
++# Generated by Django 4.2.dev20260813014037 on 2026-12-27 10:26
++
++from django.db import migrations, models
++
++
++class Migration(migrations.Migration):
++
++    dependencies = [
++        ("migrations", "0002_second"),
++    ]
++
++    operations = [
++        migrations.CreateModel(
++            name="ModelWithCustomBase",
++            fields=[
++                (
++                    "id",
++                    models.AutoField(
++                        auto_created=True,
++                        primary_key=True,
++                        serialize=False,
++                        verbose_name="ID",
++                    ),
++                ),
++            ],
++        ),
++        migrations.CreateModel(
++            name="UnmigratedModel",
++            fields=[
++                (
++                    "id",
++                    models.AutoField(
++                        auto_created=True,
++                        primary_key=True,
++                        serialize=False,
++                        verbose_name="ID",
++                    ),
++                ),
++            ],
++        ),
++        migrations.RemoveField(
++            model_name="book",
++            name="author",
++        ),
++        migrations.DeleteModel(
++            name="Author",
++        ),
++        migrations.DeleteModel(
++            name="Book",
++        ),
++    ]

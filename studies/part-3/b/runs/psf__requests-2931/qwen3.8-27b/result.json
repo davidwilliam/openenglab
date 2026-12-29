@@ -1,0 +1,38 @@
+{
+ "task": "psf__requests-2931",
+ "model": "qwen3.8-27b",
+ "image": "swebench/sweb.eval.x86_64.psf_1776_requests-2931@sha256:705258c23c73d25bc78ed6fa4b14836078d848a64ab9c3ea3032d1d523d7cca4",
+ "started": "2026-12-26 22:28:17",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "bf39b3a48488c8921c8ef8a6447c4db507f62418"
+ },
+ "memory": {
+  "size": 19427105088,
+  "size_vram": 19427105088,
+  "context": 65536
+ },
+ "exits": [
+  0
+ ],
+ "agent_s": 1247.2,
+ "timed_out": false,
+ "tool_calls": 58,
+ "patch_bytes": 791,
+ "tools_intact": true,
+ "pod_s": 1303.5,
+ "cost": 0.02897,
+ "requests": 40,
+ "refused": 0,
+ "resolved": true,
+ "applied": "git apply --verbose",
+ "verify_s": 7.917550802230835,
+ "verify_exit": 0,
+ "verify_cost": 0.00093
+}

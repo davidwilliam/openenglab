@@ -1,0 +1,51 @@
+diff --git a/sympy/geometry/entity.py b/sympy/geometry/entity.py
+index ee5c910268..fe6a7b66ac 100755
+--- a/sympy/geometry/entity.py
++++ b/sympy/geometry/entity.py
+@@ -125,12 +125,17 @@ def is_seq_and_not_point(a):
+         return Basic.__new__(cls, *args)
+ 
+     def __radd__(self, a):
+-        """Implementation of reverse add method."""
+-        return a.__add__(self)
++        """Implementation of reverse add method.
++
++        ``a + self`` is computed using ``self``'s own addition so that a
++        scalar ``a`` (which has a lower ``_op_priority``) defers to ``self``
++        instead of recursing back into ``a``.
++        """
++        return self + a
+ 
+     def __rdiv__(self, a):
+         """Implementation of reverse division method."""
+-        return a.__div__(self)
++        return self.__div__(a)
+ 
+     def __repr__(self):
+         """String representation of a GeometryEntity that can be evaluated
+@@ -138,12 +143,21 @@ def __repr__(self):
+         return type(self).__name__ + repr(self.args)
+ 
+     def __rmul__(self, a):
+-        """Implementation of reverse multiplication method."""
+-        return a.__mul__(self)
++        """Implementation of reverse multiplication method.
++
++        ``a * self`` is computed using ``self``'s own multiplication so that a
++        scalar ``a`` (which has a lower ``_op_priority``) defers to ``self``
++        instead of recursing back into ``a``.
++        """
++        return self * a
+ 
+     def __rsub__(self, a):
+-        """Implementation of reverse subtraction method."""
+-        return a.__sub__(self)
++        """Implementation of reverse subtraction method.
++
++        ``a - self`` is computed as ``a + (-self)`` to avoid recursing back
++        into ``a`` when ``a`` has a lower ``_op_priority`` than ``self``.
++        """
++        return a + (-self)
+ 
+     def __str__(self):
+         """String representation of a GeometryEntity."""

@@ -1,0 +1,26 @@
+edits in between: any (as written)
+plain   repeated reads 168 of 207 (81%), repeated commands 1 of 144 (1%), calls after the first summary 465
+    django__django-15503 {'reads': 3, 'rep_reads': 2, 'cmds': 4, 'rep_cmds': 0, 'calls_after': 8}
+    django__django-13449 {'reads': 5, 'rep_reads': 1, 'cmds': 7, 'rep_cmds': 0, 'calls_after': 18}
+    django__django-16263 {'reads': 91, 'rep_reads': 80, 'cmds': 9, 'rep_cmds': 0, 'calls_after': 123}
+    pydata__xarray-3993 {'reads': 0, 'rep_reads': 0, 'cmds': 0, 'rep_cmds': 0, 'calls_after': 0}
+    scikit-learn__scikit-learn-25102 {'reads': 29, 'rep_reads': 20, 'cmds': 17, 'rep_cmds': 1, 'calls_after': 72}
+    sympy__sympy-16597 {'reads': 5, 'rep_reads': 3, 'cmds': 12, 'rep_cmds': 0, 'calls_after': 27}
+    pylint-dev__pylint-8898 {'reads': 10, 'rep_reads': 6, 'cmds': 14, 'rep_cmds': 0, 'calls_after': 29}
+    sympy__sympy-14248 {'reads': 52, 'rep_reads': 48, 'cmds': 35, 'rep_cmds': 0, 'calls_after': 101}
+    sympy__sympy-13878 {'reads': 4, 'rep_reads': 3, 'cmds': 37, 'rep_cmds': 0, 'calls_after': 65}
+    astropy__astropy-14369 {'reads': 8, 'rep_reads': 5, 'cmds': 9, 'rep_cmds': 0, 'calls_after': 22}
+record  repeated reads 89 of 138 (64%), repeated commands 0 of 142 (0%), calls after the first summary 407
+    django__django-15503 {'reads': 12, 'rep_reads': 5, 'cmds': 10, 'rep_cmds': 0, 'calls_after': 34}
+    django__django-13449 {'reads': 4, 'rep_reads': 1, 'cmds': 6, 'rep_cmds': 0, 'calls_after': 12}
+    django__django-16263 {'reads': 37, 'rep_reads': 21, 'cmds': 18, 'rep_cmds': 0, 'calls_after': 79}
+    pydata__xarray-3993 {'reads': 0, 'rep_reads': 0, 'cmds': 0, 'rep_cmds': 0, 'calls_after': 0}
+    scikit-learn__scikit-learn-25102 {'reads': 7, 'rep_reads': 4, 'cmds': 12, 'rep_cmds': 0, 'calls_after': 34}
+    sympy__sympy-16597 {'reads': 10, 'rep_reads': 7, 'cmds': 16, 'rep_cmds': 0, 'calls_after': 42}
+    pylint-dev__pylint-8898 {'reads': 9, 'rep_reads': 7, 'cmds': 13, 'rep_cmds': 0, 'calls_after': 32}
+    sympy__sympy-14248 {'reads': 35, 'rep_reads': 25, 'cmds': 34, 'rep_cmds': 0, 'calls_after': 87}
+    sympy__sympy-13878 {'reads': 16, 'rep_reads': 14, 'cmds': 25, 'rep_cmds': 0, 'calls_after': 63}
+    astropy__astropy-14369 {'reads': 8, 'rep_reads': 5, 'cmds': 8, 'rep_cmds': 0, 'calls_after': 24}
+edits in between: only successful
+plain   repeated reads 168 of 207 (81%), repeated commands 1 of 144 (1%), calls after the first summary 465
+record  repeated reads 89 of 138 (64%), repeated commands 0 of 142 (0%), calls after the first summary 407

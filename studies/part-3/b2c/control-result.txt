@@ -1,0 +1,5 @@
+django__django-12741 resolved True 156.3s, under 0.40.14 170.3s timeout False
+astropy__astropy-14508 resolved True 1013.9s, under 0.40.14 1478.1s timeout False
+django__django-13809 resolved True 556.7s, under 0.40.14 410.3s timeout False
+sympy__sympy-24066 resolved True 299.4s, under 0.40.14 618.6s timeout False
+control 4 of 4, go on

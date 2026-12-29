@@ -1,0 +1,135 @@
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index 55b1691166..bee42199f8 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -872,6 +872,8 @@ class Model(metaclass=ModelBase):
+             results = self._do_insert(cls._base_manager, using, fields, returning_fields, raw)
+             if results:
+                 for value, field in zip(results[0], returning_fields):
++                    if field is not None and hasattr(field, 'from_db_value'):
++                        value = field.from_db_value(value, None, connections[using])
+                     setattr(self, field.attname, value)
+         return updated
+ 
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index 387deca527..7da46f1092 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -504,6 +504,8 @@ class QuerySet:
+                 )
+                 for obj_with_pk, results in zip(objs_with_pk, returned_columns):
+                     for result, field in zip(results, opts.db_returning_fields):
++                        if field is not None and hasattr(field, 'from_db_value'):
++                            result = field.from_db_value(result, None, connections[self.db])
+                         if field != opts.pk:
+                             setattr(obj_with_pk, field.attname, result)
+                 for obj_with_pk in objs_with_pk:
+@@ -518,6 +520,8 @@ class QuerySet:
+                     assert len(returned_columns) == len(objs_without_pk)
+                 for obj_without_pk, results in zip(objs_without_pk, returned_columns):
+                     for result, field in zip(results, opts.db_returning_fields):
++                        if field is not None and hasattr(field, 'from_db_value'):
++                            result = field.from_db_value(result, None, connections[self.db])
+                         setattr(obj_without_pk, field.attname, result)
+                     obj_without_pk._state.adding = False
+                     obj_without_pk._state.db = self.db
+diff --git a/test_issue.py b/test_issue.py
+new file mode 100644
+index 0000000000..b29c64f866
+--- /dev/null
++++ b/test_issue.py
+@@ -0,0 +1,94 @@
++#!/usr/bin/env python
++"""
++Test script to reproduce the issue where from_db_value is not called
++for returning_fields on insert.
++"""
++import os
++import sys
++import django
++
++# Setup Django settings
++os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'test_settings')
++
++# Create a minimal settings module
++settings_content = """
++DATABASES = {
++    'default': {
++        'ENGINE': 'django.db.backends.sqlite3',
++        'NAME': ':memory:',
++    }
++}
++INSTALLED_APPS = [
++    'django.contrib.contenttypes',
++    'django.contrib.auth',
++]
++USE_TZ = True
++DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
++"""
++
++with open('/testbed/test_settings.py', 'w') as f:
++    f.write(settings_content)
++
++django.setup()
++
++from django.db import models
++
++# Define a custom field with from_db_value
++class MyIntWrapper(int):
++    def __new__(cls, value):
++        return super().__new__(cls, value)
++    
++    def __repr__(self):
++        return f"<MyIntWrapper: {int(self)}>"
++
++
++class MyAutoField(models.BigAutoField):
++    def from_db_value(self, value, expression, connection):
++        if value is None:
++            return None
++        return MyIntWrapper(value)
++    
++    def get_prep_value(self, value):
++        if value is None:
++            return None
++        return int(value)
++
++
++class AutoModel(models.Model):
++    id = MyAutoField(primary_key=True)
++    name = models.CharField(max_length=100, blank=True)
++
++    class Meta:
++        app_label = 'test_app'
++
++
++# Create the table
++from django.db import connection
++with connection.schema_editor() as schema_editor:
++    schema_editor.create_model(AutoModel)
++
++# Test 1: Query should return MyIntWrapper
++print("Test 1: Query should return MyIntWrapper")
++am = AutoModel.objects.create(name='test1')
++print(f"Created with id: {am.id}, type: {type(am.id)}")
++
++# Now let's test with a fresh instance
++# First, let's verify the issue exists
++print("\n--- Testing the issue ---")
++
++# Create another instance
++am2 = AutoModel.objects.create(name='test2')
++print(f"Created am2 with id: {am2.id}, type: {type(am2.id)}")
++
++# Now query it back
++am2_queried = AutoModel.objects.get(pk=am2.id)
++print(f"Queried am2 with id: {am2_queried.id}, type: {type(am2_queried.id)}")
++
++# The issue is that am2.id should be MyIntWrapper, but it's an int
++if isinstance(am2.id, MyIntWrapper):
++    print("\nSUCCESS: The id is correctly a MyIntWrapper")
++else:
++    print(f"\nFAILURE: The id should be MyIntWrapper but is {type(am2.id)}")
++
++# Clean up
++os.remove('/testbed/test_settings.py')

@@ -1,0 +1,69 @@
+diff --git a/django/db/migrations/autodetector.py b/django/db/migrations/autodetector.py
+index 30616c0172..a69c4b36e7 100644
+--- a/django/db/migrations/autodetector.py
++++ b/django/db/migrations/autodetector.py
+@@ -527,7 +527,8 @@ class MigrationAutodetector:
+         )
+         for app_label, model_name in all_added_models:
+             model_state = self.to_state.models[app_label, model_name]
+-            model_opts = self.new_apps.get_model(app_label, model_name)._meta
++            model_class = self.new_apps.get_model(app_label, model_name)
++            model_opts = model_class._meta
+             # Gather related fields
+             related_fields = {}
+             primary_key_rel = None
+diff --git a/repro_issue.py b/repro_issue.py
+new file mode 100644
+index 0000000000..e1caf2884b
+--- /dev/null
++++ b/repro_issue.py
+@@ -0,0 +1,48 @@
++import django
++from django.conf import settings
++
++settings.configure(
++    INSTALLED_APPS=['django.contrib.contenttypes', 'django.contrib.auth'],
++    DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}},
++)
++django.setup()
++
++from django.db import models
++from django.db.migrations.autodetector import MigrationAutodetector
++from django.db.migrations.loader import MigrationLoader
++from django.db.migrations.questioner import NonInteractiveMigrationQuestioner
++from django.db.migrations.state import ModelState, ProjectState
++
++loader = MigrationLoader(None, ignore_no_migrations=True)
++
++from_state = ProjectState(models={
++    ('test', 'readable'): ModelState(
++        'test', 'Readable', [('title', models.CharField(max_length=200))],
++    ),
++})
++to_state = ProjectState(models={
++    ('test', 'readable'): ModelState('test', 'Readable', []),
++    ('test', 'book'): ModelState(
++        'test', 'Book', [('title', models.CharField(max_length=200))],
++        bases=('test.readable',),
++    ),
++})
++
++autodetector = MigrationAutodetector(
++    from_state, to_state,
++    questioner=NonInteractiveMigrationQuestioner(specified_apps={'test'}, dry_run=True),
++)
++changes = autodetector.changes(graph=loader.graph)
++for app_label, migrations in changes.items():
++    for migration in migrations:
++        print(migration.name)
++        for operation in migration.operations:
++            print('   ', operation)
++        # Now simulate applying it.
++        state = from_state.clone()
++        for operation in migration.operations:
++            try:
++                state = operation.state_forwards(app_label, state)
++            except Exception as error:
++                print('    ERROR applying %s: %s: %s' % (
++                    operation.__class__.__name__, type(error).__name__, error))
+\ No newline at end of file

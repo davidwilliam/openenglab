@@ -1,0 +1,38 @@
+{
+ "task": "matplotlib__matplotlib-24570",
+ "model": "qwen4-35b",
+ "image": "swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-24570@sha256:b223a05746c5783ce2865a57b8fabf45b6404ef3451707a25669a99e21223182",
+ "started": "2026-12-28 01:04:14",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "0087e1333e1a80de6fc44508bdb6497a1b90050a"
+ },
+ "memory": {
+  "size": 26080325208,
+  "size_vram": 26080325208,
+  "context": 65536
+ },
+ "exits": [
+  0
+ ],
+ "agent_s": 1087.0,
+ "timed_out": false,
+ "tool_calls": 53,
+ "patch_bytes": 2097,
+ "tools_intact": true,
+ "pod_s": 1180.4,
+ "cost": 0.02623,
+ "requests": 51,
+ "refused": 0,
+ "resolved": true,
+ "applied": "git apply --verbose",
+ "verify_s": 53.48983597755432,
+ "verify_exit": 0,
+ "verify_cost": 0.01158
+}

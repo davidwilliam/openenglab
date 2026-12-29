@@ -1,0 +1,73 @@
+diff --git a/tests/roots/test-ext-autodoc/target/typealiases.py b/tests/roots/test-ext-autodoc/target/typealiases.py
+new file mode 100644
+index 000000000..d00717a7e
+--- /dev/null
++++ b/tests/roots/test-ext-autodoc/target/typealiases.py
+@@ -0,0 +1,14 @@
++from pathlib import Path
++from typing import Any, Callable, Dict, Union
++
++ScaffoldOpts = Dict[str, Any]
++"""Dictionary with PyScaffold's options.
++"""
++
++FileContents = Union[str, None]
++"""When the file content is None.
++"""
++
++FileOp = Callable[[Path, FileContents, ScaffoldOpts], Union[Path, None]]
++"""Signature of functions considered file operations.
++"""
+diff --git a/tests/roots/test-ext-autodoc/target/typelib.py b/tests/roots/test-ext-autodoc/target/typelib.py
+new file mode 100644
+index 000000000..df1573438
+--- /dev/null
++++ b/tests/roots/test-ext-autodoc/target/typelib.py
+@@ -0,0 +1,11 @@
++import pathlib
++from typing import Any, Callable, Dict, Union
++
++ScaffoldOpts = Dict[str, Any]
++"""Dictionary with PyScaffold's options."""
++
++FileContents = Union[str, None]
++"""When the file content is None."""
++
++FileOp = Callable[[pathlib.Path, FileContents, ScaffoldOpts], Union[pathlib.Path, None]]
++"""Signature of functions considered file operations."""
+diff --git a/tests/test_repro_tmp.py b/tests/test_repro_tmp.py
+new file mode 100644
+index 000000000..374eaaa3a
+--- /dev/null
++++ b/tests/test_repro_tmp.py
+@@ -0,0 +1,30 @@
++import sys
++from unittest.mock import Mock
++
++from sphinx.ext.autodoc.directive import DocumenterBridge, process_documenter_options
++from sphinx.util.docutils import LoggingReporter
++
++
++def do_autodoc(app, objtype, name, options=None):
++    if options is None:
++        options = {}
++    app.env.temp_data.setdefault('docname', 'index')
++    doccls = app.registry.documenters[objtype]
++    docoptions = process_documenter_options(doccls, app.config, options)
++    state = Mock()
++    state.document.settings.tab_width = 8
++    bridge = DocumenterBridge(app.env, LoggingReporter(''), docoptions, 1, state)
++    documenter = doccls(bridge, name)
++    documenter.generate()
++    return bridge.result
++
++
++import pytest
++
++
++@pytest.mark.sphinx('html', testroot='ext-autodoc')
++def test_typelib(app):
++    options = {"members": None, "undoc-members": None}
++    actual = do_autodoc(app, 'module', 'target.typelib', options)
++    for line in actual:
++        print(repr(line))

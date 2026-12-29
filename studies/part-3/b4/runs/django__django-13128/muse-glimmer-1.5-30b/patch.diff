@@ -1,0 +1,75 @@
+diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py
+index d913658291..54efa5ff62 100644
+--- a/django/db/models/expressions.py
++++ b/django/db/models/expressions.py
+@@ -442,6 +442,50 @@ class CombinedExpression(SQLiteNumericMixin, Expression):
+     def set_source_expressions(self, exprs):
+         self.lhs, self.rhs = exprs
+ 
++    def _resolve_output_field(self):
++        lhs_field, rhs_field = self.get_source_fields()
++        if lhs_field is None or rhs_field is None:
++            return super()._resolve_output_field()
++        lhs_type = lhs_field.get_internal_type()
++        rhs_type = rhs_field.get_internal_type()
++        temporal_types = {'DateField', 'DateTimeField', 'TimeField'}
++        if (
++            self.connector == self.SUB and
++            lhs_type == rhs_type and
++            lhs_type in temporal_types
++        ):
++            return fields.DurationField()
++        if 'DurationField' in (lhs_type, rhs_type):
++            if (
++                self.connector in (self.ADD, self.SUB) and
++                lhs_type in temporal_types and
++                rhs_type == 'DurationField'
++            ):
++                return lhs_field
++            if (
++                self.connector == self.ADD and
++                rhs_type in temporal_types and
++                lhs_type == 'DurationField'
++            ):
++                return rhs_field
++            if self.connector == self.MUL and (
++                (
++                    lhs_type == 'DurationField' and
++                    isinstance(rhs_field, (fields.IntegerField, fields.FloatField, fields.DecimalField))
++                ) or (
++                    rhs_type == 'DurationField' and
++                    isinstance(lhs_field, (fields.IntegerField, fields.FloatField, fields.DecimalField))
++                )
++            ):
++                return fields.DurationField()
++            if (
++                self.connector == self.DIV and
++                lhs_type == 'DurationField' and
++                isinstance(rhs_field, (fields.IntegerField, fields.FloatField, fields.DecimalField))
++            ):
++                return fields.DurationField()
++        return super()._resolve_output_field()
++
+     def as_sql(self, compiler, connection):
+         try:
+             lhs_type = self.lhs.output_field.get_internal_type()
+@@ -451,10 +495,18 @@ class CombinedExpression(SQLiteNumericMixin, Expression):
+             rhs_type = self.rhs.output_field.get_internal_type()
+         except FieldError:
+             rhs_type = None
++        # Multiplication/division of a duration by a numeric value can be
++        # handled with plain SQL on backends storing durations as numbers
++        # (e.g. SQLite); other mixed combinations need DurationExpression.
++        other_type = rhs_type if lhs_type == 'DurationField' else lhs_type
+         if (
+             not connection.features.has_native_duration_field and
+             'DurationField' in {lhs_type, rhs_type} and
+-            lhs_type != rhs_type
++            lhs_type != rhs_type and
++            not (
++                self.connector in (self.MUL, self.DIV) and
++                other_type not in {'DateField', 'DateTimeField', 'TimeField', 'DurationField'}
++            )
+         ):
+             return DurationExpression(self.lhs, self.connector, self.rhs).as_sql(compiler, connection)
+         datetime_fields = {'DateField', 'DateTimeField', 'TimeField'}

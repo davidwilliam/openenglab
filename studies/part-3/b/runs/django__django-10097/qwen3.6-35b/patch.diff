@@ -1,0 +1,83 @@
+diff --git a/django/core/validators.py b/django/core/validators.py
+index 92394a7eae..3052d7ad10 100644
+--- a/django/core/validators.py
++++ b/django/core/validators.py
+@@ -94,7 +94,7 @@ class URLValidator(RegexValidator):
+ 
+     regex = _lazy_re_compile(
+         r'^(?:[a-z0-9\.\-\+]*)://'  # scheme is validated separately
+-        r'(?:\S+(?::\S*)?@)?'  # user:pass authentication
++        r"(?:[a-zA-Z0-9\-\!\$&'()*+,;=_~%]+(?::[a-zA-Z0-9\-\!\$&'()*+,;=_~%]*)?@)?"  # user:pass authentication
+         r'(?:' + ipv4_re + '|' + ipv6_re + '|' + host_re + ')'
+         r'(?::\d{2,5})?'  # port
+         r'(?:[/?#][^\s]*)?'  # resource path
+diff --git a/test_reproduce.py b/test_reproduce.py
+new file mode 100644
+index 0000000000..d5dd8a334d
+--- /dev/null
++++ b/test_reproduce.py
+@@ -0,0 +1,43 @@
++#!/usr/bin/env python
++"""Test script to reproduce the URLValidator issue."""
++from __future__ import print_function
++import sys
++sys.path.insert(0, '/testbed')
++
++from django.core.validators import URLValidator
++from django.core.exceptions import ValidationError
++
++validator = URLValidator()
++
++# According to RFC 1738 section 3.1, within the user and password field,
++# any ":", "@", or "/" must be encoded (percent-encoded).
++# These URLs should be INVALID because they contain unencoded special chars:
++
++test_cases_should_be_invalid = [
++    'http://foo/bar@example.com',  # unencoded / in username
++    'http://foo:bar/@example.com',  # unencoded / in password  
++    'http://foo:bar:baz@example.com',  # unencoded : in password
++]
++
++test_cases_should_be_valid = [
++    'http://foo%40bar@example.com',  # encoded @ in username (valid)
++    'http://foo%3Abar%40baz@example.com',  # properly encoded
++    'http://foo%2Fbar@example.com',  # properly encoded /
++    'http://foo:pass@example.com',  # simple case, no special chars
++]
++
++print("Testing URLs that SHOULD be INVALID (but currently pass):")
++for url in test_cases_should_be_invalid:
++    try:
++        validator(url)
++        print("  PASS (BUG!): {}".format(url))
++    except ValidationError:
++        print("  REJECTED (correct): {}".format(url))
++
++print("\nTesting URLs that SHOULD be VALID:")
++for url in test_cases_should_be_valid:
++    try:
++        validator(url)
++        print("  PASS (correct): {}".format(url))
++    except ValidationError:
++        print("  REJECTED (BUG!): {}".format(url))
+diff --git a/tests/validators/invalid_urls.txt b/tests/validators/invalid_urls.txt
+index 04a0b5fb1b..d30a317031 100644
+--- a/tests/validators/invalid_urls.txt
++++ b/tests/validators/invalid_urls.txt
+@@ -57,3 +57,4 @@ http://example.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+ http://example.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaa
+ https://test.[com
++http://-.~_!$&'()*+,;=:%40:80%2f::::::@example.com
+diff --git a/tests/validators/valid_urls.txt b/tests/validators/valid_urls.txt
+index 4bc8c03059..6391eed449 100644
+--- a/tests/validators/valid_urls.txt
++++ b/tests/validators/valid_urls.txt
+@@ -48,7 +48,6 @@ http://foo.bar/?q=Test%20URL-encoded%20stuff
+ http://مثال.إختبار
+ http://例子.测试
+ http://उदाहरण.परीक्षा
+-http://-.~_!$&'()*+,;=:%40:80%2f::::::@example.com
+ http://xn--7sbb4ac0ad0be6cf.xn--p1ai
+ http://1337.net
+ http://a.b-c.de

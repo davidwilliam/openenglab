@@ -1,0 +1,1 @@
+{"model": "p3-muse-glimmer-1.5-30b:latest", "ctx": 65536, "got_ctx": 65536, "size_gb": 20.6, "vram_gb": 20.6, "prompt": 39992, "prompt_tps": 168, "gen_tps": 24.0, "free_after": "35%", "swap": ["6843.94M", "6811.94M"]}

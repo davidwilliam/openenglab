@@ -1,0 +1,20 @@
+{
+ "task": "sympy__sympy-11618",
+ "function": "sympy/geometry/point.py:Point.distance",
+ "condition": "type(p) is not type(self)",
+ "assumptions": [],
+ "mutants": [
+  [
+   "p1, p2)]))\n\n        return sqrt(sum([(a - b)**2",
+   "p1, p2)]))\n\n        return sqrt(sum([(a + b)**2"
+  ],
+  [
+   "p1, p2)]))\n\n        return sqrt(",
+   "p1, p2)]))\n\n        return abs("
+  ],
+  [
+   "zip(\n            self.args, p.args if",
+   "zip(\n            self.args[1:], p.args if"
+  ]
+ ]
+}

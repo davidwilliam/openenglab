@@ -1,0 +1,32 @@
+diff --git a/CHANGES b/CHANGES
+index a0f1bab26..8472632fe 100644
+--- a/CHANGES
++++ b/CHANGES
+@@ -77,6 +77,8 @@ Bugs fixed
+   whitespace (ex. ``Dict[str, str]``)
+ * #8945: when transforming typed fields, call the specified role instead of
+   making an single xref. For C and C++, use the ``expr`` role for typed fields.
++* #9373: py: A 1-element tuple was rendered without the trailing comma,
++  e.g. ``(1,)`` was displayed as ``(1)``
+ 
+ Testing
+ --------
+diff --git a/sphinx/pycode/ast.py b/sphinx/pycode/ast.py
+index f541ec0a9..2b06c5ff9 100644
+--- a/sphinx/pycode/ast.py
++++ b/sphinx/pycode/ast.py
+@@ -214,7 +214,13 @@ class _UnparseVisitor(ast.NodeVisitor):
+ 
+     def visit_Tuple(self, node: ast.Tuple) -> str:
+         if node.elts:
+-            return "(" + ", ".join(self.visit(e) for e in node.elts) + ")"
++            values = [self.visit(e) for e in node.elts]
++            if len(values) == 1:
++                # a tuple of one element needs a trailing comma
++                # to keep it a tuple (and not a parenthesized value)
++                return "(%s,)" % values[0]
++            else:
++                return "(" + ", ".join(values) + ")"
+         else:
+             return "()"
+ 

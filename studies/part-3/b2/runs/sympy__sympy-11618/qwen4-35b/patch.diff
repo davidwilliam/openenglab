@@ -1,0 +1,54 @@
+diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py
+index 593048464..745ba75b2 100644
+--- a/sympy/geometry/point.py
++++ b/sympy/geometry/point.py
+@@ -252,6 +252,16 @@ def distance(self, p):
+ 
+         sympy.geometry.line.Segment.length
+ 
++        Notes
++        =====
++
++        If the points have different dimensions, the point with
++        fewer coordinates is padded with zeros, i.e. both points
++        are considered in the space of the higher-dimensional one:
++
++        >>> Point(2, 0).distance(Point(1, 0, 2))
++        sqrt(5)
++
+         Examples
+         ========
+ 
+@@ -266,8 +276,15 @@ def distance(self, p):
+         sqrt(x**2 + y**2)
+ 
+         """
+-        return sqrt(sum([(a - b)**2 for a, b in zip(
+-            self.args, p.args if isinstance(p, Point) else p)]))
++        p = p.args if isinstance(p, Point) else tuple(p)
++        # if the points have different dimensions, pad the shorter
++        # coordinate tuple with zeros so that both points are
++        # considered in the space of the higher-dimensional one
++        # and no coordinate is silently ignored
++        n = max(len(self.args), len(p))
++        self_args = self.args + (S.Zero,)*(n - len(self.args))
++        p_args = p + (S.Zero,)*(n - len(p))
++        return sqrt(sum((a - b)**2 for a, b in zip(self_args, p_args)))
+ 
+     def taxicab_distance(self, p):
+         """The Taxicab Distance from self to point p.
+@@ -300,7 +317,13 @@ def taxicab_distance(self, p):
+ 
+         """
+         p = Point(p)
+-        return sum(abs(a - b) for a, b in zip(self.args, p.args))
++        # as in Point.distance, points of different dimension are
++        # compared in the space of the higher-dimensional one by
++        # padding the shorter coordinate tuple with zeros
++        n = max(len(self.args), len(p.args))
++        self_args = self.args + (S.Zero,)*(n - len(self.args))
++        p_args = p.args + (S.Zero,)*(n - len(p.args))
++        return sum(abs(a - b) for a, b in zip(self_args, p_args))
+ 
+     def midpoint(self, p):
+         """The midpoint between self and point p.

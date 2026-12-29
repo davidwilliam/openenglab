@@ -1,0 +1,38 @@
+{
+ "task": "sphinx-doc__sphinx-8056",
+ "model": "muse-glimmer-1.5-30b",
+ "image": "swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8056@sha256:c5d72616211c546700776a1d7c2aceac6cb602518faa5f9d46b87a2701d71111",
+ "started": "2026-12-28 05:45:39",
+ "scrub": {
+  "remotes": "0",
+  "beyond_head": "0",
+  "unreachable": "0",
+  "reflog": "0",
+  "stash": "0",
+  "above_base": "1",
+  "base_in_head": "1",
+  "tree": "b7f2698b16b1396c6c83b4d661f13b53d1009f40"
+ },
+ "memory": {
+  "size": 27073873338,
+  "size_vram": 27073873338,
+  "context": 65536
+ },
+ "exits": [
+  0
+ ],
+ "agent_s": 1897.5,
+ "timed_out": false,
+ "tool_calls": 90,
+ "patch_bytes": 1875,
+ "tools_intact": true,
+ "pod_s": 2009.4,
+ "cost": 0.04465,
+ "requests": 73,
+ "refused": 0,
+ "resolved": false,
+ "applied": "git apply --verbose",
+ "verify_s": 9.525894165039062,
+ "verify_exit": 0,
+ "verify_cost": 0.00124
+}

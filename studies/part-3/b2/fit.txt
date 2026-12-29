@@ -1,0 +1,1 @@
+{"model": "p3-qwen4-35b:latest", "ctx": 65536, "got_ctx": 65536, "size_gb": 26.0, "vram_gb": 26.0, "prompt": 42430, "prompt_tps": 755, "gen_tps": 36.7, "free_after": "13%", "swap": ["13694.19M", "16352.12M"]}

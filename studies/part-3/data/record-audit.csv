@@ -1,0 +1,11 @@
+task,successful_calls,recorded_calls,summaries,requests_with_record,faults
+django__django-15503,44,43,1,30,0
+django__django-13449,34,33,1,10,0
+django__django-16263,91,90,4,67,0
+pydata__xarray-3993,34,34,0,0,0
+scikit-learn__scikit-learn-25102,46,45,1,29,0
+sympy__sympy-16597,54,53,2,40,0
+pylint-dev__pylint-8898,51,50,1,29,0
+sympy__sympy-14248,112,111,2,63,0
+sympy__sympy-13878,69,68,2,55,0
+astropy__astropy-14369,30,30,1,19,0

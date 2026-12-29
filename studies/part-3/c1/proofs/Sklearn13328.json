@@ -1,0 +1,22 @@
+{
+ "task": "scikit-learn__scikit-learn-13328",
+ "function": "sklearn/linear_model/huber.py:HuberRegressor.fit",
+ "condition": "getattr(X, 'dtype', None) not in (np.float64, np.float32)",
+ "assumptions": [
+  "if the dtype of `X` is float64 or float32, `check_X_y` ends in the same way with and without `dtype=[np.float64, np.float32]`"
+ ],
+ "mutants": [
+  [
+   "dtype=[np.float64, np.float32])",
+   "dtype=[np.float32])"
+  ],
+  [
+   "accept_sparse=['csr']",
+   "accept_sparse=False"
+  ],
+  [
+   "if sample_weight is not None:",
+   "if sample_weight is None:"
+  ]
+ ]
+}

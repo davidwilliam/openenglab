@@ -1,0 +1,27 @@
+diff --git a/lib/matplotlib/cbook.py b/lib/matplotlib/cbook.py
+index c9699b2e21..1984fe411f 100755
+--- a/lib/matplotlib/cbook.py
++++ b/lib/matplotlib/cbook.py
+@@ -788,6 +788,22 @@ class Grouper:
+     def __init__(self, init=()):
+         self._mapping = {weakref.ref(x): [weakref.ref(x)] for x in init}
+ 
++    def __getstate__(self):
++        # Convert weakrefs to strong refs for pickling
++        mapping = self._mapping
++        state = {}
++        for key, value in mapping.items():
++            obj = key()
++            if obj is not None:
++                state[obj] = [x() for x in value if x() is not None]
++        return {'_mapping': state}
++
++    def __setstate__(self, state):
++        # Restore the mapping with weakrefs
++        self._mapping = {}
++        for key, value in state.get('_mapping', {}).items():
++            self._mapping[weakref.ref(key)] = [weakref.ref(x) for x in value]
++
+     def __contains__(self, item):
+         return weakref.ref(item) in self._mapping
+ 

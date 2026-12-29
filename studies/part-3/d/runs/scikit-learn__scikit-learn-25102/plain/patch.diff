@@ -1,0 +1,139 @@
+diff --git a/sklearn/utils/_set_output.py b/sklearn/utils/_set_output.py
+index 335773c6a..273ae5357 100644
+--- a/sklearn/utils/_set_output.py
++++ b/sklearn/utils/_set_output.py
+@@ -1,5 +1,6 @@
+ from functools import wraps
+ 
++import numpy as np
+ from scipy.sparse import issparse
+ 
+ from . import check_pandas_support
+@@ -7,11 +8,36 @@ from .._config import get_config
+ from ._available_if import available_if
+ 
+ 
++def _apply_dtypes(dataframe, dtypes):
++    """Apply `dtypes` to `dataframe` and return the result.
++
++    `dtypes` can be a single dtype, a dict mapping column names to dtypes,
++    or a sequence of dtypes aligned with the DataFrame columns.
++    """
++    if isinstance(dtypes, dict):
++        dtype_dict = {
++            column: dtype for column, dtype in dtypes.items() if column in dataframe.columns
++        }
++        if not dtype_dict:
++            return dataframe
++        return dataframe.astype(dtype_dict)
++
++    # A single dtype (e.g. np.dtype or a pandas dtype) applies to all columns.
++    if isinstance(dtypes, np.dtype) or hasattr(dtypes, "kind"):
++        return dataframe.astype(dtypes)
++
++    dtype_dict = dict(zip(dataframe.columns, dtypes))
++    if not dtype_dict:
++        return dataframe
++    return dataframe.astype(dtype_dict)
++
++
+ def _wrap_in_pandas_container(
+     data_to_wrap,
+     *,
+     columns,
+     index=None,
++    dtypes=None,
+ ):
+     """Create a Pandas DataFrame.
+ 
+@@ -36,6 +62,13 @@ def _wrap_in_pandas_container(
+     index : array-like, default=None
+         Index for data.
+ 
++    dtypes : dict, list-like, dtype or None, default=None
++        Dtypes to apply to the output DataFrame with `astype`. A dict maps
++        column names to dtypes, a list-like is aligned with the output
++        columns, and a single dtype applies to all columns. Only use this
++        when the values in `data_to_wrap` are unchanged from the input,
++        e.g. for feature selectors.
++
+     Returns
+     -------
+     dataframe : DataFrame
+@@ -57,9 +90,14 @@ def _wrap_in_pandas_container(
+             data_to_wrap.columns = columns
+         if index is not None:
+             data_to_wrap.index = index
++        if dtypes is not None:
++            data_to_wrap = _apply_dtypes(data_to_wrap, dtypes)
+         return data_to_wrap
+ 
+-    return pd.DataFrame(data_to_wrap, index=index, columns=columns)
++    dataframe = pd.DataFrame(data_to_wrap, index=index, columns=columns)
++    if dtypes is not None:
++        dataframe = _apply_dtypes(dataframe, dtypes)
++    return dataframe
+ 
+ 
+ def _get_output_config(method, estimator=None):
+@@ -96,6 +134,52 @@ def _get_output_config(method, estimator=None):
+     return {"dense": dense_config}
+ 
+ 
++def _get_dtypes_to_restore(data_to_wrap, original_input, estimator):
++    """Return the input dtypes to restore on pandas output, or None.
++
++    Only transformers that return their input values unchanged may safely
++    have the original dtypes restored: feature selectors (which only drop
++    columns) and identity ``FunctionTransformer`` instances. Restoring
++    dtypes for transformers that modify values (e.g. scaling) would corrupt
++    the output, so all other estimators return ``None``.
++    """
++    if issparse(data_to_wrap) or not hasattr(original_input, "dtypes"):
++        return None
++
++    try:
++        dtypes = list(original_input.dtypes)
++    except Exception:
++        return None
++    if not dtypes:
++        return None
++
++    if hasattr(estimator, "get_support"):
++        # Feature selector: restore the dtypes of the retained columns.
++        try:
++            support = np.asarray(estimator.get_support())
++        except Exception:
++            return None
++        if support.dtype != bool or support.shape != (len(dtypes),):
++            return None
++        if hasattr(data_to_wrap, "shape") and data_to_wrap.shape[1] != int(
++            support.sum()
++        ):
++            return None
++        return [dtype for dtype, keep in zip(dtypes, support) if keep]
++
++    try:
++        from ..preprocessing._function_transformer import FunctionTransformer
++    except ImportError:  # pragma: no cover
++        return None
++    if isinstance(estimator, FunctionTransformer) and estimator.func is None:
++        # Identity transformation: every column is unchanged.
++        if hasattr(data_to_wrap, "shape") and data_to_wrap.shape[1] != len(dtypes):
++            return None
++        return dtypes
++
++    return None
++
++
+ def _wrap_data_with_container(method, data_to_wrap, original_input, estimator):
+     """Wrap output with container based on an estimator's or global config.
+ 
+@@ -131,6 +215,7 @@ def _wrap_data_with_container(method, data_to_wrap, original_input, estimator):
+         data_to_wrap=data_to_wrap,
+         index=getattr(original_input, "index", None),
+         columns=estimator.get_feature_names_out,
++        dtypes=_get_dtypes_to_restore(data_to_wrap, original_input, estimator),
+     )
+ 
+ 

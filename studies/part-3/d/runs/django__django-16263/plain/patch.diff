@@ -1,0 +1,212 @@
+diff --git a/tests/aggregation/test_strip_temp.py b/tests/aggregation/test_strip_temp.py
+new file mode 100644
+index 0000000000..9a396c99e1
+--- /dev/null
++++ b/tests/aggregation/test_strip_temp.py
+@@ -0,0 +1,86 @@
++from django.db.models import Count, F, Max, Sum, Value
++from django.test import TestCase
++from .models import Author, Book, Publisher
++
++class StripTempTests(TestCase):
++    def test_inspect(self):
++        qs = Book.objects.annotate(nch=Count("authors"))
++        print("\n=== annotate only ===")
++        print("annotations:", qs.query.annotations)
++        print("annotation_select:", qs.query.annotation_select)
++        print("where:", qs.query.where)
++        print("order_by:", qs.query.order_by)
++        print("group_by:", qs.query.group_by)
++        print("select:", qs.query.select)
++        print("str query:", str(qs.query))
++
++        qs2 = Book.objects.annotate(nch=Count("authors")).filter(nch__gt=1)
++        print("\n=== filter on annotation ===")
++        print("annotations:", qs2.query.annotations)
++        print("where:", qs2.query.where)
++        print("where children:", qs2.query.where.children)
++        for c in qs2.query.where.children:
++            print(" child type", type(c), repr(c))
++            if hasattr(c, 'lhs'):
++                print("  lhs", type(c.lhs), repr(c.lhs))
++                print("  lhs source exprs", getattr(c.lhs, 'get_source_expressions', lambda: [])())
++            if hasattr(c, 'rhs'):
++                print("  rhs", type(c.rhs), repr(c.rhs))
++        print("str query:", str(qs2.query))
++
++        qs3 = Book.objects.annotate(nch=Count("authors"), double=F("nch")*2)
++        print("\n=== chained annotation F ===")
++        print("annotations:", qs3.query.annotations)
++        for k,v in qs3.query.annotations.items():
++            print(k, type(v), repr(v), "source:", v.get_source_expressions() if hasattr(v,'get_source_expressions') else None)
++        print("str query:", str(qs3.query))
++
++        qs4 = Book.objects.annotate(nch=Count("authors")).order_by("-nch")
++        print("\n=== order_by annotation ===")
++        print("order_by:", qs4.query.order_by)
++        print("str query:", str(qs4.query))
++
++        qs5 = Book.objects.annotate(nch=Count("authors")).order_by(F("nch").desc())
++        print("\n=== order_by F annotation ===")
++        print("order_by:", qs5.query.order_by)
++        for o in qs5.query.order_by:
++            print(type(o), repr(o), o.get_source_expressions() if hasattr(o,'get_source_expressions') else None)
++
++        qs6 = Book.objects.values("publisher").annotate(nch=Count("authors"))
++        print("\n=== values + annotate ===")
++        print("group_by:", qs6.query.group_by)
++        print("annotations:", qs6.query.annotations)
++        print("annotation_select:", qs6.query.annotation_select)
++        print("select:", qs6.query.select)
++        print("values_select:", qs6.query.values_select)
++        print("str query:", str(qs6.query))
++
++        qs7 = Book.objects.annotate(nch=Count("authors"))
++        print("\n=== count query via get_count inspection ===")
++        # Capture queries by actually creating data? Use assertNumQueries
++        with self.assertNumQueries(1) as ctx:
++            print("count result (empty db):", qs7.count())
++        print("SQL:", ctx.captured_queries[0]["sql"])
++        with self.assertNumQueries(1) as ctx:
++            print("plain count:", Book.objects.count())
++        print("SQL plain:", ctx.captured_queries[0]["sql"])
++
++        # filter case count
++        with self.assertNumQueries(1) as ctx:
++            print("filtered count:", qs2.count())
++        print("SQL filtered:", ctx.captured_queries[0]["sql"])
++
++        # ordering case
++        with self.assertNumQueries(1) as ctx:
++            print("ordered count:", qs4.count())
++        print("SQL ordered:", ctx.captured_queries[0]["sql"])
++
++        # sliced ordered
++        with self.assertNumQueries(1) as ctx:
++            print("sliced ordered count:", qs4[:2].count())
++        print("SQL sliced ordered:", ctx.captured_queries[0]["sql"])
++
++        # aggregate case
++        with self.assertNumQueries(1) as ctx:
++            print("aggregate Avg nch:", Book.objects.annotate(nch=Count("authors")).aggregate(avg=Count("authors")))
++        print("SQL agg:", ctx.captured_queries[0]["sql"])
+diff --git a/tests/aggregation/test_strip_temp2.py b/tests/aggregation/test_strip_temp2.py
+new file mode 100644
+index 0000000000..8c11355834
+--- /dev/null
++++ b/tests/aggregation/test_strip_temp2.py
+@@ -0,0 +1,54 @@
++from django.db.models import Count, F, Max, Sum, Value, Q
++from django.test import TestCase
++from .models import Author, Book, Publisher
++
++class StripTemp2Tests(TestCase):
++    def dump(self, label, qs):
++        print(f"\n=== {label} ===")
++        print("annotations:", qs.query.annotations)
++        for k,v in qs.query.annotations.items():
++            print(" ann", k, type(v), repr(v))
++        print("where:", qs.query.where)
++        print("order_by:", qs.query.order_by)
++        print("group_by:", qs.query.group_by)
++        print("select:", qs.query.select)
++        print("values_select:", qs.query.values_select)
++        print("annotation_select_mask:", qs.query.annotation_select_mask)
++        print("str:", str(qs.query))
++
++    def test_inspect(self):
++        self.dump("nonagg annotate filter", Book.objects.annotate(xprice=F("price")*2).filter(xprice__gt=10))
++        self.dump("nonagg annotate chain", Book.objects.annotate(xprice=F("price")*2).annotate(yprice=F("xprice")+1))
++        self.dump("agg annotate chain via F in annotate aggregate?", Book.objects.annotate(nch=Count("authors")).annotate(double=F("nch")*2))
++        self.dump("order_by F nonagg", Book.objects.annotate(xprice=F("price")).order_by("-xprice"))
++        self.dump("order_by string field path through ann?", Book.objects.annotate(nch=Count("authors")).order_by("nch"))
++        self.dump("filter Q ann", Book.objects.annotate(nch=Count("authors")).filter(Q(nch__gt=1) | Q(pages__gt=10)))
++        self.dump("exclude ann", Book.objects.annotate(nch=Count("authors")).exclude(nch__gt=1))
++        self.dump("values annotate then values ann?", Book.objects.annotate(nch=Count("authors")).values("nch"))
++        self.dump("values before annotate, order ann", Book.objects.values("publisher").annotate(nch=Count("authors")).order_by("-nch"))
++        self.dump("annotate then aggregate on ann via QuerySet.aggregate", Book.objects.annotate(nch=Count("authors")))
++        # Inspect what aggregate does internally? It calls query.get_aggregation after adding annotations with is_summary=True
++        # Simulate:
++        q = Book.objects.annotate(nch=Count("authors")).query.clone()
++        q.add_annotation(Sum("nch"), alias="nch__sum", is_summary=True)
++        print("\n=== simulated aggregate Sum(nch) ===")
++        print("annotations", q.annotations)
++        print("where", q.where)
++        print("str", str(q))
++        q2 = Book.objects.annotate(nch=Count("authors")).query.clone()
++        q2.add_annotation(Sum("price"), alias="price__sum", is_summary=True)
++        print("\n=== simulated aggregate Sum(price) unused ann ===")
++        print("annotations", q2.annotations)
++        print("str", str(q2))
++        # Count with distinct
++        self.dump("distinct annotate", Book.objects.annotate(nch=Count("authors")).distinct())
++        self.dump("annotate Subquery?", Book.objects.annotate(nch=Count("authors", distinct=True)).filter(nch__gt=1))
++        # Ref usage: maybe values().annotate(count=Count(...)).values(count)
++        self.dump("group_by Ref?", Book.objects.annotate(xprice=F("price")).values("xprice").annotate(c=Count("id")))
++        # Check group_by after set_group_by?
++        qs = Book.objects.annotate(xprice=F("price")).values("xprice").annotate(c=Count("id"))
++        print("group_by after?", qs.query.group_by)
++        # What about annotation used in ordering via expression referencing related?
++        # Check exists / etc
++        # Check having via filter on aggregate after values
++        self.dump("values filter ann", Book.objects.values("publisher").annotate(nch=Count("authors")).filter(nch__gt=1))
+diff --git a/tests/aggregation/test_strip_temp3.py b/tests/aggregation/test_strip_temp3.py
+new file mode 100644
+index 0000000000..291859d8b0
+--- /dev/null
++++ b/tests/aggregation/test_strip_temp3.py
+@@ -0,0 +1,54 @@
++from django.db.models import Count, F, Sum
++from django.test import TestCase
++from .models import Book
++
++class T(TestCase):
++    def test_eq(self):
++        qs = Book.objects.annotate(nch=Count("authors")).filter(nch__gt=1)
++        ann = qs.query.annotations['nch']
++        where_child = qs.query.where.children[0]
++        print("\nann", ann, "id", id(ann))
++        print("where lhs", where_child.lhs, "id", id(where_child.lhs))
++        print("eq?", ann == where_child.lhs)
++        print("hash eq?", hash(ann), hash(where_child.lhs))
++        print("identity ann", ann.identity)
++        print("identity lhs", where_child.lhs.identity)
++        # flatten contains?
++        print("flatten where:", list(where_child.flatten()) if hasattr(where_child,'flatten') else 'no')
++        # chained
++        qs2 = Book.objects.annotate(nch=Count("authors")).annotate(double=F("nch")*2)
++        ann2 = qs2.query.annotations['nch']
++        double = qs2.query.annotations['double']
++        print("\nchained double sources", double.get_source_expressions())
++        print("source eq ann?", double.get_source_expressions()[0] == ann2, id(double.get_source_expressions()[0]), id(ann2))
++        # non-agg
++        qs3 = Book.objects.annotate(x=F("price")*2).filter(x__gt=10)
++        ann3 = qs3.query.annotations['x']
++        lhs3 = qs3.query.where.children[0].lhs
++        print("\nnonagg eq", ann3 == lhs3, ann3.identity, lhs3.identity)
++        # Sum aggregate ref case
++        q = Book.objects.annotate(nch=Count("authors")).query.clone()
++        q.add_annotation(Sum("nch"), alias="nch__sum", is_summary=True)
++        print("\nsummary ann", q.annotations['nch__sum'], q.annotations['nch__sum'].get_source_expressions())
++        print("summary source type", type(q.annotations['nch__sum'].get_source_expressions()[0]))
++        # order_by string handling: check if in annotations
++        # What about annotation used via F in order_by expression unresolved?
++        qs4 = Book.objects.annotate(nch=Count("authors")).order_by(F("nch").desc())
++        print("\norder_by F", qs4.query.order_by, qs4.query.order_by[0].get_source_expressions())
++        # Check Ref flatten?
++        from django.db.models.expressions import Ref
++        print("isinstance Ref?", isinstance(q.annotations['nch__sum'].get_source_expressions()[0], Ref))
++        # Check where flatten for Ref cases: aggregate filter? e.g. annotate then filter using __? maybe not.
++        # Check get_source_expressions for WhereNode
++        print("where get_source?", qs.query.where.get_source_expressions() if hasattr(qs.query.where,'get_source_expressions') else 'no')
++        # Lookup flatten?
++        print("where children flatten attempt")
++        def walk(e, depth=0):
++            print(" "*depth, type(e), repr(e)[:120])
++            if hasattr(e, 'get_source_expressions'):
++                for se in e.get_source_expressions():
++                    walk(se, depth+2)
++            if hasattr(e, 'children') and isinstance(e.children, list):
++                for ch in e.children:
++                    walk(ch, depth+2)
++        walk(qs.query.where)

@@ -1,0 +1,28 @@
+diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py
+index 1f4c98284..d341372f1 100644
+--- a/sphinx/ext/autodoc/__init__.py
++++ b/sphinx/ext/autodoc/__init__.py
+@@ -1443,6 +1443,7 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type:
+ 
+     def __init__(self, *args: Any) -> None:
+         super().__init__(*args)
++        self.doc_as_attr: bool = False
+ 
+         if self.config.autodoc_class_signature == 'separated':
+             # show __init__() method
+@@ -1470,6 +1471,15 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type:
+                 self.doc_as_attr = True
+         return ret
+ 
++    def get_real_modname(self) -> str:
++        if self.doc_as_attr:
++            # The alias is documented as an attribute, so the attribute
++            # documentation (e.g. a comment on the next line) is found in
++            # the module where the alias is defined, not in the module
++            # where the aliased class is defined.
++            return self.modname
++        return super().get_real_modname()
++
+     def _get_signature(self) -> Tuple[Optional[Any], Optional[str], Optional[Signature]]:
+         def get_user_defined_function_or_method(obj: Any, attr: str) -> Any:
+             """ Get the `attr` function or method from `obj`, if it is user-defined. """

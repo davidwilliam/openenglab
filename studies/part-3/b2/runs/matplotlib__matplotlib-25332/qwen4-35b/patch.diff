@@ -1,0 +1,26 @@
+diff --git a/lib/matplotlib/cbook.py b/lib/matplotlib/cbook.py
+index c9699b2e21..01f13b3432 100755
+--- a/lib/matplotlib/cbook.py
++++ b/lib/matplotlib/cbook.py
+@@ -846,6 +846,21 @@ class Grouper:
+         siblings = self._mapping.get(weakref.ref(a), [weakref.ref(a)])
+         return [x() for x in siblings]
+ 
++    def __getstate__(self):
++        # Weakrefs cannot be pickled, so we serialize the disjoint sets as
++        # lists of their referents; the weakref-based mapping is rebuilt by
++        # __setstate__.
++        return [list(group) for group in self]
++
++    def __setstate__(self, groups):
++        # Rebuild the weakref-based mapping from the groups of referents
++        # pickled by __getstate__.
++        self._mapping = {}
++        for group in groups:
++            set_ = [weakref.ref(x) for x in group]
++            for elem in set_:
++                self._mapping.setdefault(elem, set_)
++
+ 
+ class GrouperView:
+     """Immutable view over a `.Grouper`."""

@@ -1,0 +1,137 @@
+diff --git a/debug.py b/debug.py
+new file mode 100644
+index 0000000000..bc6043426d
+--- /dev/null
++++ b/debug.py
+@@ -0,0 +1,53 @@
++import os
++import sys
++
++import django
++from django.conf import settings
++
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests'))
++
++settings.configure(
++    DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}},
++    INSTALLED_APPS=[
++        'django.contrib.contenttypes',
++        'django.contrib.auth',
++        'filtered_relation',
++    ],
++    USE_TZ=True,
++)
++django.setup()
++
++from django.db import connection
++from filtered_relation.models import Author, Book, Editor
++from django.db.models import FilteredRelation, Q
++
++with connection.schema_editor() as schema_editor:
++    from django.apps import apps
++    for app_config in apps.get_app_configs():
++        if app_config.label in ('contenttypes', 'auth', 'filtered_relation'):
++            for model in app_config.get_models():
++                schema_editor.create_model(model)
++
++a1 = Author.objects.create(name='Alice')
++a2 = Author.objects.create(name='Jane')
++ea = Editor.objects.create(name='a')
++eb = Editor.objects.create(name='b')
++b1 = Book.objects.create(title='Poem by Alice', editor=ea, author=a1)
++b2 = Book.objects.create(title='The book by Jane A', editor=eb, author=a2)
++b3 = Book.objects.create(title='The book by Jane B', editor=eb, author=a2)
++
++# Plain exclude with reverse FK isnull - baseline behavior
++print('=== exclude(book__isnull=True)')
++qs = Author.objects.exclude(book__isnull=True)
++print(str(qs.query))
++print(sorted(a.name for a in qs))
++
++print('=== exclude(book__isnull=False)')
++qs = Author.objects.exclude(book__isnull=False)
++print(str(qs.query))
++print(sorted(a.name for a in qs))
++
++print('=== exclude(book__title__iexact="poem by alice")')
++qs = Author.objects.exclude(book__title__iexact='poem by alice')
++print(str(qs.query))
++print(sorted(a.name for a in qs))
+\ No newline at end of file
+diff --git a/repro.py b/repro.py
+new file mode 100644
+index 0000000000..d22148cb55
+--- /dev/null
++++ b/repro.py
+@@ -0,0 +1,70 @@
++import os
++import sys
++
++import django
++from django.conf import settings
++
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests'))
++
++settings.configure(
++    DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}},
++    INSTALLED_APPS=[
++        'django.contrib.contenttypes',
++        'django.contrib.auth',
++        'filtered_relation',
++    ],
++    USE_TZ=True,
++)
++django.setup()
++
++from django.db import connection
++from filtered_relation.models import Author, Book, Editor
++from django.db.models import FilteredRelation, Q
++
++with connection.schema_editor() as schema_editor:
++    from django.apps import apps
++    for app_config in apps.get_app_configs():
++        if app_config.label in ('contenttypes', 'auth', 'filtered_relation'):
++            for model in app_config.get_models():
++                schema_editor.create_model(model)
++
++a1 = Author.objects.create(name='Alice')
++a2 = Author.objects.create(name='Jane')
++ea = Editor.objects.create(name='a')
++eb = Editor.objects.create(name='b')
++b1 = Book.objects.create(title='Poem by Alice', editor=ea, author=a1)
++b2 = Book.objects.create(title='The book by Jane A', editor=eb, author=a2)
++b3 = Book.objects.create(title='The book by Jane B', editor=eb, author=a2)
++b4 = Book.objects.create(title='The book by Alice', editor=ea, author=a1)
++a1.favorite_books.add(b2)
++a1.favorite_books.add(b3)
++
++cases = [
++    ('fk reverse', lambda: Author.objects.annotate(
++        book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice')),
++    ).exclude(book_alice__isnull=False)),
++    ('m2m', lambda: Author.objects.annotate(
++        favorite_books_written_by_jane=FilteredRelation(
++            'favorite_books', condition=Q(favorite_books__author=a2)),
++    ).exclude(favorite_books_written_by_jane__isnull=False)),
++    ('m2m deep', lambda: Author.objects.annotate(
++        favorite_books_written_by_jane=FilteredRelation(
++            'favorite_books', condition=Q(favorite_books__author=a2)),
++    ).exclude(favorite_books_written_by_jane__editor__name='b')),
++    ('not Q', lambda: Author.objects.annotate(
++        book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice')),
++    ).filter(~Q(book_alice__isnull=False))),
++    ('plain exclude', lambda: Author.objects.exclude(book__title__iexact='poem by alice')),
++    ('plain filter', lambda: Author.objects.annotate(
++        book_alice=FilteredRelation('book', condition=Q(book__title__iexact='poem by alice')),
++    ).filter(book_alice__isnull=False)),
++]
++for name, fn in cases:
++    print('===', name)
++    try:
++        qs = fn()
++        print(str(qs.query))
++        print(list(qs))
++    except Exception as exc:
++        print(type(exc).__name__, exc)
++    print()
+\ No newline at end of file

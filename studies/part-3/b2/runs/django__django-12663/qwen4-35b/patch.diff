@@ -1,0 +1,77 @@
+diff --git a/repro_bug.py b/repro_bug.py
+new file mode 100644
+index 0000000000..5dc00cce60
+--- /dev/null
++++ b/repro_bug.py
+@@ -0,0 +1,70 @@
++"""Reproduce SimpleLazyObject + nested Subquery annotation regression."""
++import os
++import sys
++import types
++
++sys.path.insert(0, '/tmp')
++
++os.makedirs('/tmp/reproapp', exist_ok=True)
++with open('/tmp/reproapp/__init__.py', 'w') as f:
++    f.write('')
++with open('/tmp/reproapp/models.py', 'w') as f:
++    f.write('''
++from django.contrib.auth.models import User
++from django.db import models
++
++
++class A(models.Model):
++    pass
++
++
++class B(models.Model):
++    a = models.ForeignKey(A, on_delete=models.CASCADE)
++
++
++class C(models.Model):
++    owner = models.ForeignKey(User, on_delete=models.CASCADE)
++''')
++
++import django
++from django.conf import settings
++
++settings.configure(
++    INSTALLED_APPS=[
++        'django.contrib.contenttypes',
++        'django.contrib.auth',
++        'reproapp',
++    ],
++    DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}},
++    USE_TZ=True,
++)
++django.setup()
++
++from django.contrib.auth.models import User
++from django.db import connection
++from django.db.models import OuterRef, Subquery
++from django.utils.functional import SimpleLazyObject
++
++from reproapp.models import A, B, C
++
++with connection.schema_editor() as schema_editor:
++    schema_editor.create_model(A)
++    schema_editor.create_model(B)
++    schema_editor.create_model(C)
++    schema_editor.create_model(User)
++
++owner_user = (
++    B.objects.filter(a=OuterRef("pk"))
++    .annotate(owner_user=Subquery(C.objects.values("owner")))
++    .values("owner_user")
++)
++user = SimpleLazyObject(lambda: User.objects.create_user("testuser", password="x"))
++try:
++    qs = A.objects.annotate(owner_user=Subquery(owner_user)).filter(owner_user=user)
++    compiler = qs.query.get_compiler(using='default')
++    print("SQL:", compiler.as_sql()[0])
++    print("SUCCESS")
++except Exception:
++    import traceback
++    traceback.print_exc()
++    print("FAILED")
+\ No newline at end of file

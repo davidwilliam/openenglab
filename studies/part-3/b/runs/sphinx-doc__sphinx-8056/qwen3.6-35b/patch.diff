@@ -1,0 +1,139 @@
+diff --git a/sphinx/ext/napoleon/docstring.py b/sphinx/ext/napoleon/docstring.py
+index b3daa06f1..97dbd6677 100644
+--- a/sphinx/ext/napoleon/docstring.py
++++ b/sphinx/ext/napoleon/docstring.py
+@@ -392,15 +392,17 @@ class GoogleDocstring:
+         lines = []
+         for _name, _type, _desc in fields:
+             _desc = self._strip_empty(_desc)
+-            if any(_desc):
+-                _desc = self._fix_field_desc(_desc)
+-                field = ':%s %s: ' % (field_role, _name)
+-                lines.extend(self._format_block(field, _desc))
+-            else:
+-                lines.append(':%s %s:' % (field_role, _name))
++            for name in _name.split(','):
++                name = name.strip()
++                if any(_desc):
++                    _desc = self._fix_field_desc(_desc)
++                    field = ':%s %s: ' % (field_role, name)
++                    lines.extend(self._format_block(field, _desc))
++                else:
++                    lines.append(':%s %s:' % (field_role, name))
+ 
+-            if _type:
+-                lines.append(':%s %s: %s' % (type_role, _name, _type))
++                if _type:
++                    lines.append(':%s %s: %s' % (type_role, name, _type))
+         return lines + ['']
+ 
+     def _format_field(self, _name: str, _type: str, _desc: List[str]) -> List[str]:
+@@ -436,17 +438,34 @@ class GoogleDocstring:
+                        ) -> List[str]:
+         field_type = ':%s:' % field_type.strip()
+         padding = ' ' * len(field_type)
+-        multi = len(fields) > 1
+         lines = []  # type: List[str]
+         for _name, _type, _desc in fields:
+-            field = self._format_field(_name, _type, _desc)
+-            if multi:
+-                if lines:
+-                    lines.extend(self._format_block(padding + ' * ', field))
++            if _type or (not _type and ',' in _name and _desc and
++                          _desc[0] and ' ' not in _desc[0] and '.' not in _desc[0] and
++                          _desc[0][0].islower() and not _desc[0][0].isdigit()):
++                # Split comma-separated parameter names when there's a type
++                # or when the type is in _desc[0] (Google style without type annotation)
++                if _type:
++                    split_type = _type
++                    split_desc = _desc
+                 else:
+-                    lines.extend(self._format_block(field_type + ' * ', field))
++                    split_type = _desc[0]
++                    split_desc = _desc[1:]
++                for name in _name.split(','):
++                    name = name.strip()
++                    field = self._format_field(name, split_type, split_desc)
++                    lines.append(field)
+             else:
+-                lines.extend(self._format_block(field_type + ' ', field))
++                field = self._format_field(_name, _type, _desc)
++                lines.append(field)
++        if lines:
++            multi = len(lines) > 1
++            for i, field in enumerate(lines):
++                if i == 0:
++                    lines[i] = self._format_block(field_type + (' * ' if multi else ' '), field)
++                else:
++                    lines[i] = self._format_block(padding + ' * ', field)
++            lines = [item for sublist in lines for item in sublist]
+         if lines and lines[-1]:
+             lines.append('')
+         return lines
+diff --git a/test_issue.py b/test_issue.py
+new file mode 100644
+index 000000000..d5b6969ea
+--- /dev/null
++++ b/test_issue.py
+@@ -0,0 +1,61 @@
++"""Test script to reproduce the issue with multiple parameters on the same line."""
++
++from sphinx.ext.napoleon import Config
++from sphinx.ext.napoleon.docstring import GoogleDocstring, NumpyDocstring
++from textwrap import dedent
++
++# Test case for Google style
++google_docstring = dedent("""\
++One line summary.
++
++Args:
++    x1, x2 : array_like
++        Input arrays, description of `x1`, `x2`.
++""")
++
++# Test case for NumPy style  
++numpy_docstring = dedent("""\
++One line summary.
++
++Parameters
++----------
++x1, x2 : array_like
++    Input arrays, description of `x1`, `x2`.
++""")
++
++# Test with optional keyword
++numpy_docstring_optional = dedent("""\
++One line summary.
++
++Parameters
++----------
++x1, x2 : array_like, optional
++    Input arrays, description of `x1`, `x2`.
++""")
++
++print("Testing GoogleDocstring:")
++config = Config(napoleon_use_param=True)
++try:
++    result = str(GoogleDocstring(google_docstring, config))
++    print(result)
++except Exception as e:
++    print(f"ERROR: {e}")
++
++print("\n" + "="*50 + "\n")
++
++print("Testing NumpyDocstring:")
++config = Config(napoleon_use_param=True)
++try:
++    result = str(NumpyDocstring(numpy_docstring, config))
++    print(result)
++except Exception as e:
++    print(f"ERROR: {e}")
++
++print("\n" + "="*50 + "\n")
++
++print("Testing NumpyDocstring with 'optional':")
++try:
++    result = str(NumpyDocstring(numpy_docstring_optional, config))
++    print(result)
++except Exception as e:
++    print(f"ERROR: {e}")

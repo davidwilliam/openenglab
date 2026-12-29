@@ -1,0 +1,49 @@
+diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py
+index f02199d97c..7766221390 100644
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -1412,13 +1412,38 @@ class SQLInsertCompiler(SQLCompiler):
+             if not self.returning_fields:
+                 return []
+             if self.connection.features.can_return_rows_from_bulk_insert and len(self.query.objs) > 1:
+-                return self.connection.ops.fetch_returned_insert_rows(cursor)
+-            if self.connection.features.can_return_columns_from_insert:
++                rows = self.connection.ops.fetch_returned_insert_rows(cursor)
++            elif self.connection.features.can_return_columns_from_insert:
+                 assert len(self.query.objs) == 1
+-                return [self.connection.ops.fetch_returned_insert_columns(cursor, self.returning_params)]
+-            return [(self.connection.ops.last_insert_id(
+-                cursor, self.query.get_meta().db_table, self.query.get_meta().pk.column
+-            ),)]
++                rows = [self.connection.ops.fetch_returned_insert_columns(
++                    cursor, self.returning_params,
++                )]
++            else:
++                rows = [(self.connection.ops.last_insert_id(
++                    cursor, self.query.get_meta().db_table, self.query.get_meta().pk.column,
++                ),)]
++            return self.convert_returned_rows(rows, self.returning_fields)
++
++    def convert_returned_rows(self, rows, fields):
++        """
++        Apply the database converters of the given fields to the values
++        returned by the database after an insert.
++        """
++        connection = self.connection
++        converted_rows = []
++        for row in rows:
++            converted_row = list(row)
++            for pos, field in enumerate(fields):
++                if pos >= len(converted_row):
++                    # Only the primary key is returned when the backend
++                    # doesn't support returning columns.
++                    break
++                value = converted_row[pos]
++                for converter in field.get_db_converters(connection):
++                    value = converter(value, field, connection)
++                converted_row[pos] = value
++            converted_rows.append(tuple(converted_row))
++        return converted_rows
+ 
+ 
+ class SQLDeleteCompiler(SQLCompiler):

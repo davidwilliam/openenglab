@@ -1,0 +1,190 @@
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index 9735ce10c8..234d09f7d4 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -27,6 +27,7 @@ from django.db.models.expressions import (
+     OuterRef,
+     Ref,
+     ResolvedOuterRef,
++    Subquery,
+     Value,
+ )
+ from django.db.models.fields import Field
+@@ -545,11 +546,177 @@ class Query(BaseExpression):
+ 
+         return dict(zip(outer_query.annotation_select, result))
+ 
++    def _remove_unused_annotations(self):
++        """Remove annotations that aren't needed to compute a count.
++
++        Annotations are kept when they're (transitively) referenced by the
++        filters, by the GROUP BY clause, by the SELECT clause, or -- when
++        the ordering actually affects which rows are counted (sliced or
++        distinct-on queries) -- by the ordering.
++        """
++        if not self.annotations:
++            return
++        annotations_by_id = {
++            id(annotation): alias
++            for alias, annotation in self.annotations.items()
++        }
++        used = set()
++        queue = []
++        visited = set()
++
++        def mark(alias):
++            if alias in self.annotations and alias not in used:
++                used.add(alias)
++                queue.append(alias)
++
++        def walk(expr):
++            if expr is None or id(expr) in visited:
++                return
++            # Mark references to annotations before descending.
++            if isinstance(expr, F):
++                # Only the exact alias matters; F() references to fields
++                # don't match an annotation name.
++                if expr.name in self.annotations:
++                    mark(expr.name)
++                visited.add(id(expr))
++                return
++            if isinstance(expr, Ref):
++                if expr.refs in self.annotations:
++                    mark(expr.refs)
++                visited.add(id(expr))
++                # Fall through to walk the referenced source.
++            elif id(expr) in annotations_by_id:
++                mark(annotations_by_id[id(expr)])
++                visited.add(id(expr))
++                # Fall through to walk the annotation's sources.
++            elif isinstance(expr, (Subquery, Query)):
++                visited.add(id(expr))
++                return
++            else:
++                visited.add(id(expr))
++            # WhereNode / Q-like nodes expose children; expressions expose
++            # source expressions. Lookups expose lhs/rhs (rhs is already
++            # included in get_source_expressions() when relevant).
++            children = getattr(expr, "children", None)
++            if isinstance(children, (list, tuple)):
++                for child in children:
++                    walk(child)
++            get_source_expressions = getattr(expr, "get_source_expressions", None)
++            if callable(get_source_expressions):
++                try:
++                    sources = get_source_expressions()
++                except Exception:
++                    sources = ()
++                for source in sources or ():
++                    walk(source)
++            for attr in ("lhs", "rhs"):
++                if hasattr(expr, attr):
++                    walk(getattr(expr, attr))
++
++        # Filters (WHERE / HAVING are both derived from self.where).
++        walk(self.where)
++        # GROUP BY entries may reference annotations directly or via Ref.
++        if isinstance(self.group_by, tuple):
++            for expr in self.group_by:
++                if isinstance(expr, str):
++                    mark(expr.split(LOOKUP_SEP)[0])
++                else:
++                    walk(expr)
++        # The SELECT clause (values() etc.).
++        for expr in self.select:
++            walk(expr)
++        # Ordering only affects the count when a slice or distinct-on
++        # clause is present; get_aggregation() drops ordering otherwise.
++        if self.is_sliced or self.distinct_fields:
++            for entry in self.order_by:
++                if isinstance(entry, str):
++                    if entry not in ("?",):
++                        mark(entry.lstrip("-").split(LOOKUP_SEP)[0])
++                else:
++                    walk(entry)
++        # Transitive references from retained annotations.
++        while queue:
++            alias = queue.pop()
++            walk(self.annotations.get(alias))
++
++        unused = [alias for alias in self.annotations if alias not in used]
++        if not unused:
++            return
++        # Prune joins that were only needed by the removed annotations.
++        # Their alias_refcount was incremented when the annotations were
++        # resolved, and the compiler only omits joins with a refcount of 0.
++        # A leftover (e.g. LEFT OUTER) join would multiply the counted rows.
++        used_aliases = set()
++        alias_visited = set()
++
++        def collect_aliases(expr):
++            if expr is None or id(expr) in alias_visited:
++                return
++            alias_visited.add(id(expr))
++            if isinstance(expr, Col) and expr.alias:
++                used_aliases.add(expr.alias)
++            if isinstance(expr, (Subquery, Query)):
++                return
++            children = getattr(expr, "children", None)
++            if isinstance(children, (list, tuple)):
++                for child in children:
++                    collect_aliases(child)
++            get_source_expressions = getattr(expr, "get_source_expressions", None)
++            if callable(get_source_expressions):
++                try:
++                    sources = get_source_expressions()
++                except Exception:
++                    sources = ()
++                for source in sources or ():
++                    collect_aliases(source)
++            for attr in ("lhs", "rhs"):
++                if hasattr(expr, attr):
++                    collect_aliases(getattr(expr, attr))
++
++        collect_aliases(self.where)
++        if isinstance(self.group_by, tuple):
++            for expr in self.group_by:
++                if not isinstance(expr, str):
++                    collect_aliases(expr)
++        for expr in self.select:
++            collect_aliases(expr)
++        for expr in self.extra_select.values():
++            collect_aliases(expr)
++        if self.is_sliced or self.distinct_fields:
++            for entry in self.order_by:
++                if not isinstance(entry, str):
++                    collect_aliases(entry)
++        for alias in used:
++            collect_aliases(self.annotations.get(alias))
++        # A used join needs its parent joins too.
++        stack = list(used_aliases)
++        while stack:
++            alias = stack.pop()
++            join = self.alias_map.get(alias)
++            parent = getattr(join, "parent_alias", None) if join else None
++            if parent and parent not in used_aliases:
++                used_aliases.add(parent)
++                stack.append(parent)
++        try:
++            used_aliases.add(self.get_initial_alias())
++        except Exception:
++            pass
++        for alias in tuple(self.alias_map):
++            if alias not in used_aliases:
++                self.alias_refcount[alias] = 0
++        for alias in unused:
++            del self.annotations[alias]
++        if self.annotation_select_mask is not None:
++            self.set_annotation_mask(
++                self.annotation_select_mask.difference(unused)
++            )
++
+     def get_count(self, using):
+         """
+         Perform a COUNT() query using the current filter constraints.
+         """
+         obj = self.clone()
++        obj._remove_unused_annotations()
+         obj.add_annotation(Count("*"), alias="__count", is_summary=True)
+         return obj.get_aggregation(using, ["__count"])["__count"]
+ 

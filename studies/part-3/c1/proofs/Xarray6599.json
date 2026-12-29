@@ -1,0 +1,25 @@
+{
+ "task": "pydata__xarray-6599",
+ "function": "xarray/core/computation.py:_ensure_numeric",
+ "inner": [
+  "to_floatable"
+ ],
+ "condition": "x.dtype.kind == 'm'",
+ "assumptions": [
+  "(x.dtype.kind in 'mM') == (x.dtype.kind == 'M') whenever x.dtype.kind != 'm', and testing either changes nothing"
+ ],
+ "mutants": [
+  [
+   "x.dtype.kind == \"M\"",
+   "x.dtype.kind != \"M\""
+  ],
+  [
+   "return x.astype(float)\n        return x",
+   "return x.astype(float)\n        return x.astype(float)"
+  ],
+  [
+   "elif x.dtype.kind == \"m\":",
+   "elif x.dtype.kind != \"m\":"
+  ]
+ ]
+}
